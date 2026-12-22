@@ -2,7 +2,7 @@ import { createElement as createLucide, X } from "lucide";
 
 import { Component, type ComponentLike, type IComponent } from "@/ui/ui";
 
-import { toastProvider } from "./toastProvider";
+import { toastProvider } from "./toast-provider";
 import "./toast.css";
 
 export type ToastVariant = "secondary" | "success" | "danger";

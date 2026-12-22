@@ -4,7 +4,7 @@ import type { Anchor } from "@/ui/provider";
 import { Provider, registerProvider } from "@/ui/provider";
 import { generateRandomID } from "@/common/utils/utils";
 
-import { HoverWidget, type HoverWidgetPosition } from "./hoverWidget";
+import { HoverWidget, type HoverWidgetPosition } from "./hover-widget";
 
 export interface IHoverProvider extends IDisposable {
 	/**

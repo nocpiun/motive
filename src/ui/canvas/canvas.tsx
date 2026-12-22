@@ -3,7 +3,7 @@ import { ArrowRightFromLine, MoveUpRight, RotateCw } from "lucide";
 
 import { Emitter, type Event } from "@/common/event";
 import { Component, type ComponentLike, type IComponent } from "@/ui/ui";
-import { contextMenuProvider } from "@/ui/contextMenu/contextMenuProvider";
+import { contextMenuProvider } from "@/ui/contextMenu/context-menu-provider";
 import { $ } from "@/common/i18n";
 import KatexRegularTTF from "@/assets/fonts/KaTeX_Main-Regular.ttf";
 import KatexRegularWOFF from "@/assets/fonts/KaTeX_Main-Regular.woff";

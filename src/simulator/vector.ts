@@ -1,6 +1,6 @@
 import type { Point } from "./render/render";
 
-import { LinkedNodes } from "@/common/utils/linkedNodes";
+import { LinkedNodes } from "@/common/utils/linked-nodes";
 
 export interface IVector {
 	x: number

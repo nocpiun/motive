@@ -1,5 +1,5 @@
 import type { CanvasObject } from "@/simulator/object";
-import type { SupportForce } from "./supportForce";
+import type { SupportForce } from "./support-force";
 
 import { Force, type IForce } from "@/simulator/force";
 import { Vector } from "@/simulator/vector";

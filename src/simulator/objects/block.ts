@@ -5,7 +5,7 @@ import * as PIXI from "pixi.js";
 import { CanvasObject, registerObject } from "@/simulator/object";
 import { colors } from "@/simulator/render/colors";
 import { Vector } from "@/simulator/vector";
-import { ConvexHitbox } from "@/simulator/hitboxes/convexHitbox";
+import { ConvexHitbox } from "@/simulator/hitboxes/convex-hitbox";
 import { $ } from "@/common/i18n";
 
 import { Ball } from "./ball";

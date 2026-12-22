@@ -5,12 +5,12 @@ import { Provider, registerProvider } from "@/ui/provider";
 import { Emitter, type Event } from "@/common/event";
 
 // Modals
-import { TestModal } from "./testModal";
-import { SettingsModal } from "./settingsModal";
-import { ManagerModal } from "./managerModal";
-import { AboutModal } from "./aboutModal";
-import { ObjectModal } from "./objectModal";
-import { ImportModal } from "./importModal";
+import { TestModal } from "./test-modal";
+import { SettingsModal } from "./settings-modal";
+import { ManagerModal } from "./manager-modal";
+import { AboutModal } from "./about-modal";
+import { ObjectModal } from "./object-modal";
+import { ImportModal } from "./import-modal";
 
 export interface IModalProvider extends IDisposable {
 	/**

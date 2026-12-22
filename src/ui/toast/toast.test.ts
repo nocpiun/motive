@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { toastProvider } from "./toastProvider";
+import { toastProvider } from "./toast-provider";
 import { Toast } from "./toast";
 
 describe("toast-component-tests", () => {

@@ -1,4 +1,4 @@
-import { LinkedNodes } from "./utils/linkedNodes";
+import { LinkedNodes } from "./utils/linked-nodes";
 import { Disposable } from "./lifecycle";
 
 export interface Listener<T> {

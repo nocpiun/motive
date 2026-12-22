@@ -5,9 +5,9 @@ import * as PIXI from "pixi.js";
 import { CanvasObject, registerObject } from "@/simulator/object";
 import { colors } from "@/simulator/render/colors";
 import { Vector } from "@/simulator/vector";
-import { GroundHitbox } from "@/simulator/hitboxes/groundHitbox";
+import { GroundHitbox } from "@/simulator/hitboxes/ground-hitbox";
 import { Force } from "@/simulator/force";
-import { SupportForce } from "@/simulator/forces/supportForce";
+import { SupportForce } from "@/simulator/forces/support-force";
 import { Settings } from "@/common/settings";
 
 import { Ball } from "./ball";

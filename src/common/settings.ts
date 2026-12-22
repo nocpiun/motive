@@ -4,9 +4,9 @@ import type { SelectOptions } from "@/ui/form/select/select";
 import type { ToggleOptions } from "@/ui/toggle/toggle";
 import type { IconNode } from "lucide";
 
-import { toastProvider } from "@/ui/toast/toastProvider";
-import defaultLocalSettings from "@/assets/defaultLocalSettings";
-import defaultSessionSettings from "@/assets/defaultSessionSettings";
+import { toastProvider } from "@/ui/toast/toast-provider";
+import defaultLocalSettings from "@/assets/default-local-settings";
+import defaultSessionSettings from "@/assets/default-session-settings";
 
 import { settingsStorageKey } from "./global";
 import { deepClone } from "./utils/utils";

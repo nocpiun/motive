@@ -1,14 +1,14 @@
-import type { HoverWidget, HoverWidgetPosition } from "@/ui/hoverWidget/hoverWidget";
-import type { ContextMenuItemInfo } from "@/ui/contextMenu/contextMenu";
+import type { HoverWidget, HoverWidgetPosition } from "@/ui/hoverWidget/hover-widget";
+import type { ContextMenuItemInfo } from "@/ui/contextMenu/context-menu";
 
 import { createElement as createLucide, type IconNode } from "lucide";
 
 import { Emitter, type Event } from "@/common/event";
 import { Component, type ComponentLike, type IComponent } from "@/ui/ui";
-import { hoverProvider } from "@/ui/hoverWidget/hoverProvider";
+import { hoverProvider } from "@/ui/hoverWidget/hover-provider";
 
 import "./button.css";
-import { contextMenuProvider } from "../contextMenu/contextMenuProvider";
+import { contextMenuProvider } from "../contextMenu/context-menu-provider";
 
 type ButtonVariant = "primary" | "secondary" | "success" | "danger";
 

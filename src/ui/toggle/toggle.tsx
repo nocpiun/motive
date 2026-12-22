@@ -1,8 +1,8 @@
-import type { HoverWidget, HoverWidgetPosition } from "@/ui/hoverWidget/hoverWidget";
+import type { HoverWidget, HoverWidgetPosition } from "@/ui/hoverWidget/hover-widget";
 
 import { Component, type ComponentLike } from "@/ui/ui";
 import { Emitter, type Event } from "@/common/event";
-import { hoverProvider } from "@/ui/hoverWidget/hoverProvider";
+import { hoverProvider } from "@/ui/hoverWidget/hover-provider";
 
 import "./toggle.css";
 

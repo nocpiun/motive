@@ -4,7 +4,7 @@ import type { Canvas } from "@/ui/canvas/canvas";
 
 import { Hitbox, type IHitbox } from "@/simulator/hitbox";
 
-import { RoundHitbox } from "./roundHitbox";
+import { RoundHitbox } from "./round-hitbox";
 
 interface OnHitListenerData {
 	overlayX: number

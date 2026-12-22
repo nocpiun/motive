@@ -6,8 +6,8 @@ import { Component, type ComponentLike, type IComponent } from "@/ui/ui";
 import { generateRandomID } from "@/common/utils/utils";
 import { Emitter, type Event } from "@/common/event";
 
-import { contextMenuProvider } from "./contextMenuProvider";
-import "./contextMenu.css";
+import { contextMenuProvider } from "./context-menu-provider";
+import "./context-menu.css";
 
 export type ContextMenuPosition = "top-left" | "top-right" | "bottom-left" | "bottom-right";
 

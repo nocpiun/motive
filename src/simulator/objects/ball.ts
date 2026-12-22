@@ -5,7 +5,7 @@ import * as PIXI from "pixi.js";
 import { CanvasObject, registerObject } from "@/simulator/object";
 import { colors } from "@/simulator/render/colors";
 import { Vector } from "@/simulator/vector";
-import { RoundHitbox } from "@/simulator/hitboxes/roundHitbox";
+import { RoundHitbox } from "@/simulator/hitboxes/round-hitbox";
 import { $ } from "@/common/i18n";
 
 export class Ball extends CanvasObject<RoundHitbox> {

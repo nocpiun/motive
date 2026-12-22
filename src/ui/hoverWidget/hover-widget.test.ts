@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { hoverProvider } from "./hoverProvider";
-import { HoverWidget } from "./hoverWidget";
+import { hoverProvider } from "./hover-provider";
+import { HoverWidget } from "./hover-widget";
 
 describe("hover-widget-component-tests", () => {
 	const hoverWidget = new HoverWidget(document.body, { text: "test 1", anchor: { x: 50, y: 40 }, position: "bottom-right" });

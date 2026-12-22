@@ -3,8 +3,8 @@ import { Menu } from "lucide";
 
 import { Component } from "@/ui/ui";
 
-import { contextMenuProvider } from "./contextMenuProvider";
-import { ContextMenu, type ContextMenuItemInfo } from "./contextMenu";
+import { contextMenuProvider } from "./context-menu-provider";
+import { ContextMenu, type ContextMenuItemInfo } from "./context-menu";
 
 describe("context-menu-component-tests", () => {
 	let counter = 0;

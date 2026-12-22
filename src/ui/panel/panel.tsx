@@ -18,10 +18,10 @@ import {
 
 import { Emitter, type Event } from "@/common/event";
 import { Component, type ComponentLike, createElement, type IComponent } from "@/ui/ui";
-import { ButtonGroup } from "@/ui/button/buttonGroup";
+import { ButtonGroup } from "@/ui/button/button-group";
 import { Switcher } from "@/ui/switcher/switcher";
-import { modalProvider } from "@/ui/modal/modalProvider";
-import { contextMenuProvider } from "@/ui/contextMenu/contextMenuProvider";
+import { modalProvider } from "@/ui/modal/modal-provider";
+import { contextMenuProvider } from "@/ui/contextMenu/context-menu-provider";
 import { getVersionString } from "@/common/global";
 import { Settings } from "@/common/settings";
 import { $ } from "@/common/i18n";

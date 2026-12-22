@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ButtonGroup } from "./buttonGroup";
+import { ButtonGroup } from "./button-group";
 
 describe("button-group-component-tests", () => {
 	const group = new ButtonGroup(document.body);

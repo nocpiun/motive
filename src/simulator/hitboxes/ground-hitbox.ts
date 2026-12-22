@@ -4,7 +4,7 @@ import type { CanvasObject } from "@/simulator/object";
 import { Hitbox } from "@/simulator/hitbox";
 import { Block } from "@/simulator/objects/block";
 
-import { RoundHitbox } from "./roundHitbox";
+import { RoundHitbox } from "./round-hitbox";
 
 interface OnHitListenerData {
 	depth: number

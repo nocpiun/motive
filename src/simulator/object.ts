@@ -1,7 +1,7 @@
 import type * as PIXI from "pixi.js";
-import type { Node } from "@/common/utils/linkedNodes";
+import type { Node } from "@/common/utils/linked-nodes";
 import type { ObjectSettingsList } from "@/common/settings";
-import type { ObjectModal } from "@/ui/modal/objectModal";
+import type { ObjectModal } from "@/ui/modal/object-modal";
 import type { Point, Render, Renderable } from "./render/render";
 import type { Hitbox } from "./hitbox";
 import type { Ground } from "./objects/ground";
@@ -10,13 +10,13 @@ import type { Block } from "./objects/block";
 
 import { Emitter, type Event } from "@/common/event";
 import { Disposable } from "@/common/lifecycle";
-import { modalProvider } from "@/ui/modal/modalProvider";
+import { modalProvider } from "@/ui/modal/modal-provider";
 import { generateRandomID } from "@/common/utils/utils";
 
 import { Vector } from "./vector";
 import { ForceCollection } from "./force";
 import { type Color, colors } from "./render/colors";
-import { GravityForce } from "./forces/gravityForce";
+import { GravityForce } from "./forces/gravity-force";
 
 interface ICanvasObject extends Renderable {
 	obj: PIXI.ContainerChild

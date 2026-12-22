@@ -2,7 +2,7 @@ import type { Anchor } from "@/ui/provider";
 
 import { Component, type ComponentLike, type IComponent } from "@/ui/ui";
 
-import "./hoverWidget.css";
+import "./hover-widget.css";
 
 export type HoverWidgetPosition = "top-left" | "top-right" | "bottom-left" | "bottom-right";
 

@@ -4,9 +4,9 @@ import { Check, Settings as SettingsIcon } from "lucide";
 
 import { Form } from "@/ui/form/form";
 import { type GlobalSettingsList, Settings, SettingsType } from "@/common/settings";
-import { toastProvider } from "@/ui/toast/toastProvider";
+import { toastProvider } from "@/ui/toast/toast-provider";
 import { $ } from "@/common/i18n";
-import defaultLocalSettings from "@/assets/defaultLocalSettings";
+import defaultLocalSettings from "@/assets/default-local-settings";
 
 import { Modal } from "./modal";
 

@@ -4,7 +4,7 @@ import * as PIXI from "pixi.js";
 
 import { createObject, type ObjectNameMap, type CanvasObject } from "@/simulator/object";
 import { Disposable, type IDisposable } from "@/common/lifecycle";
-import { LinkedNodes } from "@/common/utils/linkedNodes";
+import { LinkedNodes } from "@/common/utils/linked-nodes";
 import { Ground } from "@/simulator/objects/ground";
 import { Emitter, type Event } from "@/common/event";
 import { Settings } from "@/common/settings";

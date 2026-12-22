@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-import { TestModal } from "./testModal";
-import { modalProvider } from "./modalProvider";
+import { TestModal } from "./test-modal";
+import { modalProvider } from "./modal-provider";
 
 // jsdom does not implement the dialog methods.
 beforeAll(() => {

@@ -4,7 +4,7 @@ import { type Anchor, Provider, registerProvider } from "@/ui/provider";
 import { generateRandomID } from "@/common/utils/utils";
 import { Component, type ComponentLike } from "@/ui/ui";
 
-import { ContextMenu, type ContextMenuItemInfo, type ContextMenuPosition } from "./contextMenu";
+import { ContextMenu, type ContextMenuItemInfo, type ContextMenuPosition } from "./context-menu";
 
 export interface IContextMenuProvider extends IDisposable {
 	/**

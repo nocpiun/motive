@@ -6,7 +6,7 @@ import { Ground } from "@/simulator/objects/ground";
 import { Ball } from "@/simulator/objects/ball";
 import { Block } from "@/simulator/objects/block";
 
-import { FrictionForce } from "./frictionForce";
+import { FrictionForce } from "./friction-force";
 
 interface ISupportForce extends IForce {
 	origin: CanvasObject
