@@ -2,7 +2,7 @@ import type { Anchor } from "@/ui/provider";
 
 import { ChevronRight, createElement as createLucide, type IconNode } from "lucide";
 
-import { Component, type ComponentLike, type IComponent } from "@/ui/ui";
+import { Component, type ComponentLike, type IComponent, listen } from "@/ui/ui";
 import { generateRandomID } from "@/common/utils/utils";
 import { Emitter, type Event } from "@/common/event";
 
@@ -47,7 +47,7 @@ export interface IContextMenu extends IComponent {
 
 export class ContextMenu extends Component<HTMLDivElement, ContextMenuOptions> implements IContextMenu {
 
-	public constructor(target: ComponentLike, _options?: ContextMenuOptions) {
+	public constructor(target: ComponentLike, _options: ContextMenuOptions) {
 		super(
 			(
 				<div className="context-menu" data-position={_options.position}/>
@@ -69,13 +69,15 @@ export class ContextMenu extends Component<HTMLDivElement, ContextMenuOptions> i
 
 		this.setPosition(this._options.position);
 
-		// Remove the context menu when the user clicks outside
-		document.body.addEventListener("mousedown", (e) => {
-			if(!(e.target as HTMLElement).closest(".context-menu")) {
-				contextMenuProvider.clearContextMenus();
-			}
-		});
-		window.addEventListener("blur", () => contextMenuProvider.clearContextMenus());
+		if(!this._options.isSubMenu) {
+			this._register(listen(document.body, "mousedown", (e) => {
+				if(!this._element.contains(e.target as Node)) contextMenuProvider.clearContextMenus();
+			}));
+			this._register(listen(window, "blur", () => contextMenuProvider.clearContextMenus()));
+			this._register(listen(document.body, "keydown", (e) => {
+				if(e.key === "Escape") contextMenuProvider.clearContextMenus();
+			}));
+		}
 	}
 
 	private _createItem(info: ContextMenuItemInfo): void {
@@ -166,7 +168,7 @@ class ContextMenuItem extends Component<HTMLDivElement, ContextMenuItemOptions> 
 	private _subMenuContainer: HTMLDivElement;
 	private _subMenu: ContextMenu | null = null;
 
-	public constructor(target: ComponentLike, _options?: ContextMenuItemOptions) {
+	public constructor(target: ComponentLike, _options: ContextMenuItemOptions) {
 		super(
 			(
 				<div className="context-menu-item">
@@ -175,7 +177,7 @@ class ContextMenuItem extends Component<HTMLDivElement, ContextMenuItemOptions> 
 							<div className="icon-wrapper">
 								{_options.icon && createLucide(_options.icon)}
 							</div>
-							<button>{_options.text}</button>
+							<button type="button">{_options.text}</button>
 							{
 								(_options.subItems && _options.subItems.length > 0) && (
 									<div className="icon-wrapper">
@@ -202,6 +204,7 @@ class ContextMenuItem extends Component<HTMLDivElement, ContextMenuItemOptions> 
 		this._register(this._onClick);
 
 		if(this._subItems) {
+			this._register({ dispose: () => this._closeSubContextMenu() });
 			this._register(this.onHover(() => this._createSubContextMenu()));
 			this._register(this.onUnhover((e) => {
 				const rect = this._element.getBoundingClientRect();
@@ -214,12 +217,12 @@ class ContextMenuItem extends Component<HTMLDivElement, ContextMenuItemOptions> 
 		}
 
 		if(!this._options.separator && !this._subItems) {
-			this._element.addEventListener("click", (e) => {
+			this._register(listen(this._element, "click", (e) => {
 				e.stopPropagation();
 
 				this._onClick.fire();
 				contextMenuProvider.clearContextMenus();
-			});
+			}));
 		}
 	}
 

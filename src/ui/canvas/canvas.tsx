@@ -55,17 +55,16 @@ export class Canvas extends Component<HTMLDivElement, CanvasOptions> implements 
 			_options
 		);
 
-		if(import.meta.env.MODE !== "test") {
-			try {
-				this._init();
-			} catch (e) {
-				throw new Error("Unable to load PIXI.js and canvas.");
-			}
-		}
+		this._register(this._onLoad);
+		this._register(this._onResize);
+		this._register(this._onClick);
+		this._register(this._onRefresh);
+
+		if(import.meta.env.MODE !== "test") this._init();
 
 		// Context Menu
 
-		contextMenuProvider.registerContextMenu(this, [
+		this._register(contextMenuProvider.registerContextMenu(this, [
 			{
 				text: $("canvas.ctx.refresh"),
 				icon: RotateCw,
@@ -86,23 +85,25 @@ export class Canvas extends Component<HTMLDivElement, CanvasOptions> implements 
 					}
 				]
 			}
-		]);
-
-		this._register(this._onLoad);
-		this._register(this._onResize);
+		]));
 	}
 
 	private async _init(): Promise<void> {
-		// Init PIXI
-		await this._app.init(this._pixiOptions);
-
-		// Init canvas element
-		this._element.appendChild(this._app.canvas);
-		this._app.canvas.classList.add("motive-canvas");
-		this._app.canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+		const app = this._app;
+		await app.init(this._pixiOptions);
 		const onResize = () => this._onResize.fire();
-		this._app.renderer.on("resize", onResize);
-		this._register({ dispose: () => this._app.renderer.off("resize", onResize) });
+		const onClick = (event: PIXI.FederatedPointerEvent) => this._onClick.fire(event);
+		// Late registration destroys Pixi immediately if the canvas closed during init.
+		this._register({ dispose: () => {
+			app.renderer.off("resize", onResize);
+			app.stage.off("click", onClick);
+			app.destroy(true, { children: true });
+		} });
+		if(this._isDisposed) return;
+
+		this._element.appendChild(app.canvas);
+		app.canvas.classList.add("motive-canvas");
+		app.renderer.on("resize", onResize);
 
 		// Load assets
 		PIXI.Assets.addBundle("fonts", {
@@ -116,15 +117,11 @@ export class Canvas extends Component<HTMLDivElement, CanvasOptions> implements 
 			}
 		});
 		await PIXI.Assets.loadBundle("fonts");
+		if(this._isDisposed) return;
 
-		// Set up interactions
-		this._app.stage.interactive = true;
-		this._app.stage.on("click", (e) => {
-			this._onClick.fire(e);
-		});
-
-		// Ready
-		this._onLoad.fire(this._app);
+		app.stage.interactive = true;
+		app.stage.on("click", onClick);
+		this._onLoad.fire(app);
 	}
 
 	public get width() {

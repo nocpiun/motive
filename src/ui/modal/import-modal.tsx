@@ -1,4 +1,3 @@
-import type { ComponentLike } from "@/ui/ui";
 import type { Button } from "@/ui/button/button";
 import type { Render } from "@/simulator/render/render";
 
@@ -6,6 +5,7 @@ import { Import } from "lucide";
 
 import { Executor, MOTC } from "@/motc";
 import { $ } from "@/common/i18n";
+import { type ComponentLike, listen } from "@/ui/ui";
 
 import { Modal } from "./modal";
 
@@ -17,6 +17,7 @@ interface ImportModalData {
 
 export class ImportModal extends Modal<ImportModalData> {
 	private _renderer: Render | null = null;
+	private _pending: File | null = null;
 	private _rawMot: string | null = null;
 
 	private _clearButton: Button;
@@ -40,32 +41,31 @@ export class ImportModal extends Modal<ImportModalData> {
 		);
 		this._inputElem = this._inputLabel.appendChild(<input type="file" accept=".mot"/> as HTMLInputElement);
 
-		this._inputElem.addEventListener("change", async () => {
-			if(this._inputElem.files.length === 0) return;
-
-			this._importFile(this._inputElem.files![0]);
-		});
-
-		this._inputLabel.addEventListener("drop", (e: DragEvent) => {
+		this._register(listen(this._inputElem, "change", () => {
+			if(this._inputElem.files.length) this._importFile(this._inputElem.files[0]);
+		}));
+		this._register(listen(this._inputLabel, "drop", (e) => {
 			e.preventDefault();
-
-			this._importFile(e.dataTransfer.files![0]);
-		});
-
-		this._inputLabel.addEventListener("dragover", (e: DragEvent) => e.preventDefault());
+			if(e.dataTransfer.files.length) this._importFile(e.dataTransfer.files[0]);
+		}));
+		this._register(listen(this._inputLabel, "dragover", (e) => e.preventDefault()));
 
 		this._register(this.onShow(({ renderer }) => {
 			this._renderer = renderer;
 		}));
 
 		this._register(this.onClose(() => {
+			this._renderer = null;
 			this._clear();
 		}));
 	}
 
 	private async _importFile(motFile: File): Promise<void> {
-		// convert to string
-		this._rawMot = await motFile.text();
+		this._pending = motFile;
+		const text = await motFile.text();
+		if(this._pending !== motFile || this._isDisposed) return;
+		this._pending = null;
+		this._rawMot = text;
 		this._setLabel(motFile.name, true);
 		this._clearButton.disabled = this._loadButton.disabled = false;
 	}
@@ -80,6 +80,7 @@ export class ImportModal extends Modal<ImportModalData> {
 	}
 
 	private _clear(): void {
+		this._pending = null;
 		this._rawMot = null;
 		this._inputElem.value = "";
 		this._setLabel(inputLabelText);

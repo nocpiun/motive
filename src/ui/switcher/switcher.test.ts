@@ -24,7 +24,7 @@ describe("switcher-component-tests", () => {
 	it("switcher-toggle-change", () => {
 		let counter = 0;
 
-		switcher1.onDidChange(({ isActive }) => {
+		switcher1.onDidChange((isActive) => {
 			if(isActive) counter++;
 		});
 

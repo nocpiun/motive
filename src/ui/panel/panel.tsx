@@ -1,3 +1,4 @@
+import type { IDisposable } from "@/common/lifecycle";
 import type { Button } from "@/ui/button/button";
 import type { Render } from "@/simulator/render/render";
 import type { Tool } from "@/simulator/object";
@@ -18,7 +19,7 @@ import {
 } from "lucide";
 
 import { Emitter, type Event } from "@/common/event";
-import { Component, type ComponentLike, createElement, type IComponent } from "@/ui/ui";
+import { Component, type ComponentLike, createElement, type IComponent, listen } from "@/ui/ui";
 import { ButtonGroup } from "@/ui/button/button-group";
 import { Switcher } from "@/ui/switcher/switcher";
 import { modalProvider } from "@/ui/modal/modal-provider";
@@ -47,16 +48,19 @@ interface IPanel extends IComponent {
 
 export class Panel extends Component<HTMLDivElement, PanelOptions> implements IPanel {
 	private _renderer: Render | null = null;
+	private _frames?: IDisposable;
 
 	// events
 	private _onSelectedObjectChange = new Emitter<Tool>();
 
+	private _mouseModeSwitcher: Switcher;
 	private _wallModeSwitcher: Switcher;
-	private _refreshButton: Button;
 	private _stepButton: Button;
 	private _pauseSwitcher: Switcher;
 	private _fpsLabel: HTMLSpanElement;
-	private _switchers: Switcher[] = [];
+	private readonly _switchers: Switcher[] = [];
+	private readonly _switcherContainer: HTMLElement;
+	private _selected: Switcher;
 	private _modalAutoPause: boolean = false;
 
 	public constructor(target: ComponentLike, _options?: PanelOptions) {
@@ -74,14 +78,17 @@ export class Panel extends Component<HTMLDivElement, PanelOptions> implements IP
 
 		const leftSplit = createElement("div", toolbar);
 		leftSplit.classList.add("panel-toolbar-left-split");
-		const toolbarLeftGroup = new ButtonGroup(leftSplit);
+		const toolbarLeftGroup = this._register(new ButtonGroup(leftSplit));
 		toolbarLeftGroup.addButton({ icon: SettingsIcon, tooltip: $("panel.tooltip.settings") }, () => modalProvider.open("settings"));
 		toolbarLeftGroup.addButton({ icon: Box, tooltip: $("panel.tooltip.manager") }, () => modalProvider.open("manager", { objects: this._renderer.getObjects() }));
-		toolbarLeftGroup.addSwitcher({ icon: MousePointer2, tooltip: $("panel.tooltip.mouse-mode") }, ({ isActive }) => this._renderer.setMouseMode(isActive));
-		this._wallModeSwitcher = toolbarLeftGroup.addSwitcher({ icon: BrickWall, tooltip: $("panel.tooltip.wall"), defaultValue: Settings.get().getValue("wallMode") }, ({ isActive }) => Settings.get().setValue("wallMode", isActive));
-		this._refreshButton = toolbarLeftGroup.addButton({ icon: RotateCw, tooltip: $("panel.tooltip.refresh") });
-		this._pauseSwitcher = toolbarLeftGroup.addSwitcher({ icon: Pause, tooltip: $("panel.tooltip.pause") }, ({ isActive }) => {
-			isActive ? this._pauseRenderer() : this._unpauseRenderer();
+		this._mouseModeSwitcher = toolbarLeftGroup.addSwitcher({ icon: MousePointer2, tooltip: $("panel.tooltip.mouse-mode") }, (active) => {
+			this._renderer.setMouseMode(active);
+			if(this._selected) this._selected.value = !active;
+		});
+		this._wallModeSwitcher = toolbarLeftGroup.addSwitcher({ icon: BrickWall, tooltip: $("panel.tooltip.wall"), defaultValue: Settings.get().getValue("wallMode") }, (isActive) => Settings.get().setValue("wallMode", isActive));
+		toolbarLeftGroup.addButton({ icon: RotateCw, tooltip: $("panel.tooltip.refresh") }, () => this._renderer.refresh());
+		this._pauseSwitcher = toolbarLeftGroup.addSwitcher({ icon: Pause, tooltip: $("panel.tooltip.pause") }, (isActive) => {
+			this._setPaused(isActive);
 		});
 		this._stepButton = toolbarLeftGroup.addButton({ icon: StepForward, tooltip: $("panel.tooltip.step"), disabled: true }, () => this._renderer.step());
 
@@ -90,17 +97,19 @@ export class Panel extends Component<HTMLDivElement, PanelOptions> implements IP
 		this._fpsLabel = createElement("span", rightSplit);
 		const versionLabel = createElement("span", rightSplit);
 		versionLabel.textContent = getVersionString();
-		const toolbarRightGroup = new ButtonGroup(rightSplit);
+		const toolbarRightGroup = this._register(new ButtonGroup(rightSplit));
 		toolbarRightGroup.addButton({ icon: Share, tooltip: $("panel.tooltip.export") }, () => {});
 		toolbarRightGroup.addButton({ icon: FilePlus2, tooltip: $("panel.tooltip.import") }, () => modalProvider.open("import", { renderer: this._renderer }));
 		toolbarRightGroup.addButton({ icon: Info, tooltip: $("panel.tooltip.about"), tooltipPosition: "top-left" }, () => modalProvider.open("about"));
 
-		const switcherContainer = createElement("div", this);
-		switcherContainer.classList.add("panel-switcher-container");
+		this._register(this._onSelectedObjectChange);
+		this._register({ dispose: () => this._frames?.dispose() });
+		this._switcherContainer = createElement("div", this);
+		this._switcherContainer.classList.add("panel-switcher-container");
 
 		// Context Menu
 
-		contextMenuProvider.registerContextMenu(this, [
+		this._register(contextMenuProvider.registerContextMenu(this, [
 			{
 				text: $("panel.ctx.refresh"),
 				icon: RotateCw,
@@ -126,98 +135,69 @@ export class Panel extends Component<HTMLDivElement, PanelOptions> implements IP
 				icon: Info,
 				action: () => modalProvider.open("about")
 			}
-		]);
+		]));
 
 		this._register(Settings.get().onDidChange(({ key, value }) => {
 			if(key === "wallMode") {
-				this._wallModeSwitcher.setActive(value);
+				this._wallModeSwitcher.value = value;
 			}
 		}));
 
-		document.body.addEventListener("keydown", (e) => {
+		this._register(listen(document.body, "keydown", (e) => {
 			if(
-				e.target instanceof HTMLInputElement
-				|| e.target instanceof HTMLTextAreaElement
+				e.isComposing
+				|| e.ctrlKey
+				|| e.metaKey
+				|| e.altKey
+				|| modalProvider.getCurrentModal()
 			) return;
-
-			const code = e.key.charCodeAt(0);
-
-			if(code >= 48 && code <= 57) { // 0-9
-				const index = parseInt(e.key, 10) - 1;
-
-				if(index >= 0 && index < this._switchers.length) {
-					const switcher = this._switchers[index];
-					if(!switcher.disabled) switcher.select();
-				}
-			}
-		});
-	}
-
-	private _pauseRenderer(): void {
-		this._renderer.pause();
-		this._pauseSwitcher.setIcon(Play);
-		this._pauseSwitcher.setTooltip($("panel.tooltip.unpause"));
-		this._stepButton.disabled = false;
-	}
-
-	private _unpauseRenderer(): void {
-		this._renderer.unpause();
-		this._pauseSwitcher.setIcon(Pause);
-		this._pauseSwitcher.setTooltip($("panel.tooltip.pause"));
-		this._stepButton.disabled = true;
-	}
-
-	public linkRenderer(renderer: Render) {
-		this._renderer = renderer;
-
-		this._register(this._renderer.onRender(({ fps }) => {
-			if(!Settings.get().getValue("fps")) {
-				this._fpsLabel.textContent = "";
-				return;
-			}
-
-			this._fpsLabel.textContent = `FPS: ${fps.toFixed(2)}`;
-		}));
-
-		this._register(this._refreshButton.onClick(() => {
-			this._renderer.refresh();
+			if(
+				e.target instanceof HTMLElement
+				&& (e.target.isContentEditable || e.target.closest("input, textarea, select"))
+			) return;
+			if(/^[1-9]$/.test(e.key)) this._switchers[Number(e.key) - 1]?.select();
 		}));
 
 		this._register(modalProvider.onModalOpen(() => {
-			if(this._renderer.isPaused) return;
+			if(!this._renderer || this._renderer.isPaused) return;
 
-			this._pauseRenderer();
+			this._setPaused(true);
 			this._modalAutoPause = true;
 		}));
 		this._register(modalProvider.onModalClose(() => {
-			if(!this._modalAutoPause) return;
+			if(!this._modalAutoPause || modalProvider.getCurrentModal()) return;
 
-			this._unpauseRenderer();
+			this._setPaused(false);
 			this._modalAutoPause = false;
 		}));
+	}
 
-		for(const switcher of this._switchers) {
-			this._register(
-				switcher.onDidChange(({ id, isActive }) => {
-					this._onSelectedObjectChange.fire(id.replace("btn.obj.", "") as Tool);
+	private _setPaused(paused: boolean) {
+		if(paused) this._renderer.pause();
+		else this._renderer.unpause();
+		this._syncPause();
+	}
 
-					if(!isActive) {
-						switcher.setActive(true);
-					}
+	private _syncPause() {
+		const paused = this._renderer.isPaused;
+		this._pauseSwitcher.value = paused;
+		this._pauseSwitcher.setIcon(paused ? Play : Pause);
+		this._pauseSwitcher.setTooltip($(paused ? "panel.tooltip.unpause" : "panel.tooltip.pause"));
+		this._stepButton.disabled = !paused;
+	}
 
-					for(const _switcher of this._switchers) {
-						if(_switcher.id !== id) {
-							_switcher.setActive(false);
-						}
-					}
-				})
-			);
-		}
+	public linkRenderer(renderer: Render) {
+		if(this._renderer === renderer) return;
+		this._frames?.dispose();
+		this._renderer = renderer;
+		this._syncPause();
+		this._frames = renderer.onRender(({ fps }) => {
+			this._fpsLabel.textContent = Settings.get().getValue("fps") ? `FPS: ${fps.toFixed(2)}` : "";
+		});
 	}
 
 	public addObjectSwitcher(id: Tool, displayName: string, icon: IconNode, disabled = false, defaultValue = false) {
-		const switcherContainer = document.querySelector(".panel-switcher-container");
-		const switcher = new Switcher(switcherContainer, {
+		const switcher = this._register(new Switcher(this._switcherContainer, {
 			id: "btn.obj."+ id,
 			text: displayName,
 			icon,
@@ -229,8 +209,22 @@ export class Panel extends Component<HTMLDivElement, PanelOptions> implements IP
 					action: () => switcher.select()
 				}
 			]
-		});
-
+		}));
+		if(defaultValue) this._selected = switcher;
+		this._register(switcher.onDidChange(() => {
+			if(this._mouseModeSwitcher.value) {
+				this._mouseModeSwitcher.value = false;
+				this._renderer.setMouseMode(false);
+			}
+			if(this._selected === switcher && !switcher.value) {
+				switcher.value = true;
+				return;
+			}
+			if(this._selected) this._selected.value = false;
+			this._selected = switcher;
+			switcher.value = true;
+			this._onSelectedObjectChange.fire(id);
+		}));
 		this._switchers.push(switcher);
 		return switcher;
 	}

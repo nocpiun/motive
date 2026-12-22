@@ -16,13 +16,13 @@ describe("toast-component-tests", () => {
 		expect(toastWithTitle.title).toBe("Test Title");
 	});
 
-	// it("toast-dispose", () => {
-	//     toast.dispose();
-	//     toastWithTitle.dispose();
-
-	//     expect(toast.element).toBeNull();
-	//     expect(toastWithTitle.element).toBeNull();
-	// });
+	it("releases pending animations when disposed immediately", () => {
+		toast.dispose();
+		toast.dispose();
+		toastWithTitle.dispose();
+		expect(toast.element).toBeNull();
+		expect(toastWithTitle.element).toBeNull();
+	});
 });
 
 describe("toast-provider-tests", () => {
@@ -46,10 +46,7 @@ describe("toast-provider-tests", () => {
 	});
 
 	it("close-toast", () => {
-		// toastProvider.showToast("test toast", 3000, "success");
 		toastProvider.closeToast();
-
-		// const toastElement = document.querySelector(".toast-success");
-		// expect(toastElement).toBeNull();
+		expect(document.querySelector("#toast-provider .toast")).toBeNull();
 	});
 });

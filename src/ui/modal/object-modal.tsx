@@ -29,7 +29,7 @@ export class ObjectModal extends Modal<ObjectModalData> {
 
 		// UI
 
-		this._form = new Form(this._container);
+		this._form = this._register(new Form(this._container));
 
 		this._register(this.onShow((data) => {
 			this._data = data;

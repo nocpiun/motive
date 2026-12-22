@@ -31,7 +31,7 @@ export interface IHoverWidget extends IComponent {
 
 export class HoverWidget extends Component<HTMLDivElement, HoverWidgetOptions> implements IHoverWidget {
 
-	public constructor(target: ComponentLike, _options?: HoverWidgetOptions) {
+	public constructor(target: ComponentLike, _options: HoverWidgetOptions) {
 		super(
 			(
 				<div className="hover-widget" data-position={_options.position}>

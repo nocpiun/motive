@@ -1,6 +1,6 @@
 import { Component, type ComponentLike, type IComponent } from "@/ui/ui";
 import { Emitter, type Event, type Listener } from "@/common/event";
-import { Switcher, type SwitcherOptions, type SwitcherEvent } from "@/ui/switcher/switcher";
+import { Switcher, type SwitcherOptions } from "@/ui/switcher/switcher";
 
 import { Button, type ButtonOptions } from "./button";
 
@@ -32,14 +32,14 @@ interface IButtonGroup extends IComponent {
 	 * @param options The options of the new switcher
 	 * @param onDidChange The `onDidChange` listener of the new switcher
 	 */
-	addSwitcher(options: SwitcherOptions, onDidChange?: Listener<SwitcherEvent>): Switcher
+	addSwitcher(options: SwitcherOptions, onDidChange?: Listener<boolean>): Switcher
 
-	onDidChange: Event<Button>
+	onDidAdd: Event<Button>
 }
 
 export class ButtonGroup extends Component<HTMLDivElement, ButtonGroupOptions> implements IButtonGroup {
 	// events
-	private _onDidChange = new Emitter<Button>();
+	private _onDidAdd = new Emitter<Button>();
 
 	public constructor(target: ComponentLike, _options?: ButtonGroupOptions) {
 		super(
@@ -49,36 +49,42 @@ export class ButtonGroup extends Component<HTMLDivElement, ButtonGroupOptions> i
 			_options
 		);
 
-		this._register(this._onDidChange);
+		this._register(this._onDidAdd);
+	}
+
+	private _applyOptions(button: Button) {
+		const { variant, disabled, width, height } = this._options;
+		if(variant) button.variant = variant;
+		if(disabled) button.disabled = true;
+		if(width) button.element.style.width = width + "px";
+		if(height) button.element.style.height = height + "px";
 	}
 
 	public addButton(options: ButtonOptions, onClick?: Listener<MouseEvent>) {
 		const button = new Button(this, options);
 		button.element.classList.add("grouped");
-		if(this._options.variant) button.variant = this._options.variant;
-		if(this._options.disabled) button.disabled = true;
+		this._applyOptions(button);
 
 		if(onClick) button.onClick(onClick);
 
 		this._register(button);
-		this._onDidChange.fire(button);
+		this._onDidAdd.fire(button);
 		return button;
 	}
 
-	public addSwitcher(options: SwitcherOptions, onDidChange?: Listener<SwitcherEvent>) {
+	public addSwitcher(options: SwitcherOptions, onDidChange?: Listener<boolean>) {
 		const switcher = new Switcher(this, options);
 		switcher.element.classList.add("grouped");
-		if(this._options.variant) switcher.variant = this._options.variant;
-		if(this._options.disabled) switcher.disabled = true;
+		this._applyOptions(switcher);
 
 		if(onDidChange) switcher.onDidChange(onDidChange);
 
 		this._register(switcher);
-		this._onDidChange.fire(switcher);
+		this._onDidAdd.fire(switcher);
 		return switcher;
 	}
 
-	public get onDidChange() {
-		return this._onDidChange.event;
+	public get onDidAdd() {
+		return this._onDidAdd.event;
 	}
 }

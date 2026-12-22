@@ -41,11 +41,9 @@ export abstract class Provider<C extends Component> extends Disposable {
 	}
 
 	protected _getComponent(id: string): C {
-		try {
-			return this._components.get(id);
-		} catch (e) {
-			throw new Error(`Component not found in the provider ${this._id}. Id: ${id}`);
-		}
+		const component = this._components.get(id);
+		if(!component) throw new Error(`Component not found in the provider ${this._id}. Id: ${id}`);
+		return component;
 	}
 
 	protected _removeComponent(id: string): void {
@@ -61,9 +59,11 @@ export abstract class Provider<C extends Component> extends Disposable {
 	}
 
 	public override dispose() {
+		if(this._isDisposed) return;
 		super.dispose();
-
 		this._clearComponents();
+		this._providerElement.remove();
+		providerInstances.delete(this.constructor);
 	}
 }
 

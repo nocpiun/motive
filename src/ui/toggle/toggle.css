@@ -9,6 +9,9 @@
 
 /** @see https://github.com/nocpiun/toggle */
 .toggle {
+	padding: 0;
+	border: 0;
+	background: transparent;
 	width: 34px;
 	position: relative;
 	cursor: pointer;

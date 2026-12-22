@@ -34,10 +34,10 @@ describe("button-group-component-tests", () => {
 		expect(button.variant).toBe("primary");
 	});
 
-	it("button-group-change", () => {
+	it("button-group-add-event", () => {
 		let counter = 0;
 
-		group.onDidChange(() => {
+		group.onDidAdd(() => {
 			counter++;
 		});
 

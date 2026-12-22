@@ -52,6 +52,10 @@ class HoverProvider extends Provider<HoverWidget> implements IHoverProvider {
 		return widget;
 	}
 
+	public hide(widget: HoverWidget) {
+		if(this._components.get(widget.id) === widget) this._removeComponent(widget.id);
+	}
+
 	public clearHoverWidgets() {
 		this._clearComponents();
 	}

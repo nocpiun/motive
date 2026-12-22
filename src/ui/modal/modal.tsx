@@ -1,8 +1,9 @@
 import { createElement as createLucide, type IconNode, X } from "lucide";
 
 import { Emitter, type Event, type Listener } from "@/common/event";
-import { Component, type ComponentLike, type IComponent } from "@/ui/ui";
+import { Component, type ComponentLike, type IComponent, listen } from "@/ui/ui";
 import { Button, type ButtonOptions } from "@/ui/button/button";
+import { $ } from "@/common/i18n";
 
 import "./modal.css";
 
@@ -44,7 +45,7 @@ export class Modal<D = any> extends Component<HTMLDialogElement, ModalOptions> i
 
 	protected readonly _container: HTMLDivElement;
 
-	public constructor(target: ComponentLike, _options?: ModalOptions) {
+	public constructor(target: ComponentLike, _options: ModalOptions) {
 		super(
 			(
 				<dialog className="modal-dialog" id={_options.id}>
@@ -56,8 +57,9 @@ export class Modal<D = any> extends Component<HTMLDialogElement, ModalOptions> i
 							<span className="modal-dialog-title">{_options.title}</span>
 						</div>
 
-						<button
+						<button type="button"
 							className="modal-dialog-close-button"
+							aria-label={$("common.close")}
 							id={`modal.${_options.id}.close`}
 							onClick={() => this.close()}>
 							{createLucide(X)}
@@ -84,6 +86,16 @@ export class Modal<D = any> extends Component<HTMLDialogElement, ModalOptions> i
 
 		this._register(this._onShow);
 		this._register(this._onClose);
+		this._register(listen(this._element, "keydown", (e) => {
+			if(
+				e.key === "Escape"
+				&& !e.isComposing
+				&& !document.querySelector(".context-menu")
+			) this.close();
+		}));
+		this._register(listen(this._element, "close", () => {
+			if(!this._element.open) this.close();
+		}));
 	}
 
 	public get id() {
@@ -91,6 +103,7 @@ export class Modal<D = any> extends Component<HTMLDialogElement, ModalOptions> i
 	}
 
 	public show(data?: D) {
+		if(this._element.open) return;
 		this._element.classList.add("opened");
 		document.getElementById("dialog-backdrop").classList.add("active");
 		this._element.show();
@@ -98,9 +111,10 @@ export class Modal<D = any> extends Component<HTMLDialogElement, ModalOptions> i
 	}
 
 	public close() {
+		if(!this._element?.classList.contains("opened")) return;
 		this._element.classList.remove("opened");
-		document.getElementById("dialog-backdrop").classList.remove("active");
-		this._element.close();
+		document.getElementById("dialog-backdrop")?.classList.remove("active");
+		if(this._element.open) this._element.close();
 		this._onClose.fire();
 	}
 

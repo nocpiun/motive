@@ -18,16 +18,18 @@ export class SettingsModal extends Modal {
 		super(target, { id: "settings", title: $("modal.settings.title"), icon: SettingsIcon });
 
 		this._addFooterButton("save", { text: $("modal.settings.save"), variant: "success", icon: Check }, "right", () => this._save());
-		this._addFooterButton("cancel", { text: $("modal.settings.cancel"), variant: "secondary" }, "right", () => this._cancel());
+		this._addFooterButton("cancel", { text: $("modal.settings.cancel"), variant: "secondary" }, "right", () => this.close());
 		this._addFooterButton("recover", { text: $("modal.settings.recover"), variant: "secondary" }, "left", () => this._recoverDefault());
 
 		// UI
 
-		this._form = new Form(this._container);
+		this._form = this._register(new Form(this._container));
 
 		this._register(this.onShow(() => {
 			this._form.registerList(this._settings.getList(SettingsType.LOCAL));
 		}));
+
+		this._register(this.onClose(() => this._form.unregisterList()));
 
 		this._register(this._settings.onDidChange(({ key }) => {
 			if(key === "language") {
@@ -46,14 +48,7 @@ export class SettingsModal extends Modal {
 		toastProvider.showTitleToast("设置", "保存成功", 3000, "success");
 	}
 
-	private _cancel(): void {
-		this._form.registerList(this._settings.getList(SettingsType.LOCAL));
-
-		this.close();
-	}
-
 	private _recoverDefault(): void {
 		this._form.registerList(defaultLocalSettings);
-		this._settings.storeList(defaultLocalSettings);
 	}
 }

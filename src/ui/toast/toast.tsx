@@ -1,5 +1,6 @@
 import { createElement as createLucide, X } from "lucide";
 
+import { $ } from "@/common/i18n";
 import { Component, type ComponentLike, type IComponent } from "@/ui/ui";
 
 import { toastProvider } from "./toast-provider";
@@ -30,12 +31,12 @@ export interface IToast extends IComponent {
 export class Toast extends Component<HTMLDivElement, ToastOptions> implements IToast {
 	public variant: ToastVariant;
 
-	public constructor(target: ComponentLike, _options?: ToastOptions) {
+	public constructor(target: ComponentLike, _options: ToastOptions) {
 		super(
 			(
 				<div className="toast">
 					<div className="toast-close">
-						<button onClick={() => toastProvider.closeToast()}>
+						<button type="button" aria-label={$("common.close")} onClick={() => toastProvider.closeToast()}>
 							{createLucide(X)}
 						</button>
 					</div>
@@ -55,9 +56,10 @@ export class Toast extends Component<HTMLDivElement, ToastOptions> implements IT
 		if(this._options.id) this._element.id = this._options.id;
 
 		// Appearing animation
-		setTimeout(() => {
+		const show = setTimeout(() => {
 			this._element.style.transform = "translateY(0)";
 		}, 50);
+		this._register({ dispose: () => clearTimeout(show) });
 	}
 
 	public get text() {
@@ -70,12 +72,5 @@ export class Toast extends Component<HTMLDivElement, ToastOptions> implements IT
 
 	public get id() {
 		return this._options.id;
-	}
-
-	public override dispose() {
-		this._element.style.transform = "";
-		setTimeout(() => {
-			super.dispose();
-		}, 50);
 	}
 }

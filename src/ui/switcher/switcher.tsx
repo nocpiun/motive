@@ -1,77 +1,76 @@
+import type { IFormControl } from "@/ui/form/control";
 import type { ComponentLike } from "@/ui/ui";
 
-import { Button, type ButtonOptions, type IButton } from "@/ui/button/button";
-import { Emitter, type Event } from "@/common/event";
+import { Button, type ButtonOptions } from "@/ui/button/button";
+import { Emitter } from "@/common/event";
 
 import "./switcher.css";
 
-type SwitcherVariant = "primary" | "secondary";
-
 export interface SwitcherOptions extends ButtonOptions {
-	variant?: SwitcherVariant
+	variant?: "primary" | "secondary"
 	defaultValue?: boolean
+	readOnly?: boolean
 }
 
-export interface SwitcherEvent {
-	id?: string
-	isActive: boolean
-}
+export class Switcher extends Button implements IFormControl<boolean> {
+	private readonly _onDidChange = this._register(new Emitter<boolean>());
+	private readonly _defaultValue: boolean;
+	private _value = false;
+	private _readOnly = false;
 
-interface ISwitcher extends IButton {
-	isActive: boolean
-
-	select(): void
-	/**
-	 * Set the state of the switcher
-	 */
-	setActive(isActive: boolean): void
-
-	onDidChange: Event<SwitcherEvent>
-}
-
-export class Switcher extends Button implements ISwitcher {
-	// events
-	private _onDidChange = new Emitter<SwitcherEvent>();
-
-	public isActive: boolean = false;
-
-	public constructor(target: ComponentLike, _options?: SwitcherOptions) {
-		super(target, _options);
-
+	public constructor(target: ComponentLike, options: SwitcherOptions = {}) {
+		super(target, options);
+		this._defaultValue = options.defaultValue ?? false;
 		this._element.classList.add("switcher");
-		if((this._options as SwitcherOptions).defaultValue) this.setActive(true);
-
-		this._register(this._onDidChange);
-		this._register(this.onClick(() => this._toggle()));
+		this.readOnly = options.readOnly ?? false;
+		this.reset();
+		this._register(this.onClick(() => this._change(!this.value)));
 	}
 
-	private _toggle(): void {
-		this.setActive(!this.isActive);
-
-		this._onDidChange.fire({
-			id: this._options.id,
-			isActive: this.isActive
-		});
+	private _change(value: boolean) {
+		if(this.disabled || this.readOnly || this.value === value) return;
+		this.value = value;
+		this._onDidChange.fire(value);
 	}
 
 	public select() {
-		if(this.isActive) return;
-
-		this.setActive(true);
-		this._onDidChange.fire({
-			id: this._options.id,
-			isActive: true
-		});
+		this._change(true);
 	}
 
-	public setActive(isActive: boolean) {
-		this.isActive = isActive;
+	public get value() {
+		return this._value;
+	}
 
-		if(this.isActive) {
-			this._element.classList.add("switcher-active");
-		} else {
-			this._element.classList.remove("switcher-active");
-		}
+	public set value(value: boolean) {
+		this._value = value;
+		this._element.classList.toggle("switcher-active", value);
+		this._element.setAttribute("aria-pressed", String(value));
+	}
+
+	public get isActive() {
+		return this.value;
+	}
+
+	public get readOnly() {
+		return this._readOnly;
+	}
+
+	public set readOnly(value: boolean) {
+		this._readOnly = value;
+		if(value) this._element.setAttribute("aria-disabled", "true");
+		else this._element.removeAttribute("aria-disabled");
+	}
+
+	public reset() {
+		this.value = this._defaultValue;
+	}
+
+	public focus() {
+		this._element.focus();
+	}
+
+	public validate() {
+		return true;
 	}
 
 	public get onDidChange() {

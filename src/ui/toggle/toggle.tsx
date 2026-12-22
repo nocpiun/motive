@@ -1,75 +1,50 @@
 import type { HoverWidget, HoverWidgetPosition } from "@/ui/hoverWidget/hover-widget";
 
-import { Component, type ComponentLike } from "@/ui/ui";
-import { Emitter, type Event } from "@/common/event";
+import { type ComponentLike, listen } from "@/ui/ui";
+import { FormControl, type FormControlOptions } from "@/ui/form/control";
 import { hoverProvider } from "@/ui/hoverWidget/hover-provider";
 
 import "./toggle.css";
 
-export interface ToggleOptions {
-	disabled?: boolean
+export interface ToggleOptions extends FormControlOptions {
 	defaultValue?: boolean
 	tooltip?: string
 	tooltipPosition?: HoverWidgetPosition
-	id?: string
 }
 
 const defaultOptions: ToggleOptions = {
-	disabled: false,
+	defaultValue: false,
 	tooltipPosition: "bottom-right"
 };
 
-export interface IToggle {
-	isActive: boolean
-
-	/**
-	 * Set the state of the toggle
-	 *
-	 * @param isActive The new state
-	 */
-	setActive(isActive: boolean): void
-	/**
-	 * Set the button's tooltip
-	 *
-	 * @param text The new tooltip text
-	 */
-	setTooltip(text: string): void
-
-	onDidChange: Event<boolean>
-}
-
-/** @see https://github.com/nocpiun/toggle */
-export class Toggle extends Component<HTMLDivElement, ToggleOptions> implements IToggle {
-	// events
-	private _onDidChange = new Emitter<boolean>();
-
-	public isActive: boolean = false;
+export class Toggle extends FormControl<boolean, ToggleOptions, HTMLButtonElement> {
 	private _tooltipWidget: HoverWidget | null = null;
+	private _value = false;
 
 	public constructor(target: ComponentLike, _options?: ToggleOptions) {
 		super(
 			(
-				<div className="toggle">
+				<button type="button" className="toggle" role="switch">
 					<span className="toggle-bar"/>
 					<span className="toggle-knob"/>
-				</div>
-			) as HTMLDivElement,
+				</button>
+			) as HTMLButtonElement,
 			target,
 			defaultOptions,
 			_options
 		);
 
-		if(this._options.disabled) this.disabled = this._options.disabled;
-		if(this._options.defaultValue) this.setActive(true);
-		if(this._options.id) this._element.id = this._options.id;
-
-		this._register(this._onDidChange);
-
-		this._element.addEventListener("click", () => {
-			if(!this.disabled) this._toggle();
-		});
+		this.disabled = this._options.disabled;
+		this.readOnly = this._options.readOnly;
+		this.reset();
+		this._register(listen(this._element, "click", () => {
+			if(this.disabled || this.readOnly) return;
+			this.value = !this.value;
+			this._onDidChange.fire(this.value);
+		}));
 
 		if(this._options.tooltip) {
+			this._element.setAttribute("aria-label", this._options.tooltip);
 			this._register(this.onHover(() => {
 				const rect = this._element.getBoundingClientRect();
 
@@ -79,57 +54,58 @@ export class Toggle extends Component<HTMLDivElement, ToggleOptions> implements 
 				}, this._options.tooltipPosition);
 			}));
 			this._register(this.onUnhover(() => {
-				hoverProvider.clearHoverWidgets();
+				if(this._tooltipWidget) hoverProvider.hide(this._tooltipWidget);
 				this._tooltipWidget = null;
 			}));
 		}
 	}
 
-	private _toggle(): void {
-		this.setActive(!this.isActive);
-
-		this._onDidChange.fire(this.isActive);
+	public get value() {
+		return this._value;
 	}
 
-	public set disabled(disabled) {
-		disabled
-			? this._element.classList.add("toggle-disabled")
-			: this._element.classList.remove("toggle-disabled");
+	public set value(value: boolean) {
+		this._value = value;
+		this._element.classList.toggle("toggle-active", value);
+		this._element.setAttribute("aria-checked", String(value));
+	}
 
-		this._options.disabled = disabled;
+	public get isActive() {
+		return this.value;
+	}
+
+	public reset() {
+		this.value = this._options.defaultValue;
+	}
+
+	public set disabled(disabled: boolean) {
+		this._element.classList.toggle("toggle-disabled", disabled);
+		this._element.disabled = disabled;
 	}
 
 	public get disabled() {
-		return this._options.disabled;
+		return this._element.disabled;
 	}
 
-	public get id() {
-		return this._options.id;
+	public get readOnly() {
+		return this._options.readOnly;
 	}
 
-	public setActive(isActive: boolean) {
-		this.isActive = isActive;
-
-		if(this.isActive) {
-			this._element.classList.add("toggle-active");
-		} else {
-			this._element.classList.remove("toggle-active");
-		}
+	public set readOnly(value: boolean) {
+		this._options.readOnly = value;
+		this._element.setAttribute("aria-readonly", String(value));
 	}
 
 	public setTooltip(text: string) {
 		this._options.tooltip = text;
+		this._element.setAttribute("aria-label", text);
 		if(this._tooltipWidget) this._tooltipWidget.text = text;
-	}
-
-	public get onDidChange() {
-		return this._onDidChange.event;
 	}
 
 	public override dispose() {
 		super.dispose();
 
-		hoverProvider.clearHoverWidgets();
+		if(this._tooltipWidget) hoverProvider.hide(this._tooltipWidget);
 		this._tooltipWidget = null;
 	}
 }

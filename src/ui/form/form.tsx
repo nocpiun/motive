@@ -1,10 +1,10 @@
 import type { SettingsItem, SettingsList } from "@/common/settings";
-import type { FormControl } from "./control";
+import type { IFormControl } from "./control";
 
 import { createElement as createLucide } from "lucide";
 
 import { Emitter, type Event } from "@/common/event";
-import { Component, type ComponentLike, type IComponent } from "@/ui/ui";
+import { Component, type ComponentLike, type IComponent, listen } from "@/ui/ui";
 import { Switcher, type SwitcherOptions } from "@/ui/switcher/switcher";
 import { Toggle, type ToggleOptions } from "@/ui/toggle/toggle";
 import { deepClone } from "@/common/utils/utils";
@@ -13,11 +13,6 @@ import { Input, type InputOptions } from "./input/input";
 import { Select, type SelectOptions } from "./select/select";
 
 import "./form.css";
-
-interface FormItem {
-	label: string
-	component: FormControl<any, any>
-}
 
 export interface FormOptions {
 	id?: string
@@ -30,17 +25,18 @@ export interface IForm extends IComponent {
 
 	registerList<I extends SettingsItem>(list: SettingsList<I>): void
 	unregisterList(): void
-	submit(): SettingsList<any> | null
+	readValues(): SettingsList<SettingsItem> | null
+	submit(): SettingsList<SettingsItem> | null
 
-	onSubmit: Event<SettingsList<any>>
+	onSubmit: Event<SettingsList<SettingsItem>>
 }
 
 export class Form extends Component<HTMLFormElement, FormOptions> implements IForm {
 	// events
-	private _onSubmit = new Emitter<SettingsList<any>>();
+	private readonly _onSubmit = this._register(new Emitter<SettingsList<SettingsItem>>());
 
-	private _list: SettingsList<any> | null = null;
-	private _itemComponents: Map<string, FormItem> = new Map();
+	private _list: SettingsList<SettingsItem> | null = null;
+	private readonly _controls = new Map<string, IFormControl<string | boolean | null>>();
 
 	public constructor(target: ComponentLike, _options?: FormOptions) {
 		super(
@@ -54,7 +50,7 @@ export class Form extends Component<HTMLFormElement, FormOptions> implements IFo
 
 		if(this._options.id) this._element.id = this._options.id;
 
-		this._element.addEventListener("submit", (e) => e.preventDefault());
+		this._register(listen(this._element, "submit", (e) => e.preventDefault()));
 	}
 
 	public get id() {
@@ -85,58 +81,25 @@ export class Form extends Component<HTMLFormElement, FormOptions> implements IFo
 			</div>
 		);
 		const controlContainer = itemElem.querySelector(".form-item-control");
-		const type = item.type ?? "input";
-		let component;
-
-		switch(type) {
-			case "input": {
-				component = new Input(controlContainer, {
-					defaultValue: typeof item.value === "number" ? item.value.toString() : item.value as string,
-					...item.controlOptions as InputOptions
-				});
-
-				(component as Input).onInput((value) => {
-					this._list[key].value = value;
-				});
-				break;
-			}
-			case "switcher": {
-				component = new Switcher(controlContainer, {
-					defaultValue: item.value as boolean,
-					...item.controlOptions as SwitcherOptions
-				});
-
-				(component as Switcher).onDidChange(({ isActive }) => {
-					this._list[key].value = isActive;
-				});
-				break;
-			}
-			case "select": {
-				component = new Select(controlContainer, {
-					defaultValue: item.value as string,
-					...item.controlOptions as SelectOptions
-				});
-
-				(component as Select).onDidChange((value) => {
-					this._list[key].value = value;
-				});
-				break;
-			}
-			case "toggle": {
-				component = new Toggle(controlContainer, {
-					defaultValue: item.value as boolean,
-					...item.controlOptions as ToggleOptions
-				});
-
-				(component as Toggle).onDidChange((isActive) => {
-					this._list[key].value = isActive;
-				});
-				break;
-			}
-		}
-
-		this._itemComponents.set(key, { label: item.name, component });
+		const control = this._createControl(controlContainer, item);
+		const target = control instanceof Select ? control.element.querySelector("button") : control.element;
+		target.setAttribute("aria-label", item.name);
+		this._controls.set(key, control);
 		this._element.appendChild(itemElem);
+	}
+
+	private _createControl(parent: Element, item: SettingsItem) {
+		const defaultValue = item.value;
+		switch(item.type) {
+			case "switcher":
+				return new Switcher(parent, { ...item.controlOptions as SwitcherOptions, defaultValue });
+			case "toggle":
+				return new Toggle(parent, { ...item.controlOptions as ToggleOptions, defaultValue });
+			case "select":
+				return new Select(parent, { ...item.controlOptions as SelectOptions, defaultValue });
+			default:
+				return new Input(parent, { ...item.controlOptions as InputOptions, defaultValue: String(defaultValue ?? "") });
+		}
 	}
 
 	public registerList<I extends SettingsItem>(list: SettingsList<I>): void {
@@ -150,26 +113,33 @@ export class Form extends Component<HTMLFormElement, FormOptions> implements IFo
 	}
 
 	public unregisterList() {
-		for(const item of this._itemComponents.values()) {
-			item.component.dispose();
-		}
-
+		for(const control of this._controls.values()) control.dispose();
 		this._list = null;
-		this._itemComponents.clear();
-		this._element.innerHTML = "";
+		this._controls.clear();
+		this._element.replaceChildren();
 	}
 
-	public submit(): SettingsList<any> | null {
-		if(!this._element.reportValidity()) return null;
-		for(const [key, { component }] of this._itemComponents) {
-			if(component instanceof Input && component.element.type === "number") {
-				const value = component.element.valueAsNumber;
+	/** Read a validated draft without announcing a submission. */
+	public readValues(): SettingsList<SettingsItem> | null {
+		if(!this._list || !this._element.reportValidity()) return null;
+		for(const [key, control] of this._controls) {
+			if(control.disabled) continue;
+			if(!control.validate()) return null;
+			if(control instanceof Input && control.element.type === "number") {
+				const value = control.element.valueAsNumber;
 				if(!Number.isFinite(value)) return null;
 				this._list[key].value = value;
+			} else {
+				this._list[key].value = control.value;
 			}
 		}
-		this._onSubmit.fire(this._list);
 		return this._list;
+	}
+
+	public submit(): SettingsList<SettingsItem> | null {
+		const items = this.readValues();
+		if(items) this._onSubmit.fire(items);
+		return items;
 	}
 
 	public get onSubmit() {
@@ -177,6 +147,7 @@ export class Form extends Component<HTMLFormElement, FormOptions> implements IFo
 	}
 
 	public override dispose() {
+		if(this._isDisposed) return;
 		this.unregisterList();
 
 		super.dispose();

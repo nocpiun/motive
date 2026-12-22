@@ -19,21 +19,7 @@ class ToastProvider extends Provider<Toast> implements IToastProvider {
 	}
 
 	public showToast(text: string, delay: number = 3000, variant: ToastVariant = "secondary") {
-		this.closeToast();
-
-		const id = `toast.${generateRandomID()}`;
-		const toast = new Toast(this._providerElement, { text, variant, id });
-
-		this._registerComponent(id, toast);
-
-		if(delay !== Infinity) {
-			this._timer = setTimeout(() => {
-				this._removeComponent(id);
-				this._timer = null;
-			}, delay);
-		}
-
-		return toast;
+		return this.showTitleToast("", text, delay, variant);
 	}
 
 	public showTitleToast(title: string, text: string, delay: number = 3000, variant: ToastVariant = "secondary") {

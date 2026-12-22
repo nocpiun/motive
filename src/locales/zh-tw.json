@@ -3,6 +3,8 @@
 
 	"app.name": "Motive",
 
+	"common.close": "關閉",
+
 	"modal.about.title": "關於",
 	"modal.about.changelog": "更新日志",
 	"modal.about.version": "版本",

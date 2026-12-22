@@ -1,6 +1,5 @@
-import type { ComponentLike } from "@/ui/ui";
-
 import { Emitter, type Event } from "@/common/event";
+import { type ComponentLike, listen } from "@/ui/ui";
 import { FormControl, type IFormControl, type FormControlOptions } from "@/ui/form/control";
 
 import "./input.css";
@@ -22,127 +21,130 @@ const defaultOptions: InputOptions = {
 	type: "text",
 	placeholder: "",
 	defaultValue: "",
-	width: 200,
-	maxLength: Infinity,
-	minValue: -Infinity,
-	maxValue: Infinity
+	width: 200
 };
 
 export interface IInput extends IFormControl<string> {
-	/**
-	 * Type a string into the input
-	 *
-	 * @example
-	 * // input.value === "hello"
-	 * input.type(" world");
-	 * // input.value === "hello world"
-	 */
 	type(text: string): void
-
 	onInput: Event<string>
 }
 
 export class Input extends FormControl<string, InputOptions, HTMLInputElement> implements IInput {
-	// events
-	private _onInput = new Emitter<string>();
+	private readonly _onInput = this._register(new Emitter<string>());
+	private _committed: string;
+	private _composing = false;
 
-	public constructor(target: ComponentLike, _options?: InputOptions) {
-		super(
-			(
-				<input
-					className="input"
-					onChange={() => {
-						this._onDidChange.fire(this.value);
-					}}
-					onInput={(e) => {
-						if(this._options.type !== "number" && !this._validate(this.value)) {
-							e.preventDefault();
-							this.value = this.value.substring(0, this.value.length - 1);
-
-							return;
-						}
-
-						this._onInput.fire(this.value);
-					}}/>
-			) as HTMLInputElement,
-			target,
-			defaultOptions,
-			_options
-		);
-
-		this._element.setAttribute("data-type", this._options.type);
-		if(this._options.type === "number") {
-			this._element.type = "number";
-			this._element.step = "any";
-			this._element.required = true;
-			if(Number.isFinite(this._options.minValue)) this._element.min = String(this._options.minValue);
-			if(Number.isFinite(this._options.maxValue)) this._element.max = String(this._options.maxValue);
+	public constructor(target: ComponentLike, options?: InputOptions) {
+		super(<input className="input"/> as HTMLInputElement, target, defaultOptions, options);
+		const input = this._element;
+		const { type, minValue, maxValue, maxLength, width, height } = this._options;
+		input.dataset.type = type;
+		input.type = type;
+		if(type === "number") {
+			input.step = "any";
+			input.required = true;
+			if(Number.isFinite(minValue)) input.min = String(minValue);
+			if(Number.isFinite(maxValue)) input.max = String(maxValue);
+		} else if(Number.isFinite(maxLength)) {
+			input.maxLength = maxLength;
 		}
-		if(this._options.placeholder) this._element.placeholder = this._options.placeholder;
-		if(this._options.defaultValue) this.value = this._options.defaultValue;
-		if(this._options.disabled) this.disabled = this._options.disabled;
-		if(this._options.width) this._element.style.width = `${this._options.width}px`;
-		if(this._options.height) this._element.style.height = `${this._options.height}px`;
+		input.placeholder = this._options.placeholder;
+		if(width) input.style.width = width + "px";
+		if(height) input.style.height = height + "px";
+		this.disabled = this._options.disabled;
+		this.readOnly = this._options.readOnly;
+		this.reset();
 
-		this._register(this._onInput);
+		this._register(listen(input, "compositionstart", () => {
+			this._composing = true;
+		}));
+		this._register(listen(input, "compositionend", () => {
+			this._composing = false;
+			this._limitLength();
+		}));
+		this._register(listen(input, "input", () => {
+			if(this._composing || this.disabled || this.readOnly) return;
+			this._limitLength();
+			this._onInput.fire(this.value);
+		}));
+		this._register(listen(input, "change", () => this._commit()));
 	}
 
-	private _validate(value: string): boolean {
-		if(value.length > this._options.maxLength) return false;
-
-		switch(this._options.type) {
-			case "text":
-				return true;
-			case "number": {
-				const num = Number(value);
-
-				if(!Number.isFinite(num)) return false;
-				if(num < this._options.minValue || num > this._options.maxValue) return false;
-
-				return true;
-			}
+	private _limitLength() {
+		const { maxLength, value } = this._element;
+		if(
+			this._element.type === "text"
+			&& maxLength >= 0
+			&& value.length > maxLength
+		) {
+			// Do not leave half of a UTF-16 pair when truncating a pasted value.
+			this._element.value = value.slice(0, maxLength).replace(/[\uD800-\uDBFF]$/, "");
 		}
 	}
 
-	public set value(value) {
+	private _commit() {
+		if(
+			this.disabled
+			|| this.readOnly
+			|| this._composing
+			|| !this.validate()
+			|| this.value === this._committed
+		) return;
+		this._committed = this.value;
+		this._onDidChange.fire(this.value);
+	}
+
+	public override validate() {
+		this._limitLength();
+		return this._element.validity.valid;
+	}
+
+	public set value(value: string) {
 		this._element.value = value;
+		this._limitLength();
+		this._committed = this.value;
 	}
 
 	public get value() {
 		return this._element.value;
 	}
 
-	public set disabled(disabled) {
-		disabled
-			? this._element.classList.add("input-disabled")
-			: this._element.classList.remove("input-disabled");
-
+	public set disabled(disabled: boolean) {
+		this._element.classList.toggle("input-disabled", disabled);
 		this._element.disabled = disabled;
-		this._options.disabled = disabled;
 	}
 
 	public get disabled() {
-		return this._options.disabled;
+		return this._element.disabled;
+	}
+
+	public set readOnly(readOnly: boolean) {
+		this._element.readOnly = readOnly;
+	}
+
+	public get readOnly() {
+		return this._element.readOnly;
 	}
 
 	public type(text: string) {
-		if(this._options.disabled || !this._validate(this.value + text)) return;
-
-		this.value += text;
-
+		if(this.disabled || this.readOnly) return;
+		const previous = this.value;
+		this._element.value += text;
+		this._limitLength();
+		if(!this._element.validity.valid) {
+			this._element.value = previous;
+			return;
+		}
+		if(this.value === previous) return;
 		this._onInput.fire(this.value);
-		this._onDidChange.fire(this.value);
+		this._commit();
 	}
 
 	public reset() {
-		this.value = "";
+		this.value = this._options.defaultValue;
 	}
 
 	public get onInput() {
 		return this._onInput.event;
-	}
-
-	public get onDidChange() {
-		return this._onDidChange.event;
 	}
 }

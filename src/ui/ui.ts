@@ -17,11 +17,15 @@ export type ComponentLike<E extends HTMLElement = HTMLElement> = E | Element | I
  * @param target The target to be appended
  */
 function append(element: HTMLElement, target: ComponentLike): void {
-	if(target instanceof HTMLElement) {
-		target.appendChild(element);
-	} else if(target instanceof Component) {
-		(target.element as HTMLElement).appendChild(element);
-	}
+	const parent = target instanceof Element ? target : target.element;
+	parent.appendChild(element);
+}
+
+export function listen<K extends keyof GlobalEventHandlersEventMap>(
+	target: EventTarget, event: K, listener: (e: GlobalEventHandlersEventMap[K]) => void
+): IDisposable {
+	target.addEventListener(event, listener as EventListener);
+	return { dispose: () => target.removeEventListener(event, listener as EventListener) };
 }
 
 /**
@@ -40,34 +44,13 @@ export abstract class Component<E extends HTMLElement = HTMLElement, O = any> ex
 	protected constructor(protected _element: E, target: ComponentLike, defaultOptions: O, options?: O) {
 		super();
 
-		if(!options) {
-			this._options = defaultOptions;
-		} else {
-			for(const [key, value] of Object.entries(defaultOptions)) {
-				let hasKey = false;
-				for(const _key of Object.keys(options)) {
-					if(_key === key) {
-						hasKey = true;
-						break;
-					}
-				}
-
-				if(!hasKey) {
-					options[key] = value;
-				}
-			}
-
-			this._options = options;
-		}
-
+		this._options = { ...defaultOptions, ...options };
 		append(this._element, target);
 
 		this._element.setAttribute("data-component", "");
 
-		this._element.addEventListener("mouseenter", (e) => this._onHover.fire(e));
-		this._element.addEventListener("mouseleave", (e) => this._onUnhover.fire(e));
-		this._element.addEventListener("contextmenu", (e) => e.preventDefault());
-
+		this._register(listen(this._element, "mouseenter", (e) => this._onHover.fire(e)));
+		this._register(listen(this._element, "mouseleave", (e) => this._onUnhover.fire(e)));
 		this._register(this._onHover);
 		this._register(this._onUnhover);
 	}
@@ -85,10 +68,13 @@ export abstract class Component<E extends HTMLElement = HTMLElement, O = any> ex
 	}
 
 	public override dispose() {
-		super.dispose();
-
-		this._element.remove();
-		this._element = null;
+		if(this._isDisposed) return;
+		try {
+			super.dispose();
+		} finally {
+			this._element.remove();
+			this._element = null;
+		}
 	}
 }
 

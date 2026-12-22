@@ -1,56 +1,35 @@
-import { LinkedNodes } from "./utils/linked-nodes";
-import { Disposable } from "./lifecycle";
+import { Disposable, type IDisposable } from "./lifecycle";
 
-export interface Listener<T> {
-	(data: T): void
-	disposable?: Disposable
-	once?: boolean
-}
+export type Listener<T> = (data: T) => void;
+export type Event<T> = (callback: Listener<T>) => IDisposable;
 
-export type Event<T> = (callback: Listener<T>) => Disposable;
+export class Emitter<T = void> extends Disposable {
+	private readonly _listeners = new Set<Listener<T>>();
 
-export class Emitter<T> extends Disposable {
-	private _listeners: LinkedNodes<Listener<T>> = LinkedNodes.empty();
+	public readonly event: Event<T> = (callback) => this._subscribe(callback, false);
+	public readonly onceEvent: Event<T> = (callback) => this._subscribe(callback, true);
 
-	public get event(): Event<T> {
+	private _subscribe(callback: Listener<T>, once: boolean): IDisposable {
 		if(this._isDisposed) throw new Error("Cannot register listener to a disposed emitter.");
 
-		return (callback: Listener<T>) => this._registerListener(callback);
+		// Each registration owns its identity, even when the callback is reused.
+		const listener = (data: T) => {
+			if(once) this._listeners.delete(listener);
+			callback(data);
+		};
+		this._listeners.add(listener);
+		return { dispose: () => this._listeners.delete(listener) };
 	}
 
-	public get onceEvent(): Event<T> {
-		if(this._isDisposed) throw new Error("Cannot register listener to a disposed emitter.");
-
-		return (callback: Listener<T>) => this._registerListener(callback, true);
-	}
-
-	private _registerListener(callback: Listener<T>, once: boolean = false): Disposable {
-		const stored = this._listeners.push(callback);
-		const disposable = {
-			dispose: () => {
-				this._listeners.remove(stored);
-			}
-		} as Disposable;
-
-		callback.disposable = disposable;
-		callback.once = once;
-
-		this._register(disposable);
-		return disposable;
-	}
-
-	/**
-	 * Fires all registered listeners in the emitter
-	 */
 	public fire(data?: T): void {
-		if(this._isDisposed) return;
-
-		for(const listener of this._listeners) {
-			listener(data);
-
-			if(listener.once) {
-				listener.disposable.dispose();
-			}
+		// Additions wait for the next dispatch. Removals take effect immediately.
+		for(const listener of [...this._listeners]) {
+			if(this._listeners.has(listener)) listener(data);
 		}
+	}
+
+	public override dispose() {
+		this._listeners.clear();
+		super.dispose();
 	}
 }

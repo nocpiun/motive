@@ -3,6 +3,8 @@
 
 	"app.name": "Motive",
 
+	"common.close": "Close",
+
 	"modal.about.title": "About",
 	"modal.about.changelog": "Changelog",
 	"modal.about.version": "Version",

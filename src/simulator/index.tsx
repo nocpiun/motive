@@ -65,9 +65,9 @@ export class Motive extends Disposable {
 		// Initialize the control panel
 		this._panel.linkRenderer(this._render);
 
-		this._register(this._canvas);
-		this._register(this._render);
 		this._register(this._panel);
+		this._register(this._render);
+		this._register(this._canvas);
 	}
 
 	private _initListeners(): void {

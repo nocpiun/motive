@@ -2,7 +2,7 @@ import type { IDisposable } from "@/common/lifecycle";
 
 import { type Anchor, Provider, registerProvider } from "@/ui/provider";
 import { generateRandomID } from "@/common/utils/utils";
-import { Component, type ComponentLike } from "@/ui/ui";
+import { type ComponentLike, listen } from "@/ui/ui";
 
 import { ContextMenu, type ContextMenuItemInfo, type ContextMenuPosition } from "./context-menu";
 
@@ -16,12 +16,12 @@ export interface IContextMenuProvider extends IDisposable {
 	 */
 	createContextMenu(items: ContextMenuItemInfo[], anchor: Anchor, position: ContextMenuPosition): ContextMenu
 	/**
-	 * Reigster a new context menu to an element or a component
+	 * Register a new context menu to an element or a component
 	 *
 	 * @param target The element that registers the context menu
 	 * @param items Items of the context menu
 	 */
-	registerContextMenu(target: ComponentLike, items: ContextMenuItemInfo[]): void
+	registerContextMenu(target: ComponentLike, items: ContextMenuItemInfo[]): IDisposable
 	/**
 	 * Clear and dispose all context menus
 	 */
@@ -42,12 +42,13 @@ class ContextMenuProvider extends Provider<ContextMenu> implements IContextMenuP
 		return menu;
 	}
 
-	public registerContextMenu(target: ComponentLike, items: ContextMenuItemInfo[]): void {
+	public registerContextMenu(target: ComponentLike, items: ContextMenuItemInfo[]): IDisposable {
 		if(items.length === 0) throw new Error("The context menu must have at least one item.");
 
-		(
-			(target instanceof Component ? target.element : target) as HTMLElement
-		).addEventListener("contextmenu", (e) => {
+		const element = target instanceof Element ? target : target.element;
+		let menuId: string | null = null;
+		const listener = listen(element, "contextmenu", (e) => {
+			if(element.matches(":disabled")) return;
 			e.preventDefault();
 			e.stopPropagation();
 
@@ -64,6 +65,7 @@ class ContextMenuProvider extends Provider<ContextMenu> implements IContextMenuP
 				x: e.clientX,
 				y: e.clientY
 			}, `${a}-${b}`);
+			menuId = menu.id;
 			const { width, height } = menu;
 
 			if(e.clientX + width > window.innerWidth) {
@@ -75,6 +77,11 @@ class ContextMenuProvider extends Provider<ContextMenu> implements IContextMenuP
 
 			menu.setPosition(`${a}-${b}`);
 		});
+		return { dispose: () => {
+			listener.dispose();
+			if(menuId && this._components.has(menuId)) this._removeComponent(menuId);
+			menuId = null;
+		} };
 	}
 
 	public clearContextMenus() {
