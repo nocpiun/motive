@@ -1,0 +1,8 @@
+:root {
+	/* Input Colors */
+	--mt-input-text-selection-bg: var(--tw-color-blue-200);
+}
+
+.input::selection {
+	background-color: var(--mt-input-text-selection-bg);
+}

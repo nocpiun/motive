@@ -9,38 +9,44 @@ import { Block } from "@/simulator/objects/block";
 import { FrictionForce } from "./frictionForce";
 
 interface ISupportForce extends IForce {
-    origin: CanvasObject
-    frictionForce: FrictionForce
+	origin: CanvasObject
+	frictionForce: FrictionForce
 }
 
 export class SupportForce extends Force implements ISupportForce {
-    public frictionForce: FrictionForce;
-    
-    private constructor(x: number, y: number, public origin: CanvasObject, private readonly _friction: number = 0) {
-        super(x, y);
+	public frictionForce: FrictionForce;
 
-        this.frictionForce = FrictionForce.create(this, this._friction);
-    }
+	private constructor(x: number, y: number, public origin: CanvasObject, private readonly _friction: number = 0) {
+		super(x, y);
 
-    public override update(self: CanvasObject) {
-        super.update(self);
+		this.frictionForce = FrictionForce.create(this, this._friction);
+	}
 
-        if(self instanceof Ball) {
-            if(this.origin instanceof Ground && self.obj.y < self.render.canvas.height - Ground.GROUND_HEIGHT - self.radius) {
-                self.forces.removeForce(this);
-                // self.forces.removeForce(this.frictionForce);
-            }
-        } else if(self instanceof Block) {
-            if(this.origin instanceof Ground && self.obj.y < self.render.canvas.height - Ground.GROUND_HEIGHT - self.size) {
-                self.forces.removeForce(this);
-                // self.forces.removeForce(this.frictionForce);
-            }
-        }
-    }
-    
-    public static override from(vector: Force | Vector, origin?: CanvasObject, friction?: number): SupportForce {
-        if(!origin) throw new Error("Cannot create a support force without providing the origin object.");
+	public override update(self: CanvasObject) {
+		super.update(self);
 
-        return new SupportForce(vector.x, vector.y, origin, friction);
-    }
+		if(self instanceof Ball) {
+			if(
+				this.origin instanceof Ground
+				&& self.obj.y < self.render.canvas.height - Ground.GROUND_HEIGHT - self.radius
+			) {
+				self.forces.removeForce(this);
+				// self.forces.removeForce(this.frictionForce);
+			}
+		} else if(self instanceof Block) {
+			if(
+				this.origin instanceof Ground
+				&& self.obj.y < self.render.canvas.height - Ground.GROUND_HEIGHT - self.size
+			) {
+				self.forces.removeForce(this);
+				// self.forces.removeForce(this.frictionForce);
+			}
+		}
+	}
+
+	public static override from(vector: Force | Vector, origin?: CanvasObject, friction?: number): SupportForce {
+		if(!origin) throw new Error("Cannot create a support force without providing the origin object.");
+
+		return new SupportForce(vector.x, vector.y, origin, friction);
+	}
 }

@@ -14,277 +14,272 @@ import { type Color, colors } from "./colors";
 // import { Vector } from "@/simulator/vector";
 
 export interface Renderable {
-    /**
-     * Update the states and render the next frame of the canvas or an object
-     * 
-     * @param delta The time passed since the last frame
-     * @param container The parent container
-     */
-    update(delta: number): void
+	/**
+	 * Update the states and render the next frame of the canvas or an object
+	 *
+	 * @param delta The time passed since the last frame
+	 * @param container The parent container
+	 */
+	update(delta: number): void
 }
 
 export interface Point {
-    x: number
-    y: number
+	x: number
+	y: number
 }
 
 interface OnRenderListenerData {
-    delta: number
-    fps: number
+	delta: number
+	fps: number
 }
 
 interface IRender extends Renderable, IDisposable {
-    stage: PIXI.Container
-    container: PIXI.Container
-    canvas: Canvas
+	stage: PIXI.Container
+	container: PIXI.Container
+	canvas: Canvas
 
-    /**
-     * Create and add an object to the system
-     */
-    addObject(...args: Parameters<typeof createObject>): CanvasObject
-    /**
-     * Delete an object from the object list
-     * 
-     * @param object The object to delete
-     */
-    deleteObject(object: CanvasObject): void
-    /**
-     * Clear all objects in the system
-     */
-    clearObjects(): void
-    /**
-     * Create a text object
-     * 
-     * @param text Text content
-     * @param x Position x
-     * @param y Position y
-     * @param color Text color
-     * @param size Text size
-     * @param italic Is the text italic
-     */
-    createText(text: string, x: number, y: number, color?: Color, size?: number, italic?: boolean): PIXI.Text
-    /**
-     * Set the whole system to the initial state
-     */
-    refresh(): void
-    /**
-     * Pause the whole system at the current state
-     */
-    pause(): void
-    /**
-     * Let the system continue to run
-     */
-    unpause(): void
-    /**
-     * Toggle the mouse mode (on / off)
-     * 
-     * @param enabled Is the mouse mode enabled
-     */
-    setMouseMode(enabled: boolean): void
-    getObjects(): CanvasObject[]
+	/**
+	 * Create and add an object to the system
+	 */
+	addObject(...args: Parameters<typeof createObject>): CanvasObject
+	/**
+	 * Delete an object from the object list
+	 *
+	 * @param object The object to delete
+	 */
+	deleteObject(object: CanvasObject): void
+	/**
+	 * Clear all objects in the system
+	 */
+	clearObjects(): void
+	/**
+	 * Create a text object
+	 *
+	 * @param text Text content
+	 * @param x Position x
+	 * @param y Position y
+	 * @param color Text color
+	 * @param size Text size
+	 * @param italic Is the text italic
+	 */
+	createText(text: string, x: number, y: number, color?: Color, size?: number, italic?: boolean): PIXI.Text
+	/**
+	 * Set the whole system to the initial state
+	 */
+	refresh(): void
+	/**
+	 * Pause the whole system at the current state
+	 */
+	pause(): void
+	/**
+	 * Let the system continue to run
+	 */
+	unpause(): void
+	/**
+	 * Toggle the mouse mode (on / off)
+	 *
+	 * @param enabled Is the mouse mode enabled
+	 */
+	setMouseMode(enabled: boolean): void
+	getObjects(): CanvasObject[]
 
-    onRender: Event<OnRenderListenerData>
-    onRefresh: Event<void>
+	onRender: Event<OnRenderListenerData>
+	onRefresh: Event<void>
 }
 
 export class Render extends Disposable implements IRender {
-    // events
-    private _onRender = new Emitter<OnRenderListenerData>();
-    private _onRefresh = new Emitter();
+	// events
+	private _onRender = new Emitter<OnRenderListenerData>();
+	private _onRefresh = new Emitter();
 
-    private _app: PIXI.Application;
-    private _objects: LinkedNodes<CanvasObject> = LinkedNodes.empty();
-    private _prerenderObjects: LinkedNodes<CanvasObject> = LinkedNodes.empty();
-    private _unremovableObjects: LinkedNodes<CanvasObject> = LinkedNodes.empty();
-    public container = new PIXI.Container({ x: 0, y: 0 });
+	private _app: PIXI.Application;
+	private _objects: LinkedNodes<CanvasObject> = LinkedNodes.empty();
+	private _prerenderObjects: LinkedNodes<CanvasObject> = LinkedNodes.empty();
+	private _unremovableObjects: LinkedNodes<CanvasObject> = LinkedNodes.empty();
+	public container = new PIXI.Container({ x: 0, y: 0 });
 
-    public isPaused: boolean = false;
-    public isMouseMode: boolean = false;
+	public isPaused: boolean = false;
+	public isMouseMode: boolean = false;
 
-    public constructor(public canvas: Canvas) {
-        super();
+	public constructor(public canvas: Canvas) {
+		super();
 
-        this._register(this.canvas.onLoad((app: PIXI.Application) => {
-            this._app = app;
+		this._register(this.canvas.onLoad((app: PIXI.Application) => {
+			this._app = app;
 
-            // Invisible background for interactions
-            const bg = new PIXI.Graphics().rect(0, 0, this.canvas.width, this.canvas.height).fill(colors["transparent"]);
-            this._app.stage.addChild(bg);
-            
-            // Container
-            this.container.width = this.canvas.width;
-            this.container.height = this.canvas.height;
-            this._app.stage.addChild(this.container);
-            
-            this._init();
-            this._initObjects();
-            this._initTimer();
-        }));
-    }
+			// Pixi updates this rectangle when the logical viewport changes.
+			this._app.stage.hitArea = app.screen;
+			this._app.stage.addChild(this.container);
 
-    public get stage() {
-        return this._app.stage;
-    }
+			this._init();
+			this._initObjects();
+			this._initTimer();
+		}));
+	}
 
-    /**
-     * Initialize the whole renderer and the system when the renderer is created,
-     * adding something unremovable, such as ground etc.
-     * 
-     * This is an **one-time** method.
-     */
-    private _init(): void {
-        this._unremovableObjects.push(new Ground(this));
-    }
+	public get stage() {
+		return this._app.stage;
+	}
 
-    /** Initialize the system every time after the renderer refreshed. */
-    private _initObjects(): void {
-        // this._objects.push(new Ball(100, this._app.canvas.height - Ground.GROUND_HEIGHT - 15, 15, 1, new Vector(8, 0)));
-        // this._objects.push(new Ball(100, 200, 15, 1, new Vector(1, 0)));
-        // this._objects.push(new Ball(170, this._app.canvas.height - Ground.GROUND_HEIGHT - 15, 15, 1, new Vector(0, 0)));
-    }
+	/**
+	 * Initialize the whole renderer and the system when the renderer is created,
+	 * adding something unremovable, such as ground etc.
+	 *
+	 * This is an **one-time** method.
+	 */
+	private _init(): void {
+		this._unremovableObjects.push(new Ground(this));
+	}
 
-    private _initTimer(): void {
-        this._app.ticker.add((ticker) => {
-            this.update(ticker.deltaTime);
-        });
-    }
+	/** Initialize the system every time after the renderer refreshed. */
+	private _initObjects(): void {
+		// this._objects.push(new Ball(100, this._app.canvas.height - Ground.GROUND_HEIGHT - 15, 15, 1, new Vector(8, 0)));
+		// this._objects.push(new Ball(100, 200, 15, 1, new Vector(1, 0)));
+		// this._objects.push(new Ball(170, this._app.canvas.height - Ground.GROUND_HEIGHT - 15, 15, 1, new Vector(0, 0)));
+	}
 
-    private _renderObjectList(objList: LinkedNodes<CanvasObject>, delta: number, hitboxTest: boolean = true): void {
-        for(const obj of objList) {
-            obj.update(delta);
+	private _initTimer(): void {
+		this._app.ticker.add((ticker) => {
+			this.update(ticker.deltaTime);
+		});
+	}
 
-            if(!hitboxTest) continue;
+	private _renderObjectList(objList: LinkedNodes<CanvasObject>, delta: number, hitboxTest: boolean = true): void {
+		for(const obj of objList) {
+			obj.update(delta);
 
-            // Hitbox tests
-            for(const _obj of this._objects) {
-                if(_obj !== obj) {
-                    obj.hitbox.test(_obj);
-                }
-            }
+			if(!hitboxTest) continue;
 
-            // Test wall
-            if(!Settings.get().getValue("wallMode")) continue;
+			// Hitbox tests
+			for(const _obj of this._objects) {
+				if(_obj !== obj) {
+					obj.hitbox.test(_obj);
+				}
+			}
 
-            const hitDirection = obj.hitbox.testWall(this.canvas);
-            if(hitDirection) {
-                obj.reverseVelocity(hitDirection);
-            }
-        }
-    }
+			// Test wall
+			if(!Settings.get().getValue("wallMode")) continue;
 
-    public addObject<T extends keyof ObjectNameMap>(...args: Parameters<typeof createObject>): CanvasObject {
-        const [id, ...objArgs] = args;
-        const obj = createObject<T>(id as T, this, ...objArgs) as CanvasObject;
+			const hitDirection = obj.hitbox.testWall(this.canvas);
+			if(hitDirection) {
+				obj.reverseVelocity(hitDirection);
+			}
+		}
+	}
 
-        this._prerenderObjects.push(obj);
-        obj.nodePtr = this._objects.push(obj);
+	public addObject<T extends keyof ObjectNameMap>(...args: Parameters<typeof createObject>): CanvasObject {
+		const [id, ...objArgs] = args;
+		const obj = createObject<T>(id as T, this, ...objArgs) as CanvasObject;
 
-        return obj;
-    }
+		this._prerenderObjects.push(obj);
+		obj.nodePtr = this._objects.push(obj);
 
-    public deleteObject(obj: CanvasObject) {
-        obj.dispose();
-        this._objects.remove(obj.nodePtr);
-    }
+		return obj;
+	}
 
-    public clearObjects() {
-        this.container.removeChildren();
+	public deleteObject(obj: CanvasObject) {
+		obj.dispose();
+		this._objects.remove(obj.nodePtr);
+	}
 
-        for(const obj of this._prerenderObjects) {
-            obj.dispose();
-        }
-        this._prerenderObjects.clear();
+	public clearObjects() {
+		this.container.removeChildren();
 
-        for(const obj of this._objects) {
-            obj.dispose();
-        }
-        this._objects.clear();
-    }
+		for(const obj of this._prerenderObjects) {
+			obj.dispose();
+		}
+		this._prerenderObjects.clear();
 
-    public createText(text: string, x: number, y: number, color: Color = colors["black"], size: number = 18, italic: boolean = false) {
-        return new PIXI.Text({
-            text,
-            x, y,
-            style: {
-                fontFamily: italic ? "KaTeX-Italic" : "KaTeX-Regular",
-                fontSize: size,
-                fontWeight: "200",
-                fill: color
-            }
-        });
-    }
+		for(const obj of this._objects) {
+			obj.dispose();
+		}
+		this._objects.clear();
+	}
 
-    public refresh() {
-        this.clearObjects();
-        this._initObjects();
-        
-        this._onRefresh.fire();
-    }
+	public createText(text: string, x: number, y: number, color: Color = colors["black"], size: number = 18, italic: boolean = false) {
+		return new PIXI.Text({
+			text,
+			x, y,
+			style: {
+				fontFamily: italic ? "KaTeX-Italic" : "KaTeX-Regular",
+				fontSize: size,
+				fontWeight: "200",
+				fill: color
+			}
+		});
+	}
 
-    public pause() {
-        if(this.isPaused) return;
+	public refresh() {
+		this.clearObjects();
+		this._initObjects();
 
-        this.isPaused = true;
-    }
+		this._onRefresh.fire();
+	}
 
-    public unpause() {
-        if(!this.isPaused) return;
+	public pause() {
+		if(this.isPaused) return;
 
-        this.isPaused = false;
-    }
+		this.isPaused = true;
+	}
 
-    public setMouseMode(enabled: boolean) {
-        this.isMouseMode = enabled;
-    }
+	public unpause() {
+		if(!this.isPaused) return;
 
-    public getObjects() {
-        return this._objects.toArray();
-    }
+		this.isPaused = false;
+	}
 
-    public update(delta: number) {
-        // Pre-rendering stage
-        if(!this._prerenderObjects.isEmpty()) {
-            this._renderObjectList(this._prerenderObjects, delta, false);
-            this._prerenderObjects.clear();
-        }
+	public setMouseMode(enabled: boolean) {
+		this.isMouseMode = enabled;
+	}
 
-        // Rendering stage
-        if(this.isPaused) return;
+	public getObjects() {
+		return this._objects.toArray();
+	}
 
-        // Repaint the canvas
-        this.container.removeChildren();
-        this._renderObjectList(this._unremovableObjects, delta);
-        this._renderObjectList(this._objects, delta);
+	public update(delta: number) {
+		// Pre-rendering stage
+		if(!this._prerenderObjects.isEmpty()) {
+			this._renderObjectList(this._prerenderObjects, delta, false);
+			this._prerenderObjects.clear();
+		}
 
-        // Display Debug Info
-        if(process.env.NODE_ENV === "development") {
-            const infoList: string[] = [];
+		// Rendering stage
+		if(this.isPaused) return;
 
-            infoList.push(`Objects: ${this._objects.length}`);
-            if(this.isMouseMode) infoList.push("MouseMode");
-            if(Settings.get().getValue("wallMode")) infoList.push("WallMode");
+		// Repaint the canvas
+		this.container.removeChildren();
+		this._renderObjectList(this._unremovableObjects, delta);
+		this._renderObjectList(this._objects, delta);
 
-            for(let i = 0; i < infoList.length; i++) {
-                this.container.addChild(this.createText(infoList[i], 10, 10 + i * 20));
-            }
-        }
+		// Display Debug Info
+		if(import.meta.env.MODE === "development") {
+			const infoList: string[] = [];
 
-        // Fire Event
-        this._onRender.fire({ delta, fps: this._app.ticker.FPS });
-    }
+			infoList.push(`Objects: ${this._objects.length}`);
+			if(this.isMouseMode) infoList.push("MouseMode");
+			if(Settings.get().getValue("wallMode")) infoList.push("WallMode");
 
-    public get onRender() {
-        return this._onRender.event;
-    }
+			for(let i = 0; i < infoList.length; i++) {
+				this.container.addChild(this.createText(infoList[i], 10, 10 + i * 20));
+			}
+		}
 
-    public get onRefresh() {
-        return this._onRefresh.event;
-    }
+		// Fire Event
+		this._onRender.fire({ delta, fps: this._app.ticker.FPS });
+	}
 
-    public override dispose() {
-        this._app.ticker.stop();
-        this.clearObjects();
+	public get onRender() {
+		return this._onRender.event;
+	}
 
-        super.dispose();
-    }
+	public get onRefresh() {
+		return this._onRefresh.event;
+	}
+
+	public override dispose() {
+		this._app.ticker.stop();
+		this.clearObjects();
+
+		super.dispose();
+	}
 }

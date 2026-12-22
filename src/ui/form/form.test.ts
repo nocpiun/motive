@@ -1,101 +1,103 @@
 import type { SettingsList } from "@/common/settings";
 
+import { describe, expect, it } from "vitest";
+
 import { deepClone } from "@/common/utils/utils";
 
 import { Form } from "./form";
 
 describe("form-component-tests", () => {
-    const list: SettingsList<any> = {
-        defaultTest: { // default: input
-            name: "Input Test 1",
-            value: "Test Value 1",
-        },
-        inputTest: {
-            name: "Input Test 2",
-            value: "Test Value 2",
-            controlOptions: {
-                placeholder: "Test Placeholder"
-            }
-        },
-        switcherTest: {
-            name: "Switcher Test",
-            value: true,
-            type: "switcher",
-            controlOptions: {
-                text: "Switcher"
-            }
-        },
-        selectTest: {
-            name: "Select Test",
-            value: "s2",
-            type: "select",
-            controlOptions: {
-                selections: [
-                    {
-                        value: "s1",
-                        text: "Selection 1"
-                    },
-                    {
-                        value: "s2",
-                        text: "Selection 2"
-                    },
-                ]
-            }
-        }
-    };
+	const list: SettingsList<any> = {
+		defaultTest: { // default: input
+			name: "Input Test 1",
+			value: "Test Value 1",
+		},
+		inputTest: {
+			name: "Input Test 2",
+			value: "Test Value 2",
+			controlOptions: {
+				placeholder: "Test Placeholder"
+			}
+		},
+		switcherTest: {
+			name: "Switcher Test",
+			value: true,
+			type: "switcher",
+			controlOptions: {
+				text: "Switcher"
+			}
+		},
+		selectTest: {
+			name: "Select Test",
+			value: "s2",
+			type: "select",
+			controlOptions: {
+				selections: [
+					{
+						value: "s1",
+						text: "Selection 1"
+					},
+					{
+						value: "s2",
+						text: "Selection 2"
+					},
+				]
+			}
+		}
+	};
 
-    const form = new Form(document.body);
-    
-    it("form-properties", () => {
-        expect(Array.from(form.element.classList)).toStrictEqual(["form"]);
-    });
+	const form = new Form(document.body);
 
-    it("form-register-settings-list", () => {
-        form.registerList(Object.assign(list));
+	it("form-properties", () => {
+		expect(Array.from(form.element.classList)).toStrictEqual(["form"]);
+	});
 
-        expect(form.element.childNodes.length).toBe(4);
-    });
+	it("form-register-settings-list", () => {
+		form.registerList(Object.assign(list));
 
-    it("form-controls-properties", () => {
-        const defaultTest = document.getElementById("defaultTest").querySelector(".form-item-control").childNodes[0] as HTMLInputElement;
-        const inputTest = document.getElementById("inputTest").querySelector(".form-item-control").childNodes[0] as HTMLInputElement;
-        const switcherTest = document.getElementById("switcherTest").querySelector(".form-item-control").childNodes[0] as HTMLInputElement;
-        const selectTest = document.getElementById("selectTest").querySelector(".form-item-control").childNodes[0] as HTMLDivElement;
+		expect(form.element.childNodes.length).toBe(4);
+	});
 
-        expect(defaultTest.tagName).toBe("INPUT");
-        
-        expect(inputTest.tagName).toBe("INPUT");
-        expect(inputTest.value).toBe("Test Value 2");
-        expect(inputTest.placeholder).toBe("Test Placeholder");
+	it("form-controls-properties", () => {
+		const defaultTest = document.getElementById("defaultTest").querySelector(".form-item-control").childNodes[0] as HTMLInputElement;
+		const inputTest = document.getElementById("inputTest").querySelector(".form-item-control").childNodes[0] as HTMLInputElement;
+		const switcherTest = document.getElementById("switcherTest").querySelector(".form-item-control").childNodes[0] as HTMLInputElement;
+		const selectTest = document.getElementById("selectTest").querySelector(".form-item-control").childNodes[0] as HTMLDivElement;
 
-        expect(switcherTest.tagName).toBe("BUTTON");
-        expect(switcherTest.querySelector("span").textContent).toBe("Switcher");
+		expect(defaultTest.tagName).toBe("INPUT");
 
-        expect(selectTest.tagName).toBe("DIV");
-        expect(Array.from(selectTest.classList)).toStrictEqual(["select"]);
-        expect(selectTest.querySelector(".select-list").childNodes.length).toBe(2);
-    });
+		expect(inputTest.tagName).toBe("INPUT");
+		expect(inputTest.value).toBe("Test Value 2");
+		expect(inputTest.placeholder).toBe("Test Placeholder");
 
-    it("form-submit", () => {
-        let counter = 0;
+		expect(switcherTest.tagName).toBe("BUTTON");
+		expect(switcherTest.querySelector("span").textContent).toBe("Switcher");
 
-        form.onSubmit(() => {
-            counter++;
-        });
+		expect(selectTest.tagName).toBe("DIV");
+		expect(Array.from(selectTest.classList)).toStrictEqual(["select"]);
+		expect(selectTest.querySelector(".select-list").childNodes.length).toBe(2);
+	});
 
-        expect(form.submit()).toStrictEqual(deepClone(list));
-        expect(counter).toBe(1);
-    });
+	it("form-submit", () => {
+		let counter = 0;
 
-    it("form-unregister-settings-list", () => {
-        form.unregisterList();
+		form.onSubmit(() => {
+			counter++;
+		});
 
-        expect(form.element.hasChildNodes()).toBeFalsy();
-    });
+		expect(form.submit()).toStrictEqual(deepClone(list));
+		expect(counter).toBe(1);
+	});
 
-    it("form-dispose", () => {
-        form.dispose();
+	it("form-unregister-settings-list", () => {
+		form.unregisterList();
 
-        expect(form.element).toBeNull();
-    });
+		expect(form.element.hasChildNodes()).toBeFalsy();
+	});
+
+	it("form-dispose", () => {
+		form.dispose();
+
+		expect(form.element).toBeNull();
+	});
 });

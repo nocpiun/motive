@@ -1,0 +1,55 @@
+:root {
+	/* Select Colors */
+	--mt-select-button-disabled-bg: var(--tw-color-gray-200);
+}
+
+.select {
+	position: relative;
+
+	&-button {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		cursor: pointer;
+		.icon-wrapper {
+			transition: transform .1s ease;
+			svg {
+				color: var(--mt-foreground-secondary);
+			}
+			&, svg {
+				width: 17px;
+				height: 17px;
+			}
+		}
+	}
+
+	.select-list {
+		display: none;
+		right: 0;
+		width: 100%;
+		box-sizing: border-box;
+		border-radius: 6px;
+
+		&-item {
+			border-radius: 3px;
+		}
+	}
+
+	&.opened {
+		.select-button .icon-wrapper {
+			transform: rotate(180deg);
+		}
+
+		.select-list {
+			display: flex !important;
+		}
+	}
+
+	&.select-disabled {
+		.select-button {
+			background-color: var(--mt-select-button-disabled-bg);
+			border-color: transparent;
+			cursor: default;
+		}
+	}
+}

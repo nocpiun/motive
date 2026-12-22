@@ -5,67 +5,67 @@ import { Force, type IForce } from "@/simulator/force";
 import { Vector } from "@/simulator/vector";
 
 interface IFrictionForce extends IForce {
-    origin: CanvasObject
+	origin: CanvasObject
 }
 
 export class FrictionForce extends Force implements IFrictionForce {
-    public origin: CanvasObject;
+	public origin: CanvasObject;
 
-    private readonly _maxStaticFrictionSize: number;
+	private readonly _maxStaticFrictionSize: number;
 
-    private constructor(private _support: SupportForce, private readonly _friction: number) {
-        super(0, 0);
+	private constructor(private _support: SupportForce, private readonly _friction: number) {
+		super(0, 0);
 
-        this.origin = this._support.origin;
-        this._maxStaticFrictionSize = this._support.length * this._friction; // f = N * μ
-    }
+		this.origin = this._support.origin;
+		this._maxStaticFrictionSize = this._support.length * this._friction; // f = N * μ
+	}
 
-    public override update(self: CanvasObject) {
-        super.update(self);
-        
-        if(self.velocity.isZero()) {
-            this.x = this.y = 0;
-            return;
-        }
+	public override update(self: CanvasObject) {
+		super.update(self);
 
-        const vertical = new Vector(-this._support.y, this._support.x).getUnitVector();
-        const velocityComponent = self.velocity.getComponent(vertical);
+		if(self.velocity.isZero()) {
+			this.x = this.y = 0;
+			return;
+		}
 
-        if(!velocityComponent.isZero()) { // Dynamic friction
-            const friction = Vector.multiplyScalar(Vector.reverse(velocityComponent).getUnitVector(), this._maxStaticFrictionSize);
+		const vertical = new Vector(-this._support.y, this._support.x).getUnitVector();
+		const velocityComponent = self.velocity.getComponent(vertical);
 
-            this.x = friction.x;
-            this.y = friction.y;
+		if(!velocityComponent.isZero()) { // Dynamic friction
+			const friction = Vector.multiplyScalar(Vector.reverse(velocityComponent).getUnitVector(), this._maxStaticFrictionSize);
 
-            // If in the next frame, the friction force will cause the velocity of the object reverse,
-            // then set the friction and the velocity to 0.
-            const frictionAccelerate = Force.from(friction).getAccelerate(self.mass);
-            if(Vector.multiply(Vector.add(velocityComponent, frictionAccelerate), velocityComponent) <= 0) {
-                this.x = this.y = 0;
-                self.velocity.x = self.velocity.y = 0;
-            }
-        } else { // Static friction
-            const forceComponent = self.forces.getComponent(vertical);
-            const friction = Vector.reverse(forceComponent);
+			this.x = friction.x;
+			this.y = friction.y;
 
-            if(friction.length <= this._maxStaticFrictionSize) {
-                this.x = friction.x;
-                this.y = friction.y;
-            } else { // Max static friction
-                const maxFriction = Vector.multiplyScalar(friction.getUnitVector(), this._maxStaticFrictionSize);
+			// If in the next frame, the friction force will cause the velocity of the object reverse,
+			// then set the friction and the velocity to 0.
+			const frictionAccelerate = Force.from(friction).getAccelerate(self.mass);
+			if(Vector.multiply(Vector.add(velocityComponent, frictionAccelerate), velocityComponent) <= 0) {
+				this.x = this.y = 0;
+				self.velocity.x = self.velocity.y = 0;
+			}
+		} else { // Static friction
+			const forceComponent = self.forces.getComponent(vertical);
+			const friction = Vector.reverse(forceComponent);
 
-                this.x = maxFriction.x;
-                this.y = maxFriction.y;
-            }
-        }
-    }
+			if(friction.length <= this._maxStaticFrictionSize) {
+				this.x = friction.x;
+				this.y = friction.y;
+			} else { // Max static friction
+				const maxFriction = Vector.multiplyScalar(friction.getUnitVector(), this._maxStaticFrictionSize);
 
-    /** @deprecated */
-    public static override from(_arg: never): never {
-        throw new Error("Cannot create a friction force via from().");
-    }
+				this.x = maxFriction.x;
+				this.y = maxFriction.y;
+			}
+		}
+	}
 
-    public static create(support: SupportForce, friction: number): FrictionForce {
-        return new FrictionForce(support, friction);
-    }
+	/** @deprecated */
+	public static override from(_arg: never): never {
+		throw new Error("Cannot create a friction force via from().");
+	}
+
+	public static create(support: SupportForce, friction: number): FrictionForce {
+		return new FrictionForce(support, friction);
+	}
 }

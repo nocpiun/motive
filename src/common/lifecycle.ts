@@ -1,26 +1,26 @@
 export interface IDisposable {
-    dispose(): void
+	dispose(): void
 }
 
 export class Disposable implements IDisposable {
-    private _store = new Set<IDisposable>();
-    protected _isDisposed: boolean = false;
-    
-    public dispose(): void {
-        if(this._isDisposed) return;
+	private _store = new Set<IDisposable>();
+	protected _isDisposed: boolean = false;
 
-        this._store.forEach((item) => {
-            item.dispose();
-        });
-        this._store.clear();
+	public dispose(): void {
+		if(this._isDisposed) return;
 
-        this._isDisposed = true;
-    }
+		this._store.forEach((item) => {
+			item.dispose();
+		});
+		this._store.clear();
 
-    protected _register(disposable: IDisposable): void {
-        if(this._isDisposed) return;
-        if(disposable === this) throw new Error("Cannot register a disposable object to itself.");
+		this._isDisposed = true;
+	}
 
-        this._store.add(disposable);
-    }
+	protected _register(disposable: IDisposable): void {
+		if(this._isDisposed) return;
+		if(disposable === this) throw new Error("Cannot register a disposable object to itself.");
+
+		this._store.add(disposable);
+	}
 }

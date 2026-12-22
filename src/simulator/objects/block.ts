@@ -11,131 +11,131 @@ import { $ } from "@/common/i18n";
 import { Ball } from "./ball";
 
 export class Block extends CanvasObject<ConvexHitbox> {
-    public static readonly id = "block";
+	public static readonly id = "block";
 
-    public constructor(
-        render: Render,
+	public constructor(
+		render: Render,
 
-        x: number,
-        y: number,
-        mass: number = 1,
-        velocity: Vector = Vector.Zero,
-        public size: number = 30,
-    ) {
-        super(
-            render,
-            
-            new PIXI.Graphics()
-                .rect(0, 0, size, size)
-                .fill(colors["wood"]),
-            mass,
-            velocity,
-            new ConvexHitbox(size, size, { x: x - size / 2, y: y - size / 2 })
-        );
+		x: number,
+		y: number,
+		mass: number = 1,
+		velocity: Vector = Vector.Zero,
+		public size: number = 30,
+	) {
+		super(
+			render,
 
-        this.obj.position.set(x, y);
+			new PIXI.Graphics()
+				.rect(0, 0, size, size)
+				.fill(colors["wood"]),
+			mass,
+			velocity,
+			new ConvexHitbox(size, size, { x: x - size / 2, y: y - size / 2 })
+		);
 
-        this._enableInteractivity();
-        this._enableSettings(Ball.id, () => ({
-            name: {
-                name: $("modal.object.block.name"),
-                value: this.name,
-                controlOptions: {
-                    type: "text",
-                    maxLength: 1
-                }
-            },
-            mass: {
-                name: $("modal.object.block.mass"),
-                description: "m / kg",
-                value: this.mass,
-                controlOptions: {
-                    type: "number",
-                    minValue: 0
-                }
-            }
-        }));
-        this.applyGravity();
+		this.obj.position.set(x, y);
 
-        this._register(this.hitbox.onHit(({ obj, overlayX, overlayY }) => {
-            if(obj instanceof Block || obj instanceof Ball) {
-                obj.hitbox.cancelNextTest();
+		this._enableInteractivity();
+		this._enableSettings(Ball.id, () => ({
+			name: {
+				name: $("modal.object.block.name"),
+				value: this.name,
+				controlOptions: {
+					type: "text",
+					maxLength: 1
+				}
+			},
+			mass: {
+				name: $("modal.object.block.mass"),
+				description: "m / kg",
+				value: this.mass,
+				controlOptions: {
+					type: "number",
+					minValue: 0
+				}
+			}
+		}));
+		this.applyGravity();
 
-                /**
-                 * To prevent objects from going through each other
-                 */
+		this._register(this.hitbox.onHit(({ obj, overlayX, overlayY }) => {
+			if(!(obj instanceof Block || obj instanceof Ball)) return;
 
-                // Test which side the hit happens (left right side / top side)
-                if(Math.abs(overlayX) < Math.abs(overlayY) && overlayX !== 0) {
-                    this.obj.x -= overlayX / 2;
-                    obj.obj.x += overlayX / 2;
-                } else {
-                    this.obj.y -= overlayY / 2;
-                    obj.obj.y += overlayY / 2;
-                }
+			obj.hitbox.cancelNextTest();
 
-                this.updateHitboxAnchor();
-                obj.updateHitboxAnchor();
+			/**
+			 * To prevent objects from going through each other
+			 */
 
-                /**
-                 * Calculate new velocities (elastic collision)
-                 * 
-                 * v1' = ((m1 - m2) * v1) / (m1 + m2) + (2 * m2 * v2) / (m1 + m2)
-                 * v2' = ((m2 - m1) * v2) / (m1 + m2) + (2 * m1 * v1) / (m1 + m2)
-                 */
+			// Test which side the hit happens (left right side / top side)
+			if(Math.abs(overlayX) < Math.abs(overlayY) && overlayX !== 0) {
+				this.obj.x -= overlayX / 2;
+				obj.obj.x += overlayX / 2;
+			} else {
+				this.obj.y -= overlayY / 2;
+				obj.obj.y += overlayY / 2;
+			}
 
-                /** *m1 + m2* */
-                const massSum = this.mass + obj.mass;
-                /** *m1 - m2* */
-                const massDiff = this.mass - obj.mass;
-    
-                const vx1 = this.velocity.getComponent(new Vector(1, 0));
-                const vy1 = this.velocity.getComponent(new Vector(0, 1));
-                const vx2 = obj.velocity.getComponent(new Vector(1, 0));
-                const vy2 = obj.velocity.getComponent(new Vector(0, 1));
+			this.updateHitboxAnchor();
+			obj.updateHitboxAnchor();
 
-                // X direction
-    
-                /** *((m2 - m1) v2) / (m1 + m2)* */
-                const vxa = Vector.multiplyScalar(vx2, -massDiff / massSum);
-                /** *(2 m1 v1) / (m1 + m2)* */
-                const vxb = Vector.multiplyScalar(vx1, (2 * this.mass) / massSum);
-                /** *((m1 - m2) v1) / (m1 + m2)* */
-                const vxc = Vector.multiplyScalar(vx1, massDiff / massSum);
-                /** *(2 m2 v2) / (m1 + m2)* */
-                const vxd = Vector.multiplyScalar(vx2, (2 * obj.mass) / massSum);
+			/**
+			 * Calculate new velocities (elastic collision)
+			 *
+			 * v1' = ((m1 - m2) * v1) / (m1 + m2) + (2 * m2 * v2) / (m1 + m2)
+			 * v2' = ((m2 - m1) * v2) / (m1 + m2) + (2 * m1 * v1) / (m1 + m2)
+			 */
 
-                // Y direction
+			/** *m1 + m2* */
+			const massSum = this.mass + obj.mass;
+			/** *m1 - m2* */
+			const massDiff = this.mass - obj.mass;
 
-                /** *((m2 - m1) v2) / (m1 + m2)* */
-                const vya = Vector.multiplyScalar(vy2, -massDiff / massSum);
-                /** *(2 m1 v1) / (m1 + m2)* */
-                const vyb = Vector.multiplyScalar(vy1, (2 * this.mass) / massSum);
-                /** *((m1 - m2) v1) / (m1 + m2)* */
-                const vyc = Vector.multiplyScalar(vy1, massDiff / massSum);
-                /** *(2 m2 v2) / (m1 + m2)* */
-                const vyd = Vector.multiplyScalar(vy2, (2 * obj.mass) / massSum);
-    
-                obj.velocity = Vector.add(Vector.add(vxa, vxb), Vector.add(vya, vyb)); // v2'
-                this.velocity = Vector.add(Vector.add(vxc, vxd), Vector.add(vyc, vyd)); // v1'
-            }
-        }));
+			const vx1 = this.velocity.getComponent(new Vector(1, 0));
+			const vy1 = this.velocity.getComponent(new Vector(0, 1));
+			const vx2 = obj.velocity.getComponent(new Vector(1, 0));
+			const vy2 = obj.velocity.getComponent(new Vector(0, 1));
 
-        this._register(this.onPointerUp(({ velocity }) => {
-            this.velocity = velocity;
-        }));
+			// X direction
 
-        this._register(this.onSettingsSave((settings) => {
-            this.setName(settings["name"].value);
-            this.setMass(settings["mass"].value);
-        }));
-    }
+			/** *((m2 - m1) v2) / (m1 + m2)* */
+			const vxa = Vector.multiplyScalar(vx2, -massDiff / massSum);
+			/** *(2 m1 v1) / (m1 + m2)* */
+			const vxb = Vector.multiplyScalar(vx1, (2 * this.mass) / massSum);
+			/** *((m1 - m2) v1) / (m1 + m2)* */
+			const vxc = Vector.multiplyScalar(vx1, massDiff / massSum);
+			/** *(2 m2 v2) / (m1 + m2)* */
+			const vxd = Vector.multiplyScalar(vx2, (2 * obj.mass) / massSum);
 
-    public override update(delta: number) {
-        super.update(delta);
+			// Y direction
 
-        this._drawName(this.size / 2, this.size / 2);
-    }
+			/** *((m2 - m1) v2) / (m1 + m2)* */
+			const vya = Vector.multiplyScalar(vy2, -massDiff / massSum);
+			/** *(2 m1 v1) / (m1 + m2)* */
+			const vyb = Vector.multiplyScalar(vy1, (2 * this.mass) / massSum);
+			/** *((m1 - m2) v1) / (m1 + m2)* */
+			const vyc = Vector.multiplyScalar(vy1, massDiff / massSum);
+			/** *(2 m2 v2) / (m1 + m2)* */
+			const vyd = Vector.multiplyScalar(vy2, (2 * obj.mass) / massSum);
+
+			obj.velocity = Vector.add(Vector.add(vxa, vxb), Vector.add(vya, vyb)); // v2'
+			this.velocity = Vector.add(Vector.add(vxc, vxd), Vector.add(vyc, vyd)); // v1'
+		}));
+
+		this._register(this.onPointerUp(({ velocity }) => {
+			this.velocity = velocity;
+		}));
+
+		this._register(this.onSettingsSave((settings) => {
+			this.setName(settings["name"].value);
+			this.setMass(settings["mass"].value);
+		}));
+	}
+
+	public override update(delta: number) {
+		super.update(delta);
+
+		this._drawName(this.size / 2, this.size / 2);
+	}
 }
 
 registerObject(Block.id, Block);

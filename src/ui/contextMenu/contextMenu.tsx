@@ -7,250 +7,250 @@ import { generateRandomID } from "@/common/utils/utils";
 import { Emitter, type Event } from "@/common/event";
 
 import { contextMenuProvider } from "./contextMenuProvider";
-import "./contextMenu.less";
+import "./contextMenu.css";
 
 export type ContextMenuPosition = "top-left" | "top-right" | "bottom-left" | "bottom-right";
 
 export interface ContextMenuItemInfo {
-    text?: string
-    icon?: IconNode
-    subItems?: ContextMenuItemInfo[]
-    separator?: boolean
-    hidden?: boolean
-    
-    action?: () => void
+	text?: string
+	icon?: IconNode
+	subItems?: ContextMenuItemInfo[]
+	separator?: boolean
+	hidden?: boolean
+
+	action?: () => void
 }
 
 export interface ContextMenuOptions {
-    id?: string
-    anchor: Anchor
-    position: ContextMenuPosition
-    isSubMenu?: boolean
-    items: ContextMenuItemInfo[]
+	id?: string
+	anchor: Anchor
+	position: ContextMenuPosition
+	isSubMenu?: boolean
+	items: ContextMenuItemInfo[]
 }
 
 const defaultOptions: ContextMenuOptions = {
-    anchor: {
-        x: 0,
-        y: 0
-    },
-    position: "bottom-right",
-    isSubMenu: false,
-    items: []
+	anchor: {
+		x: 0,
+		y: 0
+	},
+	position: "bottom-right",
+	isSubMenu: false,
+	items: []
 };
 
 export interface IContextMenu extends IComponent {
-    setPosition(position: ContextMenuPosition): void
+	setPosition(position: ContextMenuPosition): void
 
-    id?: string
+	id?: string
 }
 
 export class ContextMenu extends Component<HTMLDivElement, ContextMenuOptions> implements IContextMenu {
-    
-    public constructor(target: ComponentLike, _options?: ContextMenuOptions) {
-        super(
-            (
-                <div className="context-menu" data-position={_options.position}/>
-            ),
-            target,
-            defaultOptions,
-            _options
-        );
 
-        if(this._options.id) this._element.id = this._options.id;
+	public constructor(target: ComponentLike, _options?: ContextMenuOptions) {
+		super(
+			(
+				<div className="context-menu" data-position={_options.position}/>
+			) as HTMLDivElement,
+			target,
+			defaultOptions,
+			_options
+		);
 
-        for(const info of this._options.items) {
-            if(info.hidden) continue;
+		if(this._options.id) this._element.id = this._options.id;
 
-            info.separator
-            ? this._createSeparator()
-            : this._createItem(info);
-        }
+		for(const info of this._options.items) {
+			if(info.hidden) continue;
 
-        this.setPosition(this._options.position);
+			info.separator
+				? this._createSeparator()
+				: this._createItem(info);
+		}
 
-        // Remove the context menu when the user clicks outside
-        document.body.addEventListener("mousedown", (e) => {
-            if(!(e.target as HTMLElement).closest(".context-menu")) {
-                contextMenuProvider.clearContextMenus();
-            }
-        });
-        window.addEventListener("blur", () => contextMenuProvider.clearContextMenus());
-    }
+		this.setPosition(this._options.position);
 
-    private _createItem(info: ContextMenuItemInfo): void {
-        const item = new ContextMenuItem(this._element, {
-            ...info,
-            id: `${this._options.id}.${generateRandomID()}`,
-            parentMenu: this
-        });
+		// Remove the context menu when the user clicks outside
+		document.body.addEventListener("mousedown", (e) => {
+			if(!(e.target as HTMLElement).closest(".context-menu")) {
+				contextMenuProvider.clearContextMenus();
+			}
+		});
+		window.addEventListener("blur", () => contextMenuProvider.clearContextMenus());
+	}
 
-        this._register(item);
-        if(info.action) {
-            this._register(item.onClick(() => info.action()));
-        }
-    }
+	private _createItem(info: ContextMenuItemInfo): void {
+		const item = new ContextMenuItem(this._element, {
+			...info,
+			id: `${this._options.id}.${generateRandomID()}`,
+			parentMenu: this
+		});
 
-    private _createSeparator(): void {
-        const item = new ContextMenuItem(this._element, {
-            separator: true,
-            id: `${this._options.id}.${generateRandomID()}`,
-            parentMenu: this
-        });
+		this._register(item);
+		if(info.action) {
+			this._register(item.onClick(() => info.action()));
+		}
+	}
 
-        this._register(item);
-    }
+	private _createSeparator(): void {
+		const item = new ContextMenuItem(this._element, {
+			separator: true,
+			id: `${this._options.id}.${generateRandomID()}`,
+			parentMenu: this
+		});
 
-    public setPosition(position: ContextMenuPosition) {
-        this._options.position = position;
+		this._register(item);
+	}
 
-        const width = this.width;
-        const height = this.height;
+	public setPosition(position: ContextMenuPosition) {
+		this._options.position = position;
 
-        switch(position) {
-            case "top-left":
-                this._element.style.left = (this._options.anchor.x - width) +"px";
-                this._element.style.top = (this._options.anchor.y - height) +"px";
-                break;
-            case "top-right":
-                this._element.style.left = this._options.anchor.x +"px";
-                this._element.style.top = (this._options.anchor.y - height) +"px";
-                break;
-            case "bottom-left":
-                this._element.style.left = (this._options.anchor.x - width) +"px";
-                this._element.style.top = this._options.anchor.y +"px";
-                break;
-            case "bottom-right":
-                this._element.style.left = this._options.anchor.x +"px";
-                this._element.style.top = this._options.anchor.y +"px";
-                break;
-        }
-    }
+		const width = this.width;
+		const height = this.height;
 
-    public get width() {
-        return this._element.clientWidth;
-    }
+		switch(position) {
+			case "top-left":
+				this._element.style.left = (this._options.anchor.x - width) +"px";
+				this._element.style.top = (this._options.anchor.y - height) +"px";
+				break;
+			case "top-right":
+				this._element.style.left = this._options.anchor.x +"px";
+				this._element.style.top = (this._options.anchor.y - height) +"px";
+				break;
+			case "bottom-left":
+				this._element.style.left = (this._options.anchor.x - width) +"px";
+				this._element.style.top = this._options.anchor.y +"px";
+				break;
+			case "bottom-right":
+				this._element.style.left = this._options.anchor.x +"px";
+				this._element.style.top = this._options.anchor.y +"px";
+				break;
+		}
+	}
 
-    public get height() {
-        return this._element.clientHeight;
-    }
+	public get width() {
+		return this._element.clientWidth;
+	}
 
-    public get id() {
-        return this._options.id;
-    }
+	public get height() {
+		return this._element.clientHeight;
+	}
+
+	public get id() {
+		return this._options.id;
+	}
 }
 
 interface ContextMenuItemOptions extends Omit<ContextMenuItemInfo, "hidden" | "action"> {
-    id?: string
-    parentMenu: ContextMenu
+	id?: string
+	parentMenu: ContextMenu
 }
 
 const itemDefaultOptions: ContextMenuItemOptions = {
-    text: "",
-    subItems: [],
-    separator: false,
-    parentMenu: null
+	text: "",
+	subItems: [],
+	separator: false,
+	parentMenu: null
 };
 
 interface IContextMenuItem extends IComponent {
-    id?: string
+	id?: string
 
-    onClick: Event<void>
+	onClick: Event<void>
 }
 
 class ContextMenuItem extends Component<HTMLDivElement, ContextMenuItemOptions> implements IContextMenuItem {
-    // events
-    private _onClick = new Emitter();
+	// events
+	private _onClick = new Emitter();
 
-    private _subItems?: ContextMenuItemInfo[];
-    private _subMenuContainer: HTMLDivElement;
-    private _subMenu: ContextMenu | null = null;
+	private _subItems?: ContextMenuItemInfo[];
+	private _subMenuContainer: HTMLDivElement;
+	private _subMenu: ContextMenu | null = null;
 
-    public constructor(target: ComponentLike, _options?: ContextMenuItemOptions) {
-        super(
-            (
-                <div className="context-menu-item">
-                    {!_options.separator && (
-                        <>
-                            <div className="icon-wrapper">
-                                {_options.icon && createLucide(_options.icon)}
-                            </div>
-                            <button>{_options.text}</button>
-                            {
-                                (_options.subItems && _options.subItems.length > 0) && (
-                                    <div className="icon-wrapper">
-                                        {createLucide(ChevronRight)}
-                                    </div>
-                                )
-                            }
-                            <div className="sub-context-menu-container"/>
-                        </>
-                    )}
-                </div>
-            ),
-            target,
-            itemDefaultOptions,
-            _options
-        );
+	public constructor(target: ComponentLike, _options?: ContextMenuItemOptions) {
+		super(
+			(
+				<div className="context-menu-item">
+					{!_options.separator && (
+						<>
+							<div className="icon-wrapper">
+								{_options.icon && createLucide(_options.icon)}
+							</div>
+							<button>{_options.text}</button>
+							{
+								(_options.subItems && _options.subItems.length > 0) && (
+									<div className="icon-wrapper">
+										{createLucide(ChevronRight)}
+									</div>
+								)
+							}
+							<div className="sub-context-menu-container"/>
+						</>
+					)}
+				</div>
+			) as HTMLDivElement,
+			target,
+			itemDefaultOptions,
+			_options
+		);
 
-        this._subMenuContainer = this._element.querySelector(".sub-context-menu-container");
+		this._subMenuContainer = this._element.querySelector(".sub-context-menu-container");
 
-        if(this._options.subItems && this._options.subItems.length > 0) this._subItems = this._options.subItems;
-        if(this._options.separator) this._element.className = "separator";
-        if(this._options.id) this._element.id = this._options.id;
+		if(this._options.subItems && this._options.subItems.length > 0) this._subItems = this._options.subItems;
+		if(this._options.separator) this._element.className = "separator";
+		if(this._options.id) this._element.id = this._options.id;
 
-        this._register(this._onClick);
+		this._register(this._onClick);
 
-        if(this._subItems) {
-            this._register(this.onHover(() => this._createSubContextMenu()));
-            this._register(this.onUnhover((e) => {
-                const rect = this._element.getBoundingClientRect();
-                const x = e.clientX - rect.left;
+		if(this._subItems) {
+			this._register(this.onHover(() => this._createSubContextMenu()));
+			this._register(this.onUnhover((e) => {
+				const rect = this._element.getBoundingClientRect();
+				const x = e.clientX - rect.left;
 
-                // Only when the mouse moves out from the right side of the menu,
-                // do not close the sub context menu
-                if(x <= rect.width) this._closeSubContextMenu();
-            }));
-        }
-        
-        if(!this._options.separator && !this._subItems) {
-            this._element.addEventListener("click", (e) => {
-                e.stopPropagation();
+				// Only when the mouse moves out from the right side of the menu,
+				// do not close the sub context menu
+				if(x <= rect.width) this._closeSubContextMenu();
+			}));
+		}
 
-                this._onClick.fire();
-                contextMenuProvider.clearContextMenus();
-            });
-        }
-    }
+		if(!this._options.separator && !this._subItems) {
+			this._element.addEventListener("click", (e) => {
+				e.stopPropagation();
 
-    private _createSubContextMenu(): void {
-        if(this._subMenu) return;
+				this._onClick.fire();
+				contextMenuProvider.clearContextMenus();
+			});
+		}
+	}
 
-        const parentRect = this._options.parentMenu.element.getBoundingClientRect();
+	private _createSubContextMenu(): void {
+		if(this._subMenu) return;
 
-        this._subMenu = new ContextMenu(this._subMenuContainer, {
-            items: this._subItems,
-            position: "bottom-right",
-            anchor: {
-                x: parentRect.width - this._element.offsetLeft,
-                y: 0
-            },
-            isSubMenu: true
-        });
-    }
+		const parentRect = this._options.parentMenu.element.getBoundingClientRect();
 
-    private _closeSubContextMenu(): void {
-        if(!this._subMenu) return;
+		this._subMenu = new ContextMenu(this._subMenuContainer, {
+			items: this._subItems,
+			position: "bottom-right",
+			anchor: {
+				x: parentRect.width - this._element.offsetLeft,
+				y: 0
+			},
+			isSubMenu: true
+		});
+	}
 
-        this._subMenu.dispose();
-        this._subMenu = null;
-    }
+	private _closeSubContextMenu(): void {
+		if(!this._subMenu) return;
 
-    public get id() {
-        return this._options.id;
-    }
+		this._subMenu.dispose();
+		this._subMenu = null;
+	}
 
-    public get onClick() {
-        return this._onClick.event;
-    }
+	public get id() {
+		return this._options.id;
+	}
+
+	public get onClick() {
+		return this._onClick.event;
+	}
 }

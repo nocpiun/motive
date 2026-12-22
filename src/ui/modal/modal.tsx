@@ -4,132 +4,132 @@ import { Emitter, type Event, type Listener } from "@/common/event";
 import { Component, type ComponentLike, type IComponent } from "@/ui/ui";
 import { Button, type ButtonOptions } from "@/ui/button/button";
 
-import "./modal.less";
+import "./modal.css";
 
 export interface ModalOptions {
-    id: string
-    title: string
-    icon?: IconNode
-    width?: number
-    height?: number
+	id: string
+	title: string
+	icon?: IconNode
+	width?: number
+	height?: number
 }
 
 const defaultOptions: ModalOptions = {
-    id: "",
-    title: "",
-    width: 500,
-    height: 400
+	id: "",
+	title: "",
+	width: 500,
+	height: 400
 };
 
 export interface IModal<D = any> extends IComponent {
-    id: string
+	id: string
 
-    /**
-     * Display the modal (with the specified data)
-     */
-    show(data?: D): void
-    /**
-     * Close the modal
-     */
-    close(): void
+	/**
+	 * Display the modal (with the specified data)
+	 */
+	show(data?: D): void
+	/**
+	 * Close the modal
+	 */
+	close(): void
 
-    onShow: Event<D>
-    onClose: Event<void>
+	onShow: Event<D>
+	onClose: Event<void>
 }
 
 export class Modal<D = any> extends Component<HTMLDialogElement, ModalOptions> implements IModal<D> {
-    // events
-    private _onShow = new Emitter<D>();
-    private _onClose = new Emitter();
+	// events
+	private _onShow = new Emitter<D>();
+	private _onClose = new Emitter();
 
-    protected readonly _container: HTMLDivElement;
+	protected readonly _container: HTMLDivElement;
 
-    public constructor(target: ComponentLike, _options?: ModalOptions) {
-        super(
-            (
-                <dialog className="modal-dialog" id={_options.id}>
-                    <header className="modal-dialog-header">
-                        <div className="modal-dialog-title-container">
-                            {_options.icon && <span className="modal-dialog-icon">
-                                {createLucide(_options.icon)}
-                            </span>}
-                            <span className="modal-dialog-title">{_options.title}</span>
-                        </div>
-                        
-                        <button
-                            className="modal-dialog-close-button"
-                            id={`modal.${_options.id}.close`}
-                            onClick={() => this.close()}>
-                            {createLucide(X)}
-                        </button>
-                    </header>
-                    
-                    <div className="modal-dialog-body"/>
+	public constructor(target: ComponentLike, _options?: ModalOptions) {
+		super(
+			(
+				<dialog className="modal-dialog" id={_options.id}>
+					<header className="modal-dialog-header">
+						<div className="modal-dialog-title-container">
+							{_options.icon && <span className="modal-dialog-icon">
+								{createLucide(_options.icon)}
+							</span>}
+							<span className="modal-dialog-title">{_options.title}</span>
+						</div>
 
-                    <footer className="modal-dialog-footer">
-                        <div className="footer-left-split"/>
-                        <div className="footer-right-split"/>
-                    </footer>
-                </dialog>
-            ),
-            target,
-            defaultOptions,
-            _options
-        );
+						<button
+							className="modal-dialog-close-button"
+							id={`modal.${_options.id}.close`}
+							onClick={() => this.close()}>
+							{createLucide(X)}
+						</button>
+					</header>
 
-        if(this._options.width) this._element.style.width = `${this._options.width}px`;
-        if(this._options.height) this._element.style.height = `${this._options.height}px`;
+					<div className="modal-dialog-body"/>
 
-        this._container = this._element.querySelector(".modal-dialog-body");
+					<footer className="modal-dialog-footer">
+						<div className="footer-left-split"/>
+						<div className="footer-right-split"/>
+					</footer>
+				</dialog>
+			) as HTMLDialogElement,
+			target,
+			defaultOptions,
+			_options
+		);
 
-        this._register(this._onShow);
-        this._register(this._onClose);
-    }
+		if(this._options.width) this._element.style.width = `${this._options.width}px`;
+		if(this._options.height) this._element.style.height = `${this._options.height}px`;
 
-    public get id() {
-        return this._options.id;
-    }
+		this._container = this._element.querySelector(".modal-dialog-body");
 
-    public show(data?: D) {
-        this._element.classList.add("opened");
-        document.getElementById("dialog-backdrop").classList.add("active");
-        this._element.show();
-        this._onShow.fire(data);
-    }
+		this._register(this._onShow);
+		this._register(this._onClose);
+	}
 
-    public close() {
-        this._element.classList.remove("opened");
-        document.getElementById("dialog-backdrop").classList.remove("active");
-        this._element.close();
-        this._onClose.fire();
-    }
+	public get id() {
+		return this._options.id;
+	}
 
-    protected _setTitle(title: string): void {
-        this._options.title = title;
-        this._element.querySelector(".modal-dialog-title").textContent = title;
-    }
+	public show(data?: D) {
+		this._element.classList.add("opened");
+		document.getElementById("dialog-backdrop").classList.add("active");
+		this._element.show();
+		this._onShow.fire(data);
+	}
 
-    protected _addFooterButton(id: string, options: ButtonOptions, dock: "left" | "right" = "right", onClick?: Listener<PointerEvent>) {
-        const button = new Button(this._element.querySelector(`.footer-${dock}-split`), { ...options, id: `modal.${this._options.id}.${id}` });
-        button.element.classList.add("modal-dialog-button");
+	public close() {
+		this._element.classList.remove("opened");
+		document.getElementById("dialog-backdrop").classList.remove("active");
+		this._element.close();
+		this._onClose.fire();
+	}
 
-        if(onClick) button.onClick(onClick);
+	protected _setTitle(title: string): void {
+		this._options.title = title;
+		this._element.querySelector(".modal-dialog-title").textContent = title;
+	}
 
-        this._register(button);
-        return button;
-    }
+	protected _addFooterButton(id: string, options: ButtonOptions, dock: "left" | "right" = "right", onClick?: Listener<MouseEvent>) {
+		const button = new Button(this._element.querySelector(`.footer-${dock}-split`), { ...options, id: `modal.${this._options.id}.${id}` });
+		button.element.classList.add("modal-dialog-button");
 
-    public get onShow() {
-        return this._onShow.event;
-    }
+		if(onClick) button.onClick(onClick);
 
-    public get onClose() {
-        return this._onClose.event;
-    }
+		this._register(button);
+		return button;
+	}
 
-    public override dispose() {
-        this.close();
+	public get onShow() {
+		return this._onShow.event;
+	}
 
-        super.dispose();
-    }
+	public get onClose() {
+		return this._onClose.event;
+	}
+
+	public override dispose() {
+		this.close();
+
+		super.dispose();
+	}
 }
