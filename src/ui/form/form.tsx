@@ -30,7 +30,7 @@ export interface IForm extends IComponent {
 
 	registerList<I extends SettingsItem>(list: SettingsList<I>): void
 	unregisterList(): void
-	submit(): SettingsList<any>
+	submit(): SettingsList<any> | null
 
 	onSubmit: Event<SettingsList<any>>
 }
@@ -159,7 +159,15 @@ export class Form extends Component<HTMLFormElement, FormOptions> implements IFo
 		this._element.innerHTML = "";
 	}
 
-	public submit() {
+	public submit(): SettingsList<any> | null {
+		if(!this._element.reportValidity()) return null;
+		for(const [key, { component }] of this._itemComponents) {
+			if(component instanceof Input && component.element.type === "number") {
+				const value = component.element.valueAsNumber;
+				if(!Number.isFinite(value)) return null;
+				this._list[key].value = value;
+			}
+		}
 		this._onSubmit.fire(this._list);
 		return this._list;
 	}

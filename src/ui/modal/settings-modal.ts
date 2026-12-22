@@ -38,6 +38,7 @@ export class SettingsModal extends Modal {
 
 	private _save(): void {
 		const unsavedSettings = this._form.submit() as GlobalSettingsList;
+		if(!unsavedSettings) return;
 
 		this._settings.storeList(unsavedSettings);
 		this.close();

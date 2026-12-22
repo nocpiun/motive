@@ -1,4 +1,4 @@
-import type { ObjectNameMap } from "./object";
+import type { ObjectType } from "./object";
 
 import {
 	Box,
@@ -27,7 +27,7 @@ export class Motive extends Disposable {
 	private _render: Render;
 	private _panel: Panel;
 
-	private _selectedObjectId: keyof ObjectNameMap = "ball"; // default
+	private _selectedObjectId: ObjectType = "ball";
 
 	public constructor(private _root: HTMLElement) {
 		super();
@@ -72,18 +72,18 @@ export class Motive extends Disposable {
 
 	private _initListeners(): void {
 		this._register(this._panel.onSelectedObjectChange((id) => {
-			this._selectedObjectId = id;
+			if(id === "ball" || id === "block") this._selectedObjectId = id;
 		}));
 
 		this._register(this._canvas.onClick((e) => {
 			if(this._render.isMouseMode) return;
 
-			const obj = this._render.addObject(this._selectedObjectId, e.screenX, e.screenY);
+			const obj = this._render.addObject(this._selectedObjectId, e.global.x, e.global.y);
 			obj.setName("m");
 		}));
 
 		this._register(this._canvas.onRefresh(() => {
-			if(!this._render.isPaused) this._render.refresh();
+			this._render.refresh();
 		}));
 
 		this._register(Settings.get().onDidChange(({ key, value }) => {

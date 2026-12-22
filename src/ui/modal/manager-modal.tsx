@@ -76,17 +76,21 @@ export class ManagerModal extends Modal<ManagerModalData> {
 		this._form.unregisterList();
 	}
 
-	private _apply(): void {
-		this._currentObject.applySettings(this._form.submit());
+	private _apply(): boolean {
+		if(!this._currentObject) return true;
+		const items = this._form.submit();
+		if(!items) return false;
+		this._currentObject.applySettings(items);
+		return true;
 	}
 
 	private _save(): void {
-		this._apply();
-		this.close();
+		if(this._apply()) this.close();
 	}
 
 	private _reset(): void {
 		this._clearObjectPage();
+		this._objects = [];
 
 		for(const listItem of this._listItems) {
 			listItem.dispose();

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { Force, ForceCollection } from "@/simulator/force";
-import { Vector } from "@/simulator/vector";
+import { Force, ForceCollection } from "@/physics/force";
+import { Vector } from "@/physics/vector";
 
 describe("force-collection-tests", () => {
 	const forces = new ForceCollection([

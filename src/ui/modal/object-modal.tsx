@@ -4,7 +4,6 @@ import type { CanvasObject } from "@/simulator/object";
 
 import { Check, SlidersHorizontal, Trash2 } from "lucide";
 
-import { Emitter, type Event } from "@/common/event";
 import { Form } from "@/ui/form/form";
 import { $ } from "@/common/i18n";
 
@@ -14,21 +13,10 @@ interface ObjectModalData {
 	id: string
 	obj: CanvasObject
 	items: ObjectSettingsList
+	remove: (obj: CanvasObject) => void
 }
 
-interface OnSaveListenerData {
-	obj: CanvasObject
-	items: ObjectSettingsList
-}
-
-interface IObjectModal {
-	onSave: Event<OnSaveListenerData>
-}
-
-export class ObjectModal extends Modal<ObjectModalData> implements IObjectModal {
-	// events
-	private _onSave = new Emitter<OnSaveListenerData>();
-
+export class ObjectModal extends Modal<ObjectModalData> {
 	private _data: ObjectModalData | null = null;
 	private _form: Form;
 
@@ -42,8 +30,6 @@ export class ObjectModal extends Modal<ObjectModalData> implements IObjectModal 
 		// UI
 
 		this._form = new Form(this._container);
-
-		this._register(this._onSave);
 
 		this._register(this.onShow((data) => {
 			this._data = data;
@@ -60,21 +46,14 @@ export class ObjectModal extends Modal<ObjectModalData> implements IObjectModal 
 	}
 
 	private _save(): void {
-		this._onSave.fire({
-			obj: this._data.obj,
-			items: this._form.submit()
-		});
+		const items = this._form.submit();
+		if(!items) return;
+		this._data.obj.applySettings(items);
 		this.close();
 	}
 
 	private _deleteObject(): void {
-		const obj = this._data.obj;
-
-		obj.render.deleteObject(obj);
+		this._data.remove(this._data.obj);
 		this.close();
-	}
-
-	public get onSave() {
-		return this._onSave.event;
 	}
 }

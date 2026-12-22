@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { Vector, VectorCollection } from "@/simulator/vector";
+import { Vector, VectorCollection } from "@/physics/vector";
 
 describe("vector-tests", () => {
 	it("zero-vector", () => {

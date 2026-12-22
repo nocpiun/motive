@@ -55,7 +55,7 @@ export class Input extends FormControl<string, InputOptions, HTMLInputElement> i
 						this._onDidChange.fire(this.value);
 					}}
 					onInput={(e) => {
-						if(!this._validate(this.value)) {
+						if(this._options.type !== "number" && !this._validate(this.value)) {
 							e.preventDefault();
 							this.value = this.value.substring(0, this.value.length - 1);
 
@@ -71,6 +71,13 @@ export class Input extends FormControl<string, InputOptions, HTMLInputElement> i
 		);
 
 		this._element.setAttribute("data-type", this._options.type);
+		if(this._options.type === "number") {
+			this._element.type = "number";
+			this._element.step = "any";
+			this._element.required = true;
+			if(Number.isFinite(this._options.minValue)) this._element.min = String(this._options.minValue);
+			if(Number.isFinite(this._options.maxValue)) this._element.max = String(this._options.maxValue);
+		}
 		if(this._options.placeholder) this._element.placeholder = this._options.placeholder;
 		if(this._options.defaultValue) this.value = this._options.defaultValue;
 		if(this._options.disabled) this.disabled = this._options.disabled;
@@ -89,7 +96,7 @@ export class Input extends FormControl<string, InputOptions, HTMLInputElement> i
 			case "number": {
 				const num = Number(value);
 
-				if(isNaN(num)) return false;
+				if(!Number.isFinite(num)) return false;
 				if(num < this._options.minValue || num > this._options.maxValue) return false;
 
 				return true;

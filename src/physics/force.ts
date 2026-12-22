@@ -1,34 +1,12 @@
-import type { CanvasObject } from "./object";
+import { Vector } from "./vector";
 
-import { Vector, type IVector } from "./vector";
-
-export interface IForce extends IVector {
-	getAccelerate(mass: number): Vector
-	setSize(size: number): void
-	update(self: CanvasObject): void
-}
-
-export class Force extends Vector implements IForce {
-	public static readonly Zero = new Force(0, 0);
-
-	public constructor(x: number, y: number) {
-		super(x, y);
-	}
+/** Persistent forces are measured in newtons. Contact impulses are separate. */
+export class Force extends Vector {
+	public static override readonly Zero = new Force(0, 0);
 
 	public getAccelerate(mass: number) {
 		return Vector.multiplyScalar(this, 1 / mass);
 	}
-
-	public setSize(size: number) {
-		const length = this.length; // To avoid duplicated calculation of vector length
-		const sin = this.y / length;
-		const cos = this.x / length;
-
-		this.x = size * cos;
-		this.y = size * sin;
-	}
-
-	public update(_self: CanvasObject) { }
 
 	public static from(vector: Vector): Force {
 		return new Force(vector.x, vector.y);
@@ -118,7 +96,7 @@ export class ForceCollection implements IForceCollection {
 	}
 
 	public getComponent(n: Vector) {
-		return this.getSum().getComponent(n) as Force;
+		return Force.from(this.getSum().getComponent(n));
 	}
 
 	*[Symbol.iterator](): Iterator<[string, Force]> {

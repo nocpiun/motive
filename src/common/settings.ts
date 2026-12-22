@@ -163,8 +163,10 @@ export class Settings implements ISettings {
 
 	public setValue<V = any>(key: string, value: V, type: SettingsType = SettingsType.LOCAL) {
 		const [, settingsList] = this._useSettings(type);
+		if(settingsList[key].value === value) return;
 		settingsList[key].value = value;
 		this._storeToStorage(type);
+		this._onDidChange.fire({ key, value });
 	}
 
 	public getList(type: SettingsType) {

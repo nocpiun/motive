@@ -1,6 +1,6 @@
 import type { Button } from "@/ui/button/button";
 import type { Render } from "@/simulator/render/render";
-import type { ObjectNameMap } from "@/simulator/object";
+import type { Tool } from "@/simulator/object";
 
 import {
 	type IconNode,
@@ -14,6 +14,7 @@ import {
 	RotateCw,
 	Settings as SettingsIcon,
 	Share,
+	StepForward,
 } from "lucide";
 
 import { Emitter, type Event } from "@/common/event";
@@ -28,8 +29,6 @@ import { $ } from "@/common/i18n";
 
 import "./panel.css";
 
-type AvailableObjectNames = Exclude<keyof ObjectNameMap, "ground">;
-
 export type PanelOptions = Record<string, never>;
 
 const defaultOptions: PanelOptions = { };
@@ -41,19 +40,20 @@ interface IPanel extends IComponent {
 	 * which will then be rendered into the canvas by the renderer linked.
 	 */
 	linkRenderer(renderer: Render): void
-	addObjectSwitcher(id: AvailableObjectNames, displayName: string, icon: IconNode, disabled?: boolean, defaultValue?: boolean): Switcher
+	addObjectSwitcher(id: Tool, displayName: string, icon: IconNode, disabled?: boolean, defaultValue?: boolean): Switcher
 
-	onSelectedObjectChange: Event<keyof ObjectNameMap>
+	onSelectedObjectChange: Event<Tool>
 }
 
 export class Panel extends Component<HTMLDivElement, PanelOptions> implements IPanel {
 	private _renderer: Render | null = null;
 
 	// events
-	private _onSelectedObjectChange = new Emitter<keyof ObjectNameMap>();
+	private _onSelectedObjectChange = new Emitter<Tool>();
 
 	private _wallModeSwitcher: Switcher;
 	private _refreshButton: Button;
+	private _stepButton: Button;
 	private _pauseSwitcher: Switcher;
 	private _fpsLabel: HTMLSpanElement;
 	private _switchers: Switcher[] = [];
@@ -83,6 +83,7 @@ export class Panel extends Component<HTMLDivElement, PanelOptions> implements IP
 		this._pauseSwitcher = toolbarLeftGroup.addSwitcher({ icon: Pause, tooltip: $("panel.tooltip.pause") }, ({ isActive }) => {
 			isActive ? this._pauseRenderer() : this._unpauseRenderer();
 		});
+		this._stepButton = toolbarLeftGroup.addButton({ icon: StepForward, tooltip: $("panel.tooltip.step"), disabled: true }, () => this._renderer.step());
 
 		const rightSplit = createElement("div", toolbar);
 		rightSplit.classList.add("panel-toolbar-right-split");
@@ -103,11 +104,11 @@ export class Panel extends Component<HTMLDivElement, PanelOptions> implements IP
 			{
 				text: $("panel.ctx.refresh"),
 				icon: RotateCw,
-				action: () => {
-					if(this._renderer.isPaused) return;
-
-					this._renderer.refresh();
-				}
+				action: () => this._renderer.refresh()
+			},
+			{
+				text: $("panel.ctx.clear"),
+				action: () => this._renderer.clearObjects()
 			},
 			{ separator: true },
 			{
@@ -118,7 +119,7 @@ export class Panel extends Component<HTMLDivElement, PanelOptions> implements IP
 			{
 				text: $("panel.ctx.manager"),
 				icon: Box,
-				action: () => modalProvider.open("manager")
+				action: () => modalProvider.open("manager", { objects: this._renderer.getObjects() })
 			},
 			{
 				text: $("panel.ctx.about"),
@@ -156,19 +157,18 @@ export class Panel extends Component<HTMLDivElement, PanelOptions> implements IP
 		this._renderer.pause();
 		this._pauseSwitcher.setIcon(Play);
 		this._pauseSwitcher.setTooltip($("panel.tooltip.unpause"));
-		this._refreshButton.disabled = true;
+		this._stepButton.disabled = false;
 	}
 
 	private _unpauseRenderer(): void {
 		this._renderer.unpause();
 		this._pauseSwitcher.setIcon(Pause);
 		this._pauseSwitcher.setTooltip($("panel.tooltip.pause"));
-		this._refreshButton.disabled = false;
+		this._stepButton.disabled = true;
 	}
 
 	public linkRenderer(renderer: Render) {
 		this._renderer = renderer;
-		this._register(this._renderer);
 
 		this._register(this._renderer.onRender(({ fps }) => {
 			if(!Settings.get().getValue("fps")) {
@@ -199,7 +199,7 @@ export class Panel extends Component<HTMLDivElement, PanelOptions> implements IP
 		for(const switcher of this._switchers) {
 			this._register(
 				switcher.onDidChange(({ id, isActive }) => {
-					this._onSelectedObjectChange.fire(id.replace("btn.obj.", "") as keyof ObjectNameMap);
+					this._onSelectedObjectChange.fire(id.replace("btn.obj.", "") as Tool);
 
 					if(!isActive) {
 						switcher.setActive(true);
@@ -215,7 +215,7 @@ export class Panel extends Component<HTMLDivElement, PanelOptions> implements IP
 		}
 	}
 
-	public addObjectSwitcher(id: AvailableObjectNames, displayName: string, icon: IconNode, disabled = false, defaultValue = false) {
+	public addObjectSwitcher(id: Tool, displayName: string, icon: IconNode, disabled = false, defaultValue = false) {
 		const switcherContainer = document.querySelector(".panel-switcher-container");
 		const switcher = new Switcher(switcherContainer, {
 			id: "btn.obj."+ id,

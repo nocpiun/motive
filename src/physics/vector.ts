@@ -1,6 +1,9 @@
-import type { Point } from "./render/render";
-
 import { LinkedNodes } from "@/common/utils/linked-nodes";
+
+export interface Point {
+	readonly x: number
+	readonly y: number
+}
 
 export interface IVector {
 	x: number
@@ -24,7 +27,7 @@ export interface IVector {
 export class Vector implements IVector {
 	public static readonly Zero = new Vector(0, 0);
 
-	public constructor(public x: number, public y: number) { }
+	public constructor(public readonly x: number, public readonly y: number) { }
 
 	public multiply(vector: Vector) {
 		return Vector.multiply(this, vector);
