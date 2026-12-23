@@ -1,0 +1,35 @@
+/* The UI subset covers the bundled translations. Load the full font for other glyphs. */
+@font-face {
+	font-family: "Noto Sans CJK SC";
+	src: url("./NotoSansCJKsc-VF-UI.woff2") format("woff2");
+	font-weight: 100 900;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Noto Sans CJK SC Full";
+	src: url("./NotoSansCJKsc-VF.woff2") format("woff2");
+	font-weight: 100 900;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Google Sans Code";
+	src: url("./GoogleSansCode-VF.woff2") format("woff2");
+	font-weight: 300 800;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Google Sans Code";
+	src: url("./GoogleSansCode-Italic-VF.woff2") format("woff2");
+	font-style: italic;
+	font-weight: 300 800;
+	font-display: swap;
+}
+
+:root {
+	--mt-font-cjk: "Noto Sans CJK SC", "Noto Sans CJK SC Full";
+	--mt-fonts: var(--mt-font-cjk), sans-serif;
+	--mt-fonts-mono: "Google Sans Code", var(--mt-font-cjk), monospace;
+}

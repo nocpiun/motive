@@ -10,6 +10,7 @@
 	},
 	"dependencies": {
 		"@motive/core": "workspace:*",
+		"@motive/fonts": "workspace:*",
 		"jsx-dom": "^8.1.6",
 		"lucide": "^1.95.0"
 	},

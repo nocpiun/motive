@@ -51,6 +51,7 @@ dialog.modal-dialog {
 				}
 				.object-id {
 					color: var(--mt-foreground-secondary);
+					font-family: var(--mt-fonts-mono);
 					font-size: 10pt;
 				}
 				&.active {
@@ -82,11 +83,11 @@ dialog.modal-dialog {
 				gap: 15px;
 				h2 {
 					margin: 0;
-					font-family: FiraCode;
+					font-family: var(--mt-fonts-mono);
 				}
 				.version-number {
 					font-size: 10pt;
-					font-family: FiraCode;
+					font-family: var(--mt-fonts-mono);
 					color: var(--mt-foreground-secondary);
 				}
 			}
@@ -98,7 +99,7 @@ dialog.modal-dialog {
 				span {
 					margin-top: 10px;
 					font-size: 9pt;
-					font-family: FiraCode;
+					font-family: var(--mt-fonts-mono);
 					color: var(--mt-foreground-secondary);
 				}
 			}
@@ -119,7 +120,7 @@ dialog.modal-dialog {
 				}
 				&-content {
 					font-size: 11pt;
-					font-family: FiraCode;
+					font-family: var(--mt-fonts-mono);
 					color: var(--mt-foreground-secondary);
 				}
 			}
@@ -151,7 +152,6 @@ dialog.modal-dialog {
 				.file-input-label {
 					color: var(--tw-color-gray-500);
 					font-weight: bold;
-					font-family: NotoSans-Medium, var(--mt-fonts);
 					&.active {
 						color: var(--mt-foreground);
 					}

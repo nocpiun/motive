@@ -44,6 +44,9 @@ importers:
       '@motive/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@motive/fonts':
+        specifier: workspace:*
+        version: link:../../packages/fonts
       '@motive/physics':
         specifier: workspace:*
         version: link:../../packages/physics
@@ -87,6 +90,8 @@ importers:
 
   packages/core: {}
 
+  packages/fonts: {}
+
   packages/physics:
     dependencies:
       '@motive/core':
@@ -98,6 +103,9 @@ importers:
       '@motive/core':
         specifier: workspace:*
         version: link:../core
+      '@motive/fonts':
+        specifier: workspace:*
+        version: link:../fonts
       jsx-dom:
         specifier: ^8.1.6
         version: 8.1.6

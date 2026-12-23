@@ -3,6 +3,7 @@ import type { Canvas } from "@/ui/canvas/canvas";
 import * as PIXI from "pixi.js";
 
 import { Disposable, Emitter } from "@motive/core";
+import { katexRegular } from "@motive/fonts";
 import { Vector, World } from "@motive/physics";
 import { Settings } from "@/common/settings";
 import { Interaction } from "@/simulator/interaction";
@@ -34,7 +35,7 @@ export class Render extends Disposable {
 			this.container.addChild(this._ground);
 			if(import.meta.env.DEV && import.meta.env.MODE !== "test") {
 				this._debug = new PIXI.Text({
-					style: { fontFamily: "KaTeX-Regular", fontSize: 18, fill: colors.black }
+					style: { fontFamily: katexRegular.family, fontSize: 18, fill: colors.black }
 				});
 				this._debug.position.set(10, 10);
 				this.container.addChild(this._debug);

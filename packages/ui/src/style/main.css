@@ -1,6 +1,14 @@
-@import "./fonts.css";
+@import "@motive/fonts/style.css";
 @import "./vars.css";
 @import "./floating-list.css";
+
+body, button, input, select, textarea {
+	font-family: var(--mt-fonts);
+}
+
+code, kbd, pre, samp {
+	font-family: var(--mt-fonts-mono);
+}
 
 * {
 	& p,

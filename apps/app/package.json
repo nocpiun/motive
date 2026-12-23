@@ -12,6 +12,7 @@
 	},
 	"dependencies": {
 		"@motive/core": "workspace:*",
+		"@motive/fonts": "workspace:*",
 		"@motive/physics": "workspace:*",
 		"@motive/ui": "workspace:*",
 		"jsx-dom": "^8.1.6",

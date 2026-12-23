@@ -29,7 +29,8 @@
 
 	tbody th {
 		background: transparent;
-		font: 13px FiraCode, var(--mt-fonts);
+		font-family: var(--mt-fonts-mono);
+		font-weight: 400;
 	}
 
 	td > .input, td > .select, .select-button {

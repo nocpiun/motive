@@ -11,7 +11,8 @@
 		justify-content: center;
 		border-radius: 4px;
 		height: 32px;
-		font: 12px FiraCode, monospace;
+		font-family: var(--mt-fonts-mono);
+		font-size: 12px;
 
 		&:nth-child(12n + 1) {
 			justify-content: start;

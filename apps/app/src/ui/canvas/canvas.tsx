@@ -2,14 +2,9 @@ import * as PIXI from "pixi.js";
 import { ArrowRightFromLine, MoveUpRight, RotateCw } from "lucide";
 
 import { Emitter, type Event } from "@motive/core";
+import { katexItalic, katexRegular } from "@motive/fonts";
 import { Component, type ComponentLike, contextMenuProvider, type IComponent } from "@motive/ui";
 import { $ } from "@/common/i18n";
-import KatexRegularTTF from "@/assets/fonts/KaTeX_Main-Regular.ttf";
-import KatexRegularWOFF from "@/assets/fonts/KaTeX_Main-Regular.woff";
-import KatexRegularWOFF2 from "@/assets/fonts/KaTeX_Main-Regular.woff2";
-import KatexItalicTTF from "@/assets/fonts/KaTeX_Main-Italic.ttf";
-import KatexItalicWOFF from "@/assets/fonts/KaTeX_Main-Italic.woff";
-import KatexItalicWOFF2 from "@/assets/fonts/KaTeX_Main-Italic.woff2";
 
 import "./canvas.css";
 
@@ -106,14 +101,8 @@ export class Canvas extends Component<HTMLDivElement, CanvasOptions> implements 
 
 		// Load assets
 		PIXI.Assets.addBundle("fonts", {
-			katexRegular: {
-				src: [KatexRegularTTF, KatexRegularWOFF, KatexRegularWOFF2],
-				data: { family: "KaTeX-Regular" }
-			},
-			katexItalic: {
-				src: [KatexItalicTTF, KatexItalicWOFF, KatexItalicWOFF2],
-				data: { family: "KaTeX-Italic" }
-			}
+			katexRegular: { src: katexRegular.src, data: { family: katexRegular.family } },
+			katexItalic: { src: katexItalic.src, data: { family: katexItalic.family } }
 		});
 		await PIXI.Assets.loadBundle("fonts");
 		if(this._isDisposed) return;

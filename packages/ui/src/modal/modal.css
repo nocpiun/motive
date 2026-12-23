@@ -65,7 +65,6 @@ dialog.modal-dialog {
 			.modal-dialog-title {
 				font-size: 18pt;
 				font-weight: bold;
-				font-family: NotoSans-Medium, var(--mt-fonts);
 			}
 		}
 

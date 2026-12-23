@@ -12,7 +12,8 @@
 - 重命名时同步更新模块导入、资源路径、测试和文档链接。路径大小写必须与磁盘一致。
 - 遵循 `.editorconfig`。使用 UTF-8，Tab 缩进，显示宽度为 2。YAML 使用两个空格缩进。
 - 使用 TypeScript 和 ES 模块。类型导入使用 `import type` 或行内 `type`。仅主应用使用 `@/` 指向 `apps/app/src/`。包内使用相对路径，跨工作区使用 `@motive/*` 声明的公共入口。
-- `core` 与 `physics` 在 Node.js 下运行。`physics` 和 `ui` 只依赖 `core` 这个内部包，Storybook 只引用 `ui`。工作区依赖方向变化时同步调整 `oxlint.config.ts`。
+- `core` 与 `physics` 在 Node.js 下运行。`core` 和 `fonts` 不依赖其他内部包，`physics` 只依赖 `core`，`ui` 依赖 `core` 和 `fonts`，Storybook 只引用 `ui`。工作区依赖方向变化时同步调整 `oxlint.config.ts`。
+- 字体文件和字体声明统一放在 `packages/fonts/`。`@motive/ui/style.css` 已引入共享字体，正文使用 `var(--mt-fonts)`，等宽文本使用 `var(--mt-fonts-mono)`。画布从 `@motive/fonts` 导入 KaTeX 字体。
 - TSX 使用 `jsx-dom`。样式使用 `.css` 文件，通过 PostCSS 和 `postcss-nested` 处理嵌套规则。
 - 主应用文案使用现有国际化机制。增改翻译键时同步维护 `apps/app/src/locales/` 下的语言文件。通用组件通过参数接收文案。
 

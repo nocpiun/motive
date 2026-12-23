@@ -4,6 +4,7 @@ import type { ObjectSettingsList } from "@/common/settings";
 import * as PIXI from "pixi.js";
 
 import { generateRandomID } from "@motive/core";
+import { katexItalic } from "@motive/fonts";
 import { $ } from "@/common/i18n";
 
 import { colors } from "./render/colors";
@@ -20,7 +21,7 @@ export class CanvasObject {
 	private readonly _label = new PIXI.Text({
 		text: "",
 		anchor: .5,
-		style: { fontFamily: "KaTeX-Italic", fontSize: 20, fill: colors.white }
+		style: { fontFamily: katexItalic.family, fontSize: 20, fill: colors.white }
 	});
 
 	public constructor(public readonly body: Body) {

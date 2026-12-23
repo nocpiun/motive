@@ -52,7 +52,7 @@
 		flex-direction: column;
 		gap: 5px;
 		.toast-title {
-			font-family: NotoSans-SC-Medium, NotoSans-Medium;
+			font-weight: 500;
 			font-size: 13pt;
 		}
 		.toast-text {
