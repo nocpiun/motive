@@ -84,7 +84,7 @@ export class Panel extends Component<HTMLDivElement, PanelOptions> implements IP
 
 		const leftSplit = createElement("div", toolbar);
 		leftSplit.classList.add("panel-toolbar-left-split");
-		const toolbarLeftGroup = this._register(new ButtonGroup(leftSplit, { variant: "outline" }));
+		const toolbarLeftGroup = this._register(new ButtonGroup(leftSplit));
 		toolbarLeftGroup.addButton({ icon: SettingsIcon, tooltip: $("panel.tooltip.settings") }, () => modalProvider.open("settings"));
 		toolbarLeftGroup.addButton({ icon: Box, tooltip: $("panel.tooltip.manager") }, () => modalProvider.open("manager", { objects: this._renderer.getObjects() }));
 		this._mouseModeSwitcher = toolbarLeftGroup.addSwitcher({ icon: MousePointer2, tooltip: $("panel.tooltip.mouse-mode") }, (active) => {
@@ -103,7 +103,7 @@ export class Panel extends Component<HTMLDivElement, PanelOptions> implements IP
 		this._fpsLabel = createElement("span", rightSplit);
 		const versionLabel = createElement("span", rightSplit);
 		versionLabel.textContent = getVersionString();
-		const toolbarRightGroup = this._register(new ButtonGroup(rightSplit, { variant: "outline" }));
+		const toolbarRightGroup = this._register(new ButtonGroup(rightSplit));
 		toolbarRightGroup.addButton({ icon: Share, tooltip: $("panel.tooltip.export") }, () => {});
 		toolbarRightGroup.addButton({ icon: FilePlus2, tooltip: $("panel.tooltip.import") }, () => modalProvider.open("import", { renderer: this._renderer }));
 		toolbarRightGroup.addButton({ icon: Info, tooltip: $("panel.tooltip.about"), tooltipPosition: "top-left" }, () => modalProvider.open("about"));
@@ -205,7 +205,6 @@ export class Panel extends Component<HTMLDivElement, PanelOptions> implements IP
 	public addObjectSwitcher(id: Tool, displayName: string, icon: IconNode, disabled = false, defaultValue = false) {
 		const switcher = this._register(new Switcher(this._switcherContainer, {
 			id: "btn.obj."+ id,
-			variant: "outline",
 			text: displayName,
 			icon,
 			disabled,

@@ -204,8 +204,23 @@
 			margin-left: -1px;
 		}
 
-		&.button-solid + .button-solid {
+		&.button-solid + .button-solid:not(.button-secondary) {
 			border-left-color: rgb(255 255 255 / .45);
+		}
+
+		&.button-solid.button-secondary {
+			--mt-button-fg: var(--mt-foreground-secondary);
+			border-color: var(--mt-button-stroke);
+
+			/* The previous button's right border already separates the pair. */
+			& + .button-solid.button-secondary {
+				border-left-color: transparent;
+			}
+
+			&.button-disabled {
+				--mt-button-fg: var(--mt-foreground-disabled);
+				opacity: 1;
+			}
 		}
 	}
 }
