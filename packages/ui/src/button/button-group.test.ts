@@ -4,7 +4,7 @@ import { ButtonGroup } from "./button-group";
 
 describe("button-group-component-tests", () => {
 	const group = new ButtonGroup(document.body);
-	const groupStyled = new ButtonGroup(document.body, { variant: "primary" });
+	const groupStyled = new ButtonGroup(document.body, { color: "primary", variant: "outline", size: "small" });
 	const groupDisabled = new ButtonGroup(document.body, { disabled: true });
 
 	it("group-add-button", () => {
@@ -28,10 +28,23 @@ describe("button-group-component-tests", () => {
 		expect(button.disabled).toBeTruthy();
 	});
 
-	it("styled-group-add-button", () => {
-		const button = groupStyled.addButton({ text: "Test4", variant: "danger" });
+	it("applies group appearance to buttons and switchers", () => {
+		const button = groupStyled.addButton({ text: "Test4", color: "danger", variant: "ghost", size: "large" });
+		const switcher = groupStyled.addSwitcher({ text: "Wall", defaultValue: true });
 
-		expect(button.variant).toBe("primary");
+		for(const member of [button, switcher]) {
+			expect(member.color).toBe("primary");
+			expect(member.variant).toBe("outline");
+			expect(member.size).toBe("small");
+		}
+		expect(switcher.value).toBe(true);
+	});
+
+	it("preserves individual options when the group does not set them", () => {
+		const button = group.addButton({ text: "Delete", color: "danger", size: "large", disabled: true });
+		expect(button.color).toBe("danger");
+		expect(button.size).toBe("large");
+		expect(button.disabled).toBe(true);
 	});
 
 	it("button-group-add-event", () => {

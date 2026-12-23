@@ -1,10 +1,17 @@
-import { type ButtonOptions, createElement } from "@motive/ui";
+import { type ButtonColor, type ButtonSize, type ButtonVariant, createElement } from "@motive/ui";
 
 import { type PreviewResource, usePreview } from "./preview";
 
 import "./variants.css";
 
-export const buttonVariants: ButtonOptions["variant"][] = ["primary", "secondary", "success", "danger"];
+export const buttonColors: ButtonColor[] = ["primary", "secondary", "success", "danger"];
+export const buttonSizes: ButtonSize[] = ["small", "medium", "large"];
+export const buttonVariants: ButtonVariant[] = ["solid", "outline", "ghost"];
+export const buttonArgTypes = {
+	color: { control: "select", options: buttonColors },
+	variant: { control: "radio", options: buttonVariants },
+	size: { control: "radio", options: buttonSizes }
+} as const;
 export const controlStates = { 可操作: {}, 只读: { readOnly: true }, 禁用: { disabled: true } };
 
 // The comparison has fixed examples. The individual stories retain their editable Controls.

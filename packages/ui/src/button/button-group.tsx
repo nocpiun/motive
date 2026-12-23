@@ -6,17 +6,7 @@ import { Button, type ButtonOptions } from "./button";
 
 import "./button.css";
 
-export interface ButtonGroupOptions {
-	variant?: "primary" | "secondary" | "success" | "danger"
-	width?: number
-	height?: number
-	disabled?: boolean
-}
-
-const defaultOptions: ButtonGroupOptions = {
-	variant: "secondary",
-	disabled: false
-};
+export type ButtonGroupOptions = Pick<ButtonOptions, "color" | "variant" | "size" | "width" | "height" | "disabled">;
 
 interface IButtonGroup extends IComponent {
 	/**
@@ -45,25 +35,20 @@ export class ButtonGroup extends Component<HTMLDivElement, ButtonGroupOptions> i
 		super(
 			<div class="button-group"/> as HTMLDivElement,
 			target,
-			defaultOptions,
+			{},
 			_options
 		);
 
 		this._register(this._onDidAdd);
 	}
 
-	private _applyOptions(button: Button) {
-		const { variant, disabled, width, height } = this._options;
-		if(variant) button.variant = variant;
-		if(disabled) button.disabled = true;
-		if(width) button.element.style.width = width + "px";
-		if(height) button.element.style.height = height + "px";
+	private _memberOptions<T extends ButtonOptions>(options: T) {
+		return { ...options, ...this._options, disabled: this._options.disabled || options.disabled || false };
 	}
 
 	public addButton(options: ButtonOptions, onClick?: Listener<MouseEvent>) {
-		const button = new Button(this, options);
+		const button = new Button(this, this._memberOptions(options));
 		button.element.classList.add("grouped");
-		this._applyOptions(button);
 
 		if(onClick) button.onClick(onClick);
 
@@ -73,9 +58,8 @@ export class ButtonGroup extends Component<HTMLDivElement, ButtonGroupOptions> i
 	}
 
 	public addSwitcher(options: SwitcherOptions, onDidChange?: Listener<boolean>) {
-		const switcher = new Switcher(this, options);
+		const switcher = new Switcher(this, this._memberOptions(options));
 		switcher.element.classList.add("grouped");
-		this._applyOptions(switcher);
 
 		if(onDidChange) switcher.onDidChange(onDidChange);
 

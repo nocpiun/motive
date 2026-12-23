@@ -14,9 +14,9 @@ export class SettingsModal extends Modal {
 	public constructor(target: ComponentLike) {
 		super(target, { closeLabel: $("common.close"), id: "settings", title: $("modal.settings.title"), icon: SettingsIcon });
 
-		this._addFooterButton("save", { text: $("modal.settings.save"), variant: "success", icon: Check }, "right", () => this._save());
-		this._addFooterButton("cancel", { text: $("modal.settings.cancel"), variant: "secondary" }, "right", () => this.close());
-		this._addFooterButton("recover", { text: $("modal.settings.recover"), variant: "secondary" }, "left", () => this._recoverDefault());
+		this._addFooterButton("save", { text: $("modal.settings.save"), color: "primary", icon: Check }, "right", () => this._save());
+		this._addFooterButton("cancel", { text: $("modal.settings.cancel"), variant: "outline" }, "right", () => this.close());
+		this._addFooterButton("recover", { text: $("modal.settings.recover"), variant: "ghost" }, "left", () => this._recoverDefault());
 
 		// UI
 

@@ -28,7 +28,7 @@
 			display: flex;
 			align-items: center;
 			gap: 13px;
-			span {
+			> span {
 				color: var(--mt-foreground-secondary);
 				font-size: 10pt;
 				font-family: var(--mt-fonts-mono);

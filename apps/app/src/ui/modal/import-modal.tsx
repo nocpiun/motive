@@ -25,7 +25,7 @@ export class ImportModal extends Modal<ImportModalData> {
 	public constructor(target: ComponentLike) {
 		super(target, { closeLabel: $("common.close"), id: "import", title: $("modal.import.title"), icon: Import });
 
-		this._loadButton = this._addFooterButton("load", { text: $("modal.import.load"), variant: "success", icon: Import, disabled: true }, "right", () => this._loadFile());
+		this._loadButton = this._addFooterButton("load", { text: $("modal.import.load"), color: "primary", icon: Import, disabled: true }, "right", () => this._loadFile());
 		this._clearButton = this._addFooterButton("clear", { text: $("modal.import.clear"), disabled: true }, "right", () => this._clear());
 
 		// UI

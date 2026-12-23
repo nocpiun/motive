@@ -14,7 +14,7 @@ export class AboutModal extends Modal {
 			"donate",
 			{
 				text: $("modal.about.ctx.donate"),
-				variant: "primary",
+				color: "primary",
 				icon: HandCoins,
 				contextMenuItems: [
 					{
@@ -50,7 +50,7 @@ export class AboutModal extends Modal {
 				window.open("https://nocp.space/donate", "_blank");
 			}
 		);
-		this._addFooterButton("changelog", { text: $("modal.about.changelog"), variant: "secondary", icon: BookMarked });
+		this._addFooterButton("changelog", { text: $("modal.about.changelog"), variant: "outline", icon: BookMarked });
 
 		// UI
 

@@ -77,8 +77,12 @@
 			flex-basis: 200px;
 		}
 
-		tr:has(.button-group) td {
-			flex-basis: 104px;
+		td:has(> .button, > .button-group) {
+			min-width: max-content;
+		}
+
+		td:has(> .button-group) {
+			flex-basis: auto;
 		}
 
 		tr:has(.toast) td {
@@ -103,7 +107,7 @@
 		}
 	}
 
-	@media (max-width: 375px) {
+	@media (max-width: 400px) {
 		tr:has(td:nth-child(5)) td {
 			flex-basis: 42%;
 		}

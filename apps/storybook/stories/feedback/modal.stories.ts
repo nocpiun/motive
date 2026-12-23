@@ -21,7 +21,7 @@ class ExampleModal extends Modal {
 		super(host, { id: kind, icon: confirm ? RotateCw : Info, closeLabel: "关闭", title, width, height });
 		this._container.textContent = message;
 		this._addFooterButton("confirm", {
-			text: confirm ? "重置" : "知道了", variant: confirm ? "danger" : "primary"
+			text: confirm ? "重置" : "知道了", color: confirm ? "danger" : "primary"
 		}, "right", () => {
 			onConfirm();
 			this.close();

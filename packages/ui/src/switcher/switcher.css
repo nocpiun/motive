@@ -1,15 +1,11 @@
-:root {
-	/* Switcher Colors */
-	--mt-switcher-primary-active-bg: var(--mt-button-primary-hover-bg);
-	--mt-switcher-secondary-active-bg: var(--mt-button-secondary-active-bg);
-}
+.switcher.switcher-active {
+	--mt-button-bg: var(--mt-button-active-bg);
+	box-shadow: inset 0 -2px currentColor;
 
-.switcher {
-	&.button-primary.switcher-active {
-		background-color: var(--mt-switcher-primary-active-bg);
-	}
-
-	&.button-secondary.switcher-active {
-		background-color: var(--mt-switcher-secondary-active-bg);
+	&.button-secondary {
+		--mt-button-bg: var(--tw-color-blue-100);
+		--mt-button-fg: var(--tw-color-blue-800);
+		--mt-button-hover-bg: var(--tw-color-blue-200);
+		--mt-button-active-bg: var(--tw-color-blue-300);
 	}
 }

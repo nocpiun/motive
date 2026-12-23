@@ -7,7 +7,6 @@ import { Button, type ButtonOptions } from "../button/button";
 import "./switcher.css";
 
 export interface SwitcherOptions extends ButtonOptions {
-	variant?: "primary" | "secondary"
 	defaultValue?: boolean
 	readOnly?: boolean
 }
@@ -28,7 +27,7 @@ export class Switcher extends Button implements IFormControl<boolean> {
 	}
 
 	private _change(value: boolean) {
-		if(this.disabled || this.readOnly || this.value === value) return;
+		if(this.disabled || this.loading || this.readOnly || this.value === value) return;
 		this.value = value;
 		this._onDidChange.fire(value);
 	}

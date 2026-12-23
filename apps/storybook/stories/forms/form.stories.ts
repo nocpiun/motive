@@ -41,7 +41,7 @@ const meta = {
 		};
 		form.registerList(fields);
 		form.onSubmit(onSubmit);
-		const submit = new Button(host, { text: "提交", variant: "primary" });
+		const submit = new Button(host, { text: "提交", color: "primary" });
 		submit.element.style.marginTop = "16px";
 		submit.onClick(() => form.submit());
 		return [form, submit];

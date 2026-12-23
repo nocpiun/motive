@@ -25,9 +25,9 @@ export class ManagerModal extends Modal<ManagerModalData> {
 	public constructor(target: ComponentLike) {
 		super(target, { closeLabel: $("common.close"), id: "manager", title: $("modal.manager.title"), icon: Box, width: 600 });
 
-		this._addFooterButton("save", { text: $("modal.manager.save"), variant: "success", icon: Check }, "right", () => this._save());
-		this._addFooterButton("apply", { text: $("modal.manager.apply"), variant: "success" }, "right", () => this._apply());
-		this._addFooterButton("cancel", { text: $("modal.manager.cancel"), variant: "secondary" }, "right", () => this.close());
+		this._addFooterButton("save", { text: $("modal.manager.save"), color: "primary", icon: Check }, "right", () => this._save());
+		this._addFooterButton("apply", { text: $("modal.manager.apply"), color: "primary", variant: "outline" }, "right", () => this._apply());
+		this._addFooterButton("cancel", { text: $("modal.manager.cancel"), variant: "outline" }, "right", () => this.close());
 
 		this._list = this._container.appendChild(<div className="object-list"/> as HTMLDivElement);
 		this._form = this._register(new Form(this._container));

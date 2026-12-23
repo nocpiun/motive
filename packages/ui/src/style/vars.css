@@ -251,4 +251,15 @@
 	--mt-foreground-white: var(--tw-color-gray-100);
 	--mt-foreground-secondary: var(--tw-color-gray-600);
 	--mt-foreground-disabled: var(--tw-color-gray-400);
+
+	/* Shared controls */
+	--mt-control-height-small: 28px;
+	--mt-control-height-medium: 32px;
+	--mt-control-height-large: 36px;
+	--mt-control-radius: 6px;
+	--mt-control-border: var(--tw-color-gray-300);
+	--mt-control-primary: var(--tw-color-blue-600);
+	--mt-control-success: var(--tw-color-green-700);
+	--mt-control-danger: var(--tw-color-red-600);
+	--mt-focus-ring: 2px solid var(--mt-control-primary);
 }

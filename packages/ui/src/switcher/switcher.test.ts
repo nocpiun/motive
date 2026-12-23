@@ -32,6 +32,17 @@ describe("switcher-component-tests", () => {
 		expect(counter).toBe(1);
 	});
 
+	it("ignores clicks and keyboard shortcuts during loading", () => {
+		const switcher = new Switcher(document.body, { text: "Tool", loading: true });
+		switcher.element.click();
+		switcher.select();
+		expect(switcher.value).toBe(false);
+		switcher.loading = false;
+		switcher.select();
+		expect(switcher.value).toBe(true);
+		switcher.dispose();
+	});
+
 	it("switcher-dispose", () => {
 		switcher1.dispose();
 		switcher2.dispose();

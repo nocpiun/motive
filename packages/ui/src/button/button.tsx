@@ -10,15 +10,21 @@ import { contextMenuProvider } from "../contextMenu/context-menu-provider";
 
 import "./button.css";
 
-type ButtonVariant = "primary" | "secondary" | "success" | "danger";
+export type ButtonColor = "primary" | "secondary" | "success" | "danger";
+export type ButtonVariant = "solid" | "outline" | "ghost";
+export type ButtonSize = "small" | "medium" | "large";
 
 export interface ButtonOptions {
 	text?: string
+	color?: ButtonColor
 	variant?: ButtonVariant
+	size?: ButtonSize
 	width?: number
 	height?: number
 	disabled?: boolean
+	loading?: boolean
 	icon?: IconNode
+	ariaLabel?: string
 	tooltip?: string
 	tooltipPosition?: HoverWidgetPosition
 	contextMenuItems?: ContextMenuItemInfo[]
@@ -26,94 +32,110 @@ export interface ButtonOptions {
 }
 
 const defaultOptions: ButtonOptions = {
-	variant: "secondary",
+	color: "secondary",
+	variant: "solid",
+	size: "medium",
 	disabled: false,
-	tooltipPosition: "bottom-right",
-	contextMenuItems: []
+	loading: false,
+	tooltipPosition: "bottom-right"
 };
 
 export interface IButton extends IComponent {
+	color: ButtonColor
 	variant: ButtonVariant
+	size: ButtonSize
 	disabled: boolean
+	loading: boolean
 	id?: string
 
-	/**
-	 * Set the button's icon
-	 *
-	 * @param icon The new icon
-	 */
 	setIcon(icon: IconNode): void
-	/**
-	 * Set the button's tooltip
-	 *
-	 * @param text The new tooltip text
-	 */
 	setTooltip(text: string): void
-
 	onClick: Event<MouseEvent>
 }
 
 export class Button extends Component<HTMLButtonElement, ButtonOptions> implements IButton {
-	// events
-	private _onClick = new Emitter<MouseEvent>();
-
+	private readonly _onClick = this._register(new Emitter<MouseEvent>());
 	private _tooltipWidget: HoverWidget | null = null;
 
-	public constructor(target: ComponentLike, _options: ButtonOptions = {}) {
+	public constructor(target: ComponentLike, options: ButtonOptions = {}) {
 		super(
-			(
-				<button type="button" className="button">
-					{
-						_options.icon
-						&& (
-							<div className="icon-wrapper">
-								{createLucide(_options.icon)}
-							</div>
-						)
-					}
-					{_options.text && <span>{_options.text}</span>}
-				</button>
-			) as HTMLButtonElement,
+			<button type="button" className="button">
+				{options.text && <span>{options.text}</span>}
+			</button> as HTMLButtonElement,
 			target,
 			defaultOptions,
-			_options
+			options
 		);
 
-		this._register(listen(this._element, "click", (event) => {
-			if(!this.disabled) this._onClick.fire(event);
-		}));
-		if(!this._options.text && this._options.tooltip) this._element.setAttribute("aria-label", this._options.tooltip);
-		this._element.classList.add(`button-${this._options.variant}`);
-		if(!this._options.text) this._element.classList.add("button-icon-only");
-		if(this._options.disabled) this.disabled = this._options.disabled;
-		if(this._options.width) this._element.style.width = `${this._options.width}px`;
-		if(this._options.height) this._element.style.height = `${this._options.height}px`;
-		if(this._options.id) this._element.id = this._options.id;
+		this._element.classList.add(`button-${this.color}`, `button-${this.variant}`, `button-${this.size}`);
+		if(!options.text) this._element.classList.add("button-icon-only");
+		if(options.icon) this.setIcon(options.icon);
+		if(options.ariaLabel) this._element.setAttribute("aria-label", options.ariaLabel);
+		if(options.tooltip) this.setTooltip(options.tooltip);
+		if(options.width) this._element.style.width = `${options.width}px`;
+		if(options.height) this._element.style.setProperty("--mt-button-height", `${options.height}px`);
+		if(options.id) this._element.id = options.id;
+		this._syncState();
 
-		if(this._options.contextMenuItems?.length) {
-			this._register(contextMenuProvider.registerContextMenu(this, this._options.contextMenuItems));
+		this._register(listen(this._element, "click", (event) => {
+			if(!this._element.disabled) this._onClick.fire(event);
+		}));
+		if(options.contextMenuItems?.length) {
+			this._register(contextMenuProvider.registerContextMenu(this, options.contextMenuItems));
 		}
 
-		this._register(this._onClick);
-		if(this._options.tooltip) {
-			this._register(this.onHover(() => {
-				const rect = this._element.getBoundingClientRect();
+		this._register(this.onHover(() => this._showTooltip()));
+		this._register(this.onUnhover(() => this._hideTooltip()));
+		this._register(listen(this._element, "focus", () => {
+			if(this._element.matches(":focus-visible")) this._showTooltip();
+		}));
+		this._register(listen(this._element, "blur", () => this._hideTooltip()));
+		this._register(listen(this._element, "keydown", (event) => {
+			if(event.key !== "Escape" || !this._tooltipWidget?.element) return;
+			event.stopPropagation();
+			this._hideTooltip();
+		}));
+	}
 
-				this._tooltipWidget = hoverProvider.createTextHoverWidget(this._options.tooltip, {
-					x: rect.left,
-					y: rect.top + rect.height,
-				}, this._options.tooltipPosition);
-			}));
-			this._register(this.onUnhover(() => {
-				if(this._tooltipWidget) hoverProvider.hide(this._tooltipWidget);
-				this._tooltipWidget = null;
-			}));
+	private _showTooltip() {
+		const { tooltip, tooltipPosition } = this._options;
+		if(!tooltip || this._tooltipWidget?.element || this.loading) return;
+		// Keyboard focus can move to a different button while the pointer stays put.
+		hoverProvider.clearHoverWidgets();
+		const rect = this._element.getBoundingClientRect();
+		this._tooltipWidget = hoverProvider.createTextHoverWidget(tooltip, {
+			x: rect.left,
+			y: tooltipPosition.startsWith("top") ? rect.top - 4 : rect.bottom + 4
+		}, tooltipPosition);
+	}
+
+	private _hideTooltip() {
+		if(this._tooltipWidget) hoverProvider.hide(this._tooltipWidget);
+		this._tooltipWidget = null;
+	}
+
+	private _syncState() {
+		this._element.disabled = this.disabled || this.loading;
+		this._element.classList.toggle("button-disabled", this.disabled);
+		if(this.loading) {
+			this._element.setAttribute("aria-busy", "true");
+			this._hideTooltip();
+		} else {
+			this._element.removeAttribute("aria-busy");
 		}
 	}
 
-	public set variant(variant) {
-		this._element.classList.remove(`button-${this._options.variant}`);
-		this._element.classList.add(`button-${variant}`);
+	public set color(color: ButtonColor) {
+		this._element.classList.replace(`button-${this.color}`, `button-${color}`);
+		this._options.color = color;
+	}
+
+	public get color() {
+		return this._options.color;
+	}
+
+	public set variant(variant: ButtonVariant) {
+		this._element.classList.replace(`button-${this.variant}`, `button-${variant}`);
 		this._options.variant = variant;
 	}
 
@@ -121,17 +143,31 @@ export class Button extends Component<HTMLButtonElement, ButtonOptions> implemen
 		return this._options.variant;
 	}
 
-	public set disabled(disabled) {
-		disabled
-			? this._element.classList.add("button-disabled")
-			: this._element.classList.remove("button-disabled");
+	public set size(size: ButtonSize) {
+		this._element.classList.replace(`button-${this.size}`, `button-${size}`);
+		this._options.size = size;
+	}
 
-		this._element.disabled = disabled;
+	public get size() {
+		return this._options.size;
+	}
+
+	public set disabled(disabled: boolean) {
 		this._options.disabled = disabled;
+		this._syncState();
 	}
 
 	public get disabled() {
 		return this._options.disabled;
+	}
+
+	public set loading(loading: boolean) {
+		this._options.loading = loading;
+		this._syncState();
+	}
+
+	public get loading() {
+		return this._options.loading;
 	}
 
 	public get id() {
@@ -141,8 +177,9 @@ export class Button extends Component<HTMLButtonElement, ButtonOptions> implemen
 	public setIcon(icon: IconNode) {
 		let wrapper = this._element.querySelector(".icon-wrapper");
 		if(!wrapper) {
-			wrapper = document.createElement("div");
+			wrapper = document.createElement("span");
 			wrapper.className = "icon-wrapper";
+			wrapper.setAttribute("aria-hidden", "true");
 			this._element.prepend(wrapper);
 		}
 		wrapper.replaceChildren(createLucide(icon));
@@ -150,8 +187,9 @@ export class Button extends Component<HTMLButtonElement, ButtonOptions> implemen
 
 	public setTooltip(text: string) {
 		this._options.tooltip = text;
-		if(!this._options.text) this._element.setAttribute("aria-label", text);
-		if(this._tooltipWidget) this._tooltipWidget.text = text;
+		if(!this._options.text && !this._options.ariaLabel) this._element.setAttribute("aria-label", text);
+		if(!text) this._hideTooltip();
+		else if(this._tooltipWidget?.element) this._tooltipWidget.text = text;
 	}
 
 	public get onClick() {
@@ -159,9 +197,7 @@ export class Button extends Component<HTMLButtonElement, ButtonOptions> implemen
 	}
 
 	public override dispose() {
+		this._hideTooltip();
 		super.dispose();
-
-		if(this._tooltipWidget) hoverProvider.hide(this._tooltipWidget);
-		this._tooltipWidget = null;
 	}
 }

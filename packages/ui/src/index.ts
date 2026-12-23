@@ -1,6 +1,6 @@
 export { Component, type ComponentLike, createElement, type IComponent, listen } from "./ui";
 export { type Anchor, Provider, registerProvider } from "./provider";
-export { Button, type ButtonOptions } from "./button/button";
+export { Button, type ButtonColor, type ButtonOptions, type ButtonSize, type ButtonVariant } from "./button/button";
 export { ButtonGroup, type ButtonGroupOptions } from "./button/button-group";
 export { Switcher, type SwitcherOptions } from "./switcher/switcher";
 export { Toggle, type ToggleOptions } from "./toggle/toggle";
