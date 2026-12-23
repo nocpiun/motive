@@ -1,0 +1,110 @@
+.variant-table {
+	width: min(820px, 100vw - 48px);
+	border-collapse: collapse;
+	table-layout: fixed;
+	text-align: center;
+	color: var(--mt-foreground);
+	font-size: 13px;
+
+	th, td {
+		padding: 18px 10px;
+		border-bottom: 1px solid var(--tw-color-gray-200);
+	}
+
+	th {
+		background-color: var(--tw-color-gray-50);
+		color: var(--mt-foreground-secondary);
+		font-weight: 500;
+		padding-block: 12px;
+	}
+
+	th:first-child {
+		padding-left: 16px;
+		text-align: left;
+	}
+
+	thead th:first-child {
+		width: 108px;
+	}
+
+	tbody th {
+		background: transparent;
+		font: 13px FiraCode, var(--mt-fonts);
+	}
+
+	td > .input, td > .select, .select-button {
+		max-width: 100%;
+		margin-inline: auto;
+	}
+
+	/* Keep simultaneous toasts in their own cells instead of the viewport corner. */
+	td > .toast {
+		position: relative;
+		inset: auto;
+		margin: auto;
+		width: min(270px, 100% - 38px);
+		text-align: left;
+	}
+
+	@media (max-width: 800px) {
+		&, tbody {
+			display: block;
+		}
+
+		thead {
+			position: absolute;
+			clip-path: inset(50%);
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+		}
+
+		tr {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 16px 8px;
+			padding: 14px 0 20px;
+			border-bottom: 1px solid var(--tw-color-gray-200);
+		}
+
+		td {
+			flex: 1 1 76px;
+			min-width: 0;
+		}
+
+		td:has(.input, .select) {
+			flex-basis: 200px;
+		}
+
+		tr:has(.button-group) td {
+			flex-basis: 104px;
+		}
+
+		tr:has(.toast) td {
+			flex-basis: 290px;
+		}
+
+		th:first-child, td {
+			padding: 0;
+			border: none;
+		}
+
+		th {
+			flex-basis: 100%;
+		}
+
+		td::before {
+			content: attr(data-label);
+			display: block;
+			margin-bottom: 8px;
+			color: var(--tw-color-gray-500);
+			font-size: 12px;
+		}
+	}
+
+	@media (max-width: 375px) {
+		tr:has(td:nth-child(5)) td {
+			flex-basis: 42%;
+		}
+	}
+}

@@ -1,8 +1,9 @@
-/node_modules
-/build
-/coverage
+node_modules/
+.pnpm-store/
+build/
+coverage/
 /.agents/docs/
 
 .DS_Store
 
-npm-debug.log*
+pnpm-debug.log*

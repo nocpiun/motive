@@ -1,0 +1,17 @@
+@import "./fonts.css";
+@import "./vars.css";
+@import "./floating-list.css";
+
+* {
+	& p,
+	& a,
+	& span,
+	& h1,
+	& h2,
+	& h3,
+	& h4,
+	& h5,
+	& h6 {
+		user-select: none;
+	}
+}

@@ -1,0 +1,37 @@
+@font-face {
+	font-family: NotoSans;
+	src: url("../fonts/NotoSans-Regular.ttf");
+}
+
+@font-face {
+	font-family: NotoSans-Medium;
+	src: url("../fonts/NotoSans-Medium.ttf");
+}
+
+@font-face {
+	font-family: NotoSans-SC;
+	src: url("../fonts/NotoSansSC-Regular.otf");
+}
+
+@font-face {
+	font-family: NotoSans-SC-Light;
+	src: url("../fonts/NotoSansSC-Light.otf");
+}
+
+@font-face {
+	font-family: NotoSans-SC-Medium;
+	src: url("../fonts/NotoSansSC-Medium.otf");
+}
+
+@font-face {
+	font-family: FiraCode;
+	src: url("../fonts/FiraCode-Regular.ttf");
+}
+
+:root {
+	--mt-fonts: -apple-system, BlinkMacSystemFont, NotoSans, NotoSans-SC, NotoSans-SC-Medium, NotoSans-SC-Light, "微软雅黑", "Segoe UI", Arial;
+}
+
+* {
+	font-family: var(--mt-fonts);
+}

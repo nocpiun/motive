@@ -1,0 +1,20 @@
+.palette {
+	display: grid;
+	grid-template-columns: 80px repeat(11, minmax(64px, 1fr));
+	gap: 4px;
+	overflow: auto;
+	color: var(--mt-foreground-secondary);
+
+	span {
+		display: grid;
+		align-items: center;
+		justify-content: center;
+		border-radius: 4px;
+		height: 32px;
+		font: 12px FiraCode, monospace;
+
+		&:nth-child(12n + 1) {
+			justify-content: start;
+		}
+	}
+}
