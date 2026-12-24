@@ -191,6 +191,44 @@ describe("modal state and drafts", () => {
     expect(modalProvider.getCurrentModal()).toBeNull();
   });
 
+  it("keeps interface preferences separate from physical parameters after restoring defaults", () => {
+    modalProvider.open("settings");
+    try {
+      const dialog = modalProvider.getCurrentModal().element;
+      document.getElementById("modal.settings.recover").click();
+      const groups = dialog.querySelectorAll("fieldset");
+      expect(groups).toHaveLength(2);
+      expect(groups[0].querySelector('[data-field="language"] .form-item-description')).not.toBeNull();
+      expect(groups[1].querySelector('[data-field="wallMode"] [role="switch"]')).not.toBeNull();
+      const gravity = groups[1].querySelector('[data-field="gravity"]');
+      expect(gravity.querySelector(".form-item-symbol").textContent).toBe("g");
+      expect(gravity.querySelector(".form-item-unit").textContent).toBe("m/s²");
+    } finally {
+      modalProvider.closeAll();
+    }
+  });
+
+  it("shows range errors without persisting changes and restores defaults in place", () => {
+    const stored = localStorage.getItem(settingsStorageKey);
+    modalProvider.open("settings");
+    try {
+      const dialog = modalProvider.getCurrentModal().element;
+      const field = dialog.querySelector('[data-field="damping"]');
+      const input = field.querySelector("input");
+      input.value = "1.2";
+      document.getElementById("modal.settings.save").click();
+      expect(dialog.open).toBe(true);
+      expect(input.getAttribute("aria-invalid")).toBe("true");
+      expect(field.querySelector('[role="alert"]').textContent).toContain("1");
+      document.getElementById("modal.settings.recover").click();
+      expect(dialog.contains(input)).toBe(true);
+      expect(input.hasAttribute("aria-invalid")).toBe(false);
+      expect(localStorage.getItem(settingsStorageKey)).toBe(stored);
+    } finally {
+      modalProvider.closeAll();
+    }
+  });
+
   it("only persists restored defaults when saved", () => {
     const settings = Settings.get();
     const original = settings.getValue("gravity");
@@ -199,7 +237,7 @@ describe("modal state and drafts", () => {
     try {
       modalProvider.open("settings");
       document.getElementById("modal.settings.recover").click();
-      const restored = document.querySelector<HTMLInputElement>("#gravity input").valueAsNumber;
+      const restored = document.querySelector<HTMLInputElement>('[data-field="gravity"] input').valueAsNumber;
       document.getElementById("modal.settings.cancel").click();
       expect(settings.getValue("gravity")).toBe(9.8);
       expect(localStorage.getItem(settingsStorageKey)).toBe(stored);
@@ -213,21 +251,49 @@ describe("modal state and drafts", () => {
     }
   });
 
+  it("validates mass in the object dialog and submits only the edited values", () => {
+    const obj = {
+      type: "ball",
+      getSettings: () => ({ name: "A", mass: 1 }),
+      applySettings: vi.fn()
+    };
+    modalProvider.open("object-settings", { obj, remove: vi.fn() });
+    const dialog = modalProvider.getCurrentModal().element;
+    const mass = dialog.querySelector('[data-field="mass"]');
+    expect(mass.querySelector(".form-item-unit").textContent).toBe("kg");
+    const input = mass.querySelector("input");
+    const save = document.getElementById("modal.object-settings.save");
+    for(const value of ["0", "", "-1", "1e-320"]) {
+      input.value = value;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      save.click();
+      expect(dialog.open).toBe(true);
+      expect(input.getAttribute("aria-invalid")).toBe("true");
+      expect(obj.applySettings).not.toHaveBeenCalled();
+    }
+    input.value = ".25";
+    save.click();
+    expect(obj.applySettings).toHaveBeenCalledExactlyOnceWith({ name: "A", mass: .25 });
+    expect(dialog.open).toBe(false);
+  });
+
   it("keeps an invalid edit visible until corrected, without mutating other objects", () => {
     const objects = ["A", "B"].map((id) => ({
       id,
       name: id,
-      getSettingsList: () => ({ mass: { name: "Mass", value: 1, controlOptions: { type: "number", minValue: .01 } } }),
+      type: "ball",
+      getSettings: () => ({ name: id, mass: 1 }),
       applySettings: vi.fn()
     }));
     modalProvider.open("manager", { objects });
     const dialog = modalProvider.getCurrentModal().element;
     const rows = dialog.querySelectorAll<HTMLElement>(".object-list-item");
-    const mass = dialog.querySelector("input");
+    const mass = dialog.querySelector<HTMLInputElement>('[data-field="mass"] input');
     mass.value = "0";
     rows[1].click();
     expect(rows[0].classList.contains("active")).toBe(true);
-    expect(dialog.querySelector("input")).toBe(mass);
+    expect(dialog.querySelector('[data-field="mass"] input')).toBe(mass);
+    expect(mass.getAttribute("aria-invalid")).toBe("true");
     document.getElementById("modal.manager.save").click();
     expect(dialog.open).toBe(true);
     expect(objects[0].applySettings).not.toHaveBeenCalled();
@@ -239,8 +305,9 @@ describe("modal state and drafts", () => {
     const objects = ["A", "B"].map((name) => ({
       id: name,
       name,
-      getSettingsList() { return { name: { name: "Name", value: this.name } }; },
-      applySettings(items) { this.name = items.name.value; }
+      type: "block",
+      getSettings() { return { name: this.name, mass: 1 }; },
+      applySettings(values) { this.name = values.name; }
     }));
     const names = () => objects.map((item) => item.name);
     modalProvider.open("manager", { objects });

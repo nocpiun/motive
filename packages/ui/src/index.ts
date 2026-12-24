@@ -5,8 +5,13 @@ export { ButtonGroup, type ButtonGroupOptions } from "./button/button-group";
 export { Switcher, type SwitcherOptions } from "./switcher/switcher";
 export { Toggle, type ToggleOptions } from "./toggle/toggle";
 export { type FieldOptions, type FieldSize, FormControl, type FormControlOptions, type IFormControl } from "./form/control";
-export { Form, type FormField, type FormFields, type FormOptions } from "./form/form";
+export {
+  Form, type FormField, type FormFields, type FormGroupOptions, type FormOptions,
+  type FormValidationMessages, type FormValue, type FormValues
+} from "./form/form";
 export { Input, type InputOptions } from "./form/input/input";
+export { InputGroup, type InputGroupButtonOptions, type InputGroupPosition } from "./form/input/input-group";
+export { NumberInput, type NumberInputOptions } from "./form/input/number-input";
 export { Select, type Selection, type SelectOptions } from "./form/select/select";
 export { contextMenuProvider } from "./contextMenu/context-menu-provider";
 export type { ContextMenuItemInfo, ContextMenuPosition } from "./contextMenu/context-menu";

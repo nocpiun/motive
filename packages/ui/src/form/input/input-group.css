@@ -1,0 +1,77 @@
+.input-group {
+  --icon-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  padding-inline: 2px;
+  cursor: text;
+
+  &[data-size="small"] {
+    --icon-size: 14px;
+  }
+
+  &[data-size="large"] {
+    --icon-size: 18px;
+  }
+
+  > .input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0 1px;
+    border: none;
+    outline: none;
+    background-color: transparent;
+
+    &:first-child {
+      padding-inline-start: 5px;
+    }
+
+    &:last-child {
+      padding-inline-end: 5px;
+    }
+  }
+
+  > .input-group-icon {
+    flex: none;
+    margin-inline: 4px;
+    color: var(--mt-foreground-secondary);
+    pointer-events: none;
+
+    &, svg {
+      display: block;
+      width: var(--icon-size);
+      height: var(--icon-size);
+    }
+  }
+
+  &:has(> .input:disabled) > .input-group-icon {
+    color: var(--mt-foreground-disabled);
+  }
+
+  > .button {
+    --mt-button-padding-x: 6px;
+    flex: none;
+    height: calc(100% - 4px);
+    margin: 0;
+    border-radius: calc(var(--mt-form-control-border-radius) - 4px);
+
+    &.button-icon-only {
+      width: auto;
+      aspect-ratio: 1;
+    }
+
+    &.button-secondary {
+      --mt-button-hover-bg: transparent;
+      --mt-button-active-bg: transparent;
+
+      &:hover {
+        --mt-button-fg: var(--mt-foreground);
+      }
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+}

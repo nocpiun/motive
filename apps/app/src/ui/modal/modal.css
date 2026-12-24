@@ -63,8 +63,11 @@ dialog.modal-dialog {
     .form {
       flex: 1;
       margin: 10px 0;
-      padding: 10px;
-      padding-left: 15px;
+      padding-block: 10px;
+
+      @media (width > 560px) {
+        padding-inline-start: 15px;
+      }
     }
   }
 

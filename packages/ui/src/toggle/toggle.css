@@ -2,7 +2,7 @@
   /* Toggle Colors */
   --mt-toggle-bar-bg: var(--tw-color-gray-300);
   --mt-toggle-bar-active-bg: var(--tw-color-blue-600);
-  --mt-toggle-bar-active-disabled-bg: var(--tw-color-blue-400);
+  --mt-toggle-bar-active-disabled-bg: var(--tw-color-blue-500);
   --mt-toggle-knob-bg: var(--tw-color-gray-50);
   --mt-toggle-knob-disabled-bg: var(--tw-color-gray-200);
 }
@@ -52,7 +52,7 @@
   }
 
   &.toggle-disabled {
-    cursor: default;
+    cursor: not-allowed;
     .toggle-knob {
       background-color: var(--tw-color-gray-200);
     }

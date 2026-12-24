@@ -1,0 +1,19 @@
+.form-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--mt-form-row-gap);
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  > legend {
+    box-sizing: border-box;
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 0 0 4px;
+    border-bottom: 1px solid var(--tw-color-gray-200);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+}

@@ -2,7 +2,10 @@ import "@motive/ui/style.css";
 import "@/style/main.css";
 
 import { getVersionString } from "./common/global";
+import { $ } from "./common/i18n";
+import { Settings } from "./common/settings";
 import { Motive } from "./simulator";
+import { toastProvider } from "./ui/toast";
 
 const codeFont = getComputedStyle(document.documentElement).getPropertyValue("--mt-fonts-mono");
 const consoleText = `font-family: ${codeFont};font-size: 8pt;color: white`;
@@ -20,3 +23,6 @@ console.log(
 const root = document.getElementById("root");
 
 new Motive(root);
+if(Settings.get().isFirstRun) {
+  toastProvider.showTitleToast($("welcome.title"), $("welcome.initialized"), Infinity);
+}

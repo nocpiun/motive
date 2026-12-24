@@ -85,23 +85,23 @@ describe("component state", () => {
   it("does not submit or validate a form when interacting with its buttons", () => {
     const form = new Form(document.body);
     form.registerList({
-      gravity: { name: "Gravity", value: 9.8, controlOptions: { type: "number" } },
-      choice: { name: "Choice", type: "select", value: "1", controlOptions: { selections } },
-      wall: { name: "Wall", type: "switcher", value: false }
-    });
+      gravity: { name: "Gravity", controlOptions: { type: "number" } },
+      choice: { name: "Choice", type: "select", controlOptions: { selections } },
+      wall: { name: "Wall", type: "switcher" }
+    }, { gravity: 9.8, choice: "1", wall: false });
     const submitted = vi.fn();
     const invalid = vi.fn();
     form.element.addEventListener("submit", submitted);
     const input = form.element.querySelector("input");
     input.addEventListener("invalid", invalid);
     input.value = "";
-    form.element.querySelector("button").click();
+    form.element.querySelector<HTMLButtonElement>(".select-button").click();
     input.value = "2.5";
     form.element.querySelectorAll<HTMLButtonElement>(".select-list-item button")[1].click();
     form.element.querySelector<HTMLButtonElement>(".switcher").click();
     expect(invalid).not.toHaveBeenCalled();
     expect(submitted).not.toHaveBeenCalled();
-    expect(form.submit()).toMatchObject({ gravity: { value: 2.5 }, choice: { value: "2" }, wall: { value: true } });
+    expect(form.submit()).toStrictEqual({ gravity: 2.5, choice: "2", wall: true });
     form.dispose();
   });
 

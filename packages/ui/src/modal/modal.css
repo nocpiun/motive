@@ -1,6 +1,6 @@
 :root {
   /* Modal Dialog Colors */
-  --mt-modal-dialog-bg: white;
+  --mt-modal-dialog-bg: var(--tw-color-gray-50);
   --mt-modal-dialog-border: var(--tw-color-gray-300);
   --mt-modal-dialog-header-border: var(--tw-color-gray-200);
   --mt-modal-dialog-close-icon-color: var(--tw-color-gray-500);
@@ -11,6 +11,7 @@
   --mt-modal-dialog-border-width: 1px;
   --mt-modal-dialog-border-radius: 10px;
   --mt-modal-dialog-padding: 20px;
+  --mt-modal-dialog-form-padding: 10px;
   --mt-modal-dialog-header-padding: 10px;
   --mt-modal-dialog-header-blur: 10px;
   --mt-modal-dialog-open-duration: 180ms;
@@ -53,6 +54,7 @@ dialog.modal-dialog {
 
   @media (max-width: 480px), (max-height: 480px) {
     --mt-modal-dialog-padding: 16px;
+    --mt-modal-dialog-form-padding: 4px;
   }
 
   display: none;
@@ -163,6 +165,10 @@ dialog.modal-dialog {
     margin-bottom: 0;
     padding: var(--mt-modal-dialog-content-inset) var(--mt-modal-dialog-padding) 0;
     scroll-padding-top: var(--mt-modal-dialog-header-height);
+
+    > .form {
+      padding-inline: var(--mt-modal-dialog-form-padding);
+    }
 
     &::-webkit-scrollbar-track:vertical {
       margin-top: var(--mt-modal-dialog-header-height);

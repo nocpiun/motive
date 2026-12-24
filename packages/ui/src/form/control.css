@@ -7,6 +7,7 @@
 }
 
 .input,
+.input-group,
 .select {
   width: 200px;
   max-width: 100%;
@@ -23,6 +24,7 @@
 }
 
 .input,
+.input-group,
 .select-button {
   box-sizing: border-box;
   color: var(--mt-foreground);
@@ -36,12 +38,14 @@
   font-size: var(--mt-control-font-size);
   line-height: 1.25;
 
-  &:enabled:is(:active, :focus, [aria-expanded="true"]) {
+  &:enabled:is(:active, :focus, [aria-expanded="true"]),
+  &.input-group:focus-within {
     outline: none;
     border-color: var(--mt-form-control-active-border);
   }
 
-  &:disabled {
+  &:disabled,
+  &.input-group:has(> .input:disabled) {
     color: var(--mt-foreground-disabled);
     background-color: var(--mt-form-control-disabled-bg);
     cursor: not-allowed;

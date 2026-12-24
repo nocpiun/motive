@@ -1,21 +1,20 @@
-import type { ObjectSettingsList } from "@/common/settings";
-import type { CanvasObject } from "@/simulator/object";
+import type { CanvasObject, ObjectSettings } from "@/simulator/object";
 import { type ComponentLike, Form, Modal } from "@motive/ui";
 
 import { Check, SlidersHorizontal, Trash2 } from "lucide";
 
 import { $ } from "@/common/i18n";
+import { formMessages } from "./form-messages";
+import { getObjectFields } from "./object-fields";
 
 interface ObjectModalData {
-  id: string
   obj: CanvasObject
-  items: ObjectSettingsList
   remove: (obj: CanvasObject) => void
 }
 
 export class ObjectModal extends Modal<ObjectModalData> {
   private _data: ObjectModalData | null = null;
-  private _form: Form;
+  private readonly _form: Form<ObjectSettings>;
 
   public constructor(target: ComponentLike) {
     super(target, { closeLabel: $("common.close"), id: "object-settings", title: "", icon: SlidersHorizontal });
@@ -26,14 +25,13 @@ export class ObjectModal extends Modal<ObjectModalData> {
 
     // UI
 
-    this._form = this._register(new Form(this._container));
+    this._form = this._register(new Form<ObjectSettings>(this._container, { messages: formMessages }));
 
     this._register(this.onShow((data) => {
       this._data = data;
 
-      this._setTitle($("obj."+ data.id));
-
-      this._form.registerList(data.items);
+      this._setTitle($("obj."+ data.obj.type));
+      this._form.registerList(getObjectFields(data.obj.type), data.obj.getSettings());
     }));
 
     this._register(this.onClose(() => {
@@ -43,9 +41,9 @@ export class ObjectModal extends Modal<ObjectModalData> {
   }
 
   private _save(): void {
-    const items = this._form.submit();
-    if(!items) return;
-    this._data.obj.applySettings(items);
+    const values = this._form.submit();
+    if(!values) return;
+    this._data.obj.applySettings(values);
     this.close();
   }
 

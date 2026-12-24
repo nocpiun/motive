@@ -77,10 +77,10 @@ export class Render extends Disposable {
   private _applySettings() {
     const settings = Settings.get();
     const world = this.simulation.world;
-    world.gravity = Number(settings.getValue("gravity"));
-    world.friction = Number(settings.getValue("friction"));
-    world.groundRestitution = Number(settings.getValue("damping"));
-    world.bounceThreshold = Number(settings.getValue("stableVelocity"));
+    world.gravity = settings.getValue("gravity");
+    world.friction = settings.getValue("friction");
+    world.groundRestitution = settings.getValue("damping");
+    world.bounceThreshold = settings.getValue("stableVelocity");
     world.bounds = settings.getValue("wallMode") ? this._viewport.bounds : null;
     this._drawGround();
   }

@@ -1,17 +1,9 @@
 import { getLocale } from "@/locales";
 
-import { settingsStorageKey } from "./global";
-
-const defaultLang = "zh-cn";
+import { Settings } from "./settings";
 
 export function getLang(): string {
-  const settings = JSON.parse(window.localStorage.getItem(settingsStorageKey));
-
-  if(!settings || !Object.keys(settings).includes("language")) {
-    return defaultLang;
-  }
-
-  return settings["language"];
+  return Settings.get().getValue("language");
 }
 
 /**

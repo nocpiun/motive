@@ -1,161 +1,149 @@
-import type { IFormControl } from "./control";
-
-import { createElement as createLucide, type IconNode } from "lucide";
-
-import { deepClone, Emitter, type Event } from "@motive/core";
+import type { FormFields, FormValidationMessages, FormValues } from "./form-field";
+import { Emitter, type Event } from "@motive/core";
 import { Component, type ComponentLike, type IComponent, listen } from "../ui";
-import { Switcher, type SwitcherOptions } from "../switcher/switcher";
-import { Toggle, type ToggleOptions } from "../toggle/toggle";
-
-import { Input, type InputOptions } from "./input/input";
-import { Select, type SelectOptions } from "./select/select";
+import { FormItem } from "./form-item";
+import { createFormGroup, type FormGroupOptions } from "./form-group";
 
 import "./form.css";
 
-export interface FormField<V = any> {
-  name: string
-  description?: string
-  icon?: IconNode
-  value: V
-  type?: "input" | "switcher" | "select" | "toggle"
-  controlOptions?: (
-    Omit<InputOptions, "defaultValue">
-    | Omit<SwitcherOptions, "defaultValue">
-    | Omit<SelectOptions, "defaultValue">
-    | Omit<ToggleOptions, "defaultValue">
-  )
-}
-
-export type FormFields<I extends FormField = FormField> = Record<string, I>;
+export type { FormField, FormFields, FormValidationMessages, FormValue, FormValues } from "./form-field";
+export type { FormGroupOptions };
 
 export interface FormOptions {
   id?: string
+  layout?: "auto" | "horizontal" | "vertical"
+  /** Each field appears once. Fields omitted from all groups follow in declaration order. */
+  groups?: readonly FormGroupOptions[]
+  messages?: FormValidationMessages
 }
 
-const defaultOptions: FormOptions = { };
+type RawValues<T> = { [K in keyof T]?: T[K] | null };
 
-export interface IForm extends IComponent {
+export interface IForm<T extends FormValues<keyof T> = FormValues> extends IComponent {
   id?: string
+  readonly dirty: boolean
 
-  registerList<I extends FormField>(list: FormFields<I>): void
+  registerList<V extends T>(fields: FormFields<NoInfer<V>>, values: V): void
   unregisterList(): void
-  readValues(): FormFields | null
-  submit(): FormFields | null
+  getValues(): RawValues<T>
+  setValues(values: Partial<T>): void
+  reset(): void
+  focus(key: keyof T & string): void
+  validate(): boolean
+  readValues(): T | null
+  submit(): T | null
 
-  onSubmit: Event<FormFields>
+  onSubmit: Event<T>
 }
 
-export class Form extends Component<HTMLFormElement, FormOptions> implements IForm {
-  // events
-  private readonly _onSubmit = this._register(new Emitter<FormFields>());
+export class Form<T extends FormValues<keyof T> = FormValues> extends Component<HTMLFormElement, FormOptions> implements IForm<T> {
+  private readonly _onSubmit = this._register(new Emitter<T>());
+  private _registered = false;
+  private readonly _items = new Map<string, FormItem>();
 
-  private _list: FormFields | null = null;
-  private readonly _controls = new Map<string, IFormControl<string | boolean | null>>();
-
-  public constructor(target: ComponentLike, _options?: FormOptions) {
-    super(
-      (
-        <form className="form"></form>
-      ) as HTMLFormElement,
-      target,
-      defaultOptions,
-      _options
-    );
+  public constructor(target: ComponentLike, options?: FormOptions) {
+    super(<form className="form" noValidate/> as HTMLFormElement, target, {}, options);
 
     if(this._options.id) this._element.id = this._options.id;
+    this._element.dataset.layout = this._options.layout ?? "auto";
 
-    this._register(listen(this._element, "submit", (e) => e.preventDefault()));
+    this._register(listen(this._element, "submit", (event) => {
+      event.preventDefault();
+      this.submit();
+    }));
   }
 
   public get id() {
     return this._options.id;
   }
 
-  private _addItem(key: string, item: FormField) {
-    const itemElem = (
-      <div className="form-item" id={key}>
-        {
-          item.description && (
-            <div className="form-item-description">
-              <span>{item.description}</span>
-            </div>
-          )
-        }
-        <div className="form-item-main">
-          <div className="form-item-label">
-            {item.icon && (
-              <div className="icon-wrapper">
-                {createLucide(item.icon)}
-              </div>
-            )}
-            <span>{item.name}</span>
-          </div>
-          <div className="form-item-control"/>
-        </div>
-      </div>
-    );
-    const controlContainer = itemElem.querySelector(".form-item-control");
-    const control = this._createControl(controlContainer, item);
-    const target = control instanceof Select ? control.element.querySelector("button") : control.element;
-    target.setAttribute("aria-label", item.name);
-    this._controls.set(key, control);
-    this._element.appendChild(itemElem);
-  }
-
-  private _createControl(parent: Element, item: FormField) {
-    const defaultValue = item.value;
-    switch(item.type) {
-      case "switcher":
-        return new Switcher(parent, { ...item.controlOptions as SwitcherOptions, defaultValue });
-      case "toggle":
-        return new Toggle(parent, { ...item.controlOptions as ToggleOptions, defaultValue });
-      case "select":
-        return new Select(parent, { ...item.controlOptions as SelectOptions, defaultValue });
-      default:
-        return new Input(parent, { ...item.controlOptions as InputOptions, defaultValue: String(defaultValue ?? "") });
-    }
-  }
-
-  public registerList<I extends FormField>(list: FormFields<I>): void {
+  public registerList<V extends T>(fields: FormFields<NoInfer<V>>, values: V): void {
     this.unregisterList();
 
-    this._list = deepClone(list);
-
-    for(const [key, item] of Object.entries(this._list)) {
-      this._addItem(key, item);
+    // Register in visual order so the first invalid field is also the first one on screen.
+    const remaining = new Set(Object.keys(fields));
+    const addItem = (key: string) => {
+      remaining.delete(key);
+      const item = new FormItem(key, fields[key], values[key], this._options.messages ?? {});
+      this._items.set(key, item);
+      return item.element;
+    };
+    for(const group of this._options.groups ?? []) {
+      const items: HTMLElement[] = [];
+      for(const key of group.fields) {
+        if(remaining.has(key)) items.push(addItem(key));
+      }
+      if(items.length) this._element.appendChild(createFormGroup(group.title, items));
     }
+    for(const key of remaining) {
+      this._element.appendChild(addItem(key));
+    }
+    this._registered = true;
   }
 
   public unregisterList() {
-    for(const control of this._controls.values()) {
-      control.dispose();
+    for(const item of this._items.values()) {
+      item.control.dispose();
     }
-    this._list = null;
-    this._controls.clear();
+    this._registered = false;
+    this._items.clear();
     this._element.replaceChildren();
   }
 
-  /** Read a validated draft without announcing a submission. */
-  public readValues(): FormFields | null {
-    if(!this._list || !this._element.reportValidity()) return null;
-    for(const [key, control] of this._controls) {
-      if(control.disabled) continue;
-      if(!control.validate()) return null;
-      if(control instanceof Input && control.element.type === "number") {
-        const value = control.element.valueAsNumber;
-        if(!Number.isFinite(value)) return null;
-        this._list[key].value = value;
-      } else {
-        this._list[key].value = control.value;
-      }
+  /** Compare with the values shown at registration, including unsaved edits. */
+  public get dirty() {
+    for(const item of this._items.values()) {
+      if(item.value !== item.initialValue) return true;
     }
-    return this._list;
+    return false;
   }
 
-  public submit(): FormFields | null {
-    const items = this.readValues();
-    if(items) this._onSubmit.fire(items);
-    return items;
+  /** Read unvalidated values. An empty or unfinished number is represented by null. */
+  public getValues(): RawValues<T> {
+    return Object.fromEntries(Array.from(this._items, ([key, item]) => [key, item.value])) as RawValues<T>;
+  }
+
+  /** Patch registered fields silently without changing the reset baseline. */
+  public setValues(values: Partial<T>) {
+    for(const key in values) {
+      if(!Object.hasOwn(values, key)) continue;
+      const item = this._items.get(key);
+      if(item) item.value = values[key];
+    }
+  }
+
+  public reset() {
+    for(const item of this._items.values()) {
+      item.reset();
+    }
+  }
+
+  public focus(key: keyof T & string) {
+    this._items.get(key)?.focus();
+  }
+
+  public validate(): boolean {
+    if(!this._registered) return false;
+    let firstInvalid: FormItem | undefined;
+    for(const item of this._items.values()) {
+      if(!item.validate()) firstInvalid ??= item;
+    }
+    firstInvalid?.focus();
+    return !firstInvalid;
+  }
+
+  /** Return a validated snapshot without announcing a submission. */
+  public readValues(): T | null {
+    if(!this.validate()) return null;
+    return Object.fromEntries(Array.from(this._items, ([key, item]) => [
+      key, item.control.disabled ? item.initialValue : item.value
+    ])) as T;
+  }
+
+  public submit(): T | null {
+    const values = this.readValues();
+    if(values) this._onSubmit.fire(values);
+    return values;
   }
 
   public get onSubmit() {

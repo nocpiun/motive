@@ -4,7 +4,6 @@ import * as PIXI from "pixi.js";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { Emitter } from "@motive/core";
-import { Form } from "@motive/ui";
 import { Vector } from "@motive/physics";
 import { Settings } from "@/common/settings";
 
@@ -108,25 +107,20 @@ describe("Pixi simulation adapter", () => {
     expect(ball.body.held).toBe(false);
   });
 
-  it("keeps edited masses numeric and refuses zero or empty input", () => {
+  it("exchanges plain object settings without sharing mutable state", () => {
     const { render } = setup();
     const ball = render.addObject("ball", 120, 100);
-    const form = new Form(document.body);
-    form.registerList(ball.getSettingsList());
-    const input = form.element.querySelector<HTMLInputElement>("#mass input");
-    for(const value of ["0", "", "-1", "1", ".25"]) {
-      input.value = value;
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-      const items = form.submit();
-      if(Number(value) <= 0) {
-        expect(items).toBeNull();
-        expect(ball.body.mass).toBe(1);
-      } else {
-        ball.applySettings(items);
-        expect(ball.body.mass).toBe(Number(value));
-      }
-    }
-    form.dispose();
+    ball.setName("A");
+    const draft = ball.getSettings();
+    expect(draft).toStrictEqual({ name: "A", mass: 1 });
+    draft.name = "B";
+    draft.mass = .25;
+    expect(ball.getSettings()).toStrictEqual({ name: "A", mass: 1 });
+    ball.applySettings(draft);
+    expect(ball.name).toBe("B");
+    expect(ball.body.mass).toBe(.25);
+    expect(() => ball.applySettings({ name: "C", mass: 0 })).toThrow();
+    expect(ball.getSettings()).toStrictEqual(draft);
   });
 
   it("applies the wall toggle without changing gravity or moving the body", () => {

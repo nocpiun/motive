@@ -4,6 +4,18 @@
   "app.name": "Motive",
 
   "common.close": "Close",
+  "welcome.title": "Welcome to Motive!",
+  "welcome.initialized": "Settings initialized",
+
+  "form.required": "This field is required.",
+  "form.increment": "Increase",
+  "form.decrement": "Decrease",
+  "form.invalid-number": "Enter a valid number.",
+  "form.min": "Enter a value of at least {min}.",
+  "form.max": "Enter a value no greater than {max}.",
+  "form.step": "Use increments of {step}.",
+  "form.mass-positive": "Mass must be greater than 0.",
+  "form.mass-too-small": "Mass is too small. Enter a larger value.",
 
   "modal.about.title": "About",
   "modal.about.changelog": "Changelog",
@@ -29,6 +41,7 @@
 
   "modal.settings.title": "Settings",
   "modal.settings.save": "Save",
+  "modal.settings.saved": "Settings saved",
   "modal.settings.cancel": "Cancel",
   "modal.settings.recover": "Recover Default Settings",
 
@@ -73,6 +86,8 @@
   "obj.arc": "Arc",
   "obj.fixed": "Fixed Object",
 
+  "settings.group.interface": "Interface",
+  "settings.group.environment": "Experiment Environment",
   "settings.language": "Language",
   "settings.language.description": "Refreshing required",
   "settings.layout": "Panel Layout",

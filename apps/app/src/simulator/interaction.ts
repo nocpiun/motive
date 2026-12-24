@@ -59,9 +59,7 @@ export class Interaction extends Disposable {
       const obj = objects.get(e.target);
       if(!obj) return;
       this.cancel();
-      modalProvider.open("object-settings", {
-        id: obj.type, obj, items: obj.getSettingsList(), remove
-      });
+      modalProvider.open("object-settings", { obj, remove });
     };
     const cancel = () => this.cancel();
     stage.on("pointerdown", down).on("pointermove", move).on("pointerup", up).on("pointerupoutside", up).on("pointercancel", cancel).on("rightclick", open);

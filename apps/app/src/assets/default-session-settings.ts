@@ -1,5 +1,3 @@
-import type { GlobalSettingsList } from "@/common/settings";
+const defaultSessionSettings = {};
 
-export default {
-
-} as GlobalSettingsList;
+export default defaultSessionSettings;

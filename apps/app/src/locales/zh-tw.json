@@ -4,6 +4,18 @@
   "app.name": "Motive",
 
   "common.close": "關閉",
+  "welcome.title": "歡迎使用 Motive！",
+  "welcome.initialized": "已初始化設定",
+
+  "form.required": "此項為必填項",
+  "form.increment": "增加",
+  "form.decrement": "減少",
+  "form.invalid-number": "請輸入有效數字",
+  "form.min": "請輸入不小於 {min} 的數值",
+  "form.max": "請輸入不大於 {max} 的數值",
+  "form.step": "請以 {step} 為間距輸入",
+  "form.mass-positive": "質量必須大於 0",
+  "form.mass-too-small": "質量過小，請增大數值",
 
   "modal.about.title": "關於",
   "modal.about.changelog": "更新日志",
@@ -29,6 +41,7 @@
 
   "modal.settings.title": "設定",
   "modal.settings.save": "保存",
+  "modal.settings.saved": "保存成功",
   "modal.settings.cancel": "取消",
   "modal.settings.recover": "恢復默認設定",
 
@@ -73,6 +86,8 @@
   "obj.arc": "圓弧",
   "obj.fixed": "固定件",
 
+  "settings.group.interface": "介面偏好",
+  "settings.group.environment": "實驗環境",
   "settings.language": "語言",
   "settings.language.description": "需刷新以生效",
   "settings.layout": "面板佈局",

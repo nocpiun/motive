@@ -1,0 +1,111 @@
+.form-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(48%, var(--mt-form-control-width));
+  align-items: center;
+  gap: 2px 16px;
+  min-height: var(--mt-control-height-medium);
+
+  &:has(> .form-item-description) > .form-item-control {
+    grid-row: span 2;
+  }
+
+  &:has(.form-item-icon) > .form-item-description {
+    margin-inline-start: var(--description-indent, 24px);
+  }
+
+  &[data-type="toggle"], &[data-type="switcher"] {
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    > .form-item-error {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+.form[data-layout="vertical"] .form-item:is([data-type="input"], [data-type="select"]) {
+  --description-indent: 0;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 4px;
+}
+
+@container (width < 360px) {
+  .form[data-layout="auto"] .form-item:is([data-type="input"], [data-type="select"]) {
+    --description-indent: 0;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 4px;
+  }
+}
+
+.form-item-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.form-item-icon {
+  flex: none;
+  margin-top: 2px;
+
+  &, svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.form-item-symbol {
+  margin-left: 6px;
+  color: var(--mt-foreground-secondary);
+}
+
+.form-item-description,
+.form-item-error,
+.form-item-unit {
+  color: var(--mt-foreground-secondary);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.form-item-description {
+  overflow-wrap: anywhere;
+}
+
+.form-item-required {
+  margin-inline-start: 4px;
+  color: var(--mt-control-danger);
+}
+
+.form-item-error {
+  grid-column: -2 / -1;
+  overflow-wrap: anywhere;
+  color: var(--mt-control-danger);
+}
+
+.form-item-control {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+
+  > .input, > .input-group, > .select {
+    min-width: 0;
+    width: 100%;
+  }
+
+  [aria-invalid="true"], .input-group:has(> input[aria-invalid="true"]) {
+    --mt-form-control-border: var(--mt-control-danger);
+    --mt-form-control-active-border: var(--mt-control-danger);
+  }
+
+  :is(.toggle, .switcher)[aria-invalid="true"] {
+    outline: 1px solid var(--mt-control-danger);
+    outline-offset: 2px;
+  }
+}
+
+.form-item-unit {
+  flex: none;
+  white-space: nowrap;
+}

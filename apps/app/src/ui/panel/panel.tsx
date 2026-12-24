@@ -144,7 +144,7 @@ export class Panel extends Component<HTMLDivElement, PanelOptions> implements IP
     ]));
 
     this._register(Settings.get().onDidChange(({ key, value }) => {
-      if(key === "wallMode") {
+      if(key === "wallMode" && typeof value === "boolean") {
         this._wallModeSwitcher.value = value;
       }
     }));

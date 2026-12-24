@@ -1,10 +1,11 @@
-import type { ObjectSettingsList } from "@/common/settings";
-import type { CanvasObject } from "@/simulator/object";
+import type { CanvasObject, ObjectSettings } from "@/simulator/object";
 
 import { Box, Check } from "lucide";
 
 import { type ComponentLike, Form, listen, Modal } from "@motive/ui";
 import { $ } from "@/common/i18n";
+import { formMessages } from "./form-messages";
+import { getObjectFields } from "./object-fields";
 
 interface ManagerModalData {
   objects: CanvasObject[]
@@ -13,13 +14,13 @@ interface ManagerModalData {
 interface ObjectEntry {
   object: CanvasObject
   row: HTMLDivElement
-  draft?: ObjectSettingsList
+  draft?: ObjectSettings
 }
 
 export class ManagerModal extends Modal<ManagerModalData> {
   private readonly _entries = new Map<string, ObjectEntry>();
   private readonly _list: HTMLDivElement;
-  private readonly _form: Form;
+  private readonly _form: Form<ObjectSettings>;
   private _current: ObjectEntry | null = null;
 
   public constructor(target: ComponentLike) {
@@ -30,7 +31,7 @@ export class ManagerModal extends Modal<ManagerModalData> {
     this._addFooterButton("cancel", { text: $("modal.manager.cancel"), variant: "outline" }, "right", () => this.close());
 
     this._list = this._container.appendChild(<div className="object-list"/> as HTMLDivElement);
-    this._form = this._register(new Form(this._container));
+    this._form = this._register(new Form<ObjectSettings>(this._container, { messages: formMessages }));
 
     this._register(listen(this._list, "click", (event) => {
       const row = (event.target as Element).closest<HTMLElement>(".object-list-item");
@@ -69,15 +70,15 @@ export class ManagerModal extends Modal<ManagerModalData> {
 
     this._current = entry;
     entry.row.classList.add("active");
-    this._form.registerList(entry.draft ?? entry.object.getSettingsList());
+    this._form.registerList(getObjectFields(entry.object.type), entry.draft ?? entry.object.getSettings());
   }
 
   /** Apply commits only the visible object. Cancel discards any remaining drafts. */
   private _apply() {
     if(!this._current) return false;
-    const items = this._form.submit();
-    if(!items) return false;
-    this._current.object.applySettings(items);
+    const values = this._form.submit();
+    if(!values) return false;
+    this._current.object.applySettings(values);
     this._current.row.querySelector(".object-name").textContent = this._current.object.name;
     this._current.draft = undefined;
     return true;
