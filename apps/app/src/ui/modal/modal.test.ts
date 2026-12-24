@@ -146,6 +146,19 @@ describe("modal state and drafts", () => {
     listener.dispose();
   });
 
+  it("replaces a modal immediately without stacking backdrops", () => {
+    modalProvider.open("test");
+    const dialog = modalProvider.getCurrentModal().element;
+    try {
+      modalProvider.open("about");
+      expect(dialog.open).toBe(false);
+      expect(document.querySelectorAll(".modal-dialog-backdrop")).toHaveLength(1);
+      expect(modalProvider.getCurrentModal().id).toBe("about");
+    } finally {
+      modalProvider.closeAll();
+    }
+  });
+
   it.each([false, true])("preserves pause state across modal replacements (paused=%s)", (paused) => {
     const panel = new Panel(document.body);
     const renderer = {

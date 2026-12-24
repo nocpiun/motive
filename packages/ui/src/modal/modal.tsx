@@ -43,7 +43,11 @@ export class Modal<D = any> extends Component<HTMLDialogElement, ModalOptions> i
   private _onShow = new Emitter<D>();
   private _onClose = new Emitter();
 
-  private readonly _backdrop = <div className="modal-dialog-backdrop" onContextMenu={(e) => e.preventDefault()}/>;
+  private readonly _backdrop = (
+    <div className="modal-dialog-backdrop"
+      onClick={() => this.close()}
+      onContextMenu={(e) => e.preventDefault()}/>
+  );
   protected readonly _container: HTMLDivElement;
 
   public constructor(target: ComponentLike, _options: ModalOptions) {

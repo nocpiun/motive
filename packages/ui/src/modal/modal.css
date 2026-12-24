@@ -1,36 +1,71 @@
 :root {
   /* Modal Dialog Colors */
-  --mt-modal-dialog-bg: var(--tw-color-gray-100);
+  --mt-modal-dialog-bg: white;
   --mt-modal-dialog-border: var(--tw-color-gray-300);
+  --mt-modal-dialog-header-border: var(--tw-color-gray-200);
   --mt-modal-dialog-close-icon-color: var(--tw-color-gray-500);
   --mt-modal-dialog-close-icon-hover-color: var(--tw-color-gray-600);
   --mt-modal-dialog-close-icon-active-color: var(--tw-color-gray-700);
 
   /* Modal Dialog Properties */
   --mt-modal-dialog-border-width: 1px;
-  --mt-modal-dialog-border-radius: 8px;
+  --mt-modal-dialog-border-radius: 10px;
+  --mt-modal-dialog-padding: 20px;
+  --mt-modal-dialog-header-padding: 10px;
+  --mt-modal-dialog-header-blur: 10px;
+  --mt-modal-dialog-open-duration: 180ms;
+  --mt-modal-dialog-scale: 0.95;
   --mt-modal-dialog-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
 }
 
 .modal-dialog-backdrop {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  position: fixed;
+  inset: 0;
   background-color: rgba(0, 0, 0, .1);
   z-index: 1000;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .modal-dialog-backdrop,
+  dialog.modal-dialog.opened {
+    transition: opacity var(--mt-modal-dialog-open-duration) ease-out;
+  }
+
+  dialog.modal-dialog.opened {
+    transition-property: opacity, transform;
+  }
+
+  @starting-style {
+    .modal-dialog-backdrop,
+    dialog.modal-dialog.opened {
+      opacity: 0;
+    }
+
+    dialog.modal-dialog.opened {
+      transform: scale(var(--mt-modal-dialog-scale));
+    }
+  }
+}
+
 dialog.modal-dialog {
+  --mt-modal-dialog-header-height: calc(var(--mt-control-height-medium) + 2 * var(--mt-modal-dialog-header-padding) + 1px);
+  --mt-modal-dialog-content-inset: calc(var(--mt-modal-dialog-header-height) + var(--mt-modal-dialog-padding));
+
+  @media (max-width: 480px), (max-height: 480px) {
+    --mt-modal-dialog-padding: 16px;
+  }
+
   display: none;
   flex-direction: column;
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 20px;
+  gap: var(--mt-modal-dialog-padding);
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  max-width: calc(100% - 2 * var(--mt-modal-dialog-padding) - 32px);
+  max-height: calc(100% - 2 * var(--mt-modal-dialog-padding) - 32px);
+  padding: var(--mt-modal-dialog-padding);
+  overflow: hidden;
+  color: var(--mt-foreground);
   background-color: var(--mt-modal-dialog-bg);
   border: var(--mt-modal-dialog-border-width) solid var(--mt-modal-dialog-border);
   border-radius: var(--mt-modal-dialog-border-radius);
@@ -42,66 +77,141 @@ dialog.modal-dialog {
   }
 
   header.modal-dialog-header {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 5px;
+    gap: 12px;
+    padding: var(--mt-modal-dialog-header-padding) var(--mt-modal-dialog-padding);
+    border-bottom: 1px solid var(--mt-modal-dialog-header-border);
+    background-color: var(--mt-modal-dialog-bg);
+
+    @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+      background-color: color-mix(in srgb, var(--mt-modal-dialog-bg) 75%, transparent);
+      -webkit-backdrop-filter: blur(var(--mt-modal-dialog-header-blur));
+      backdrop-filter: blur(var(--mt-modal-dialog-header-blur));
+    }
 
     .modal-dialog-title-container {
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin: 0;
-      padding-left: 4px;
+      min-width: 0;
+      gap: 10px;
+
       .modal-dialog-icon {
-        width: 24px;
-        height: 24px;
-        padding-top: 2px;
-        svg {
-          width: 24px;
-          height: 24px;
+        flex: none;
+        &, svg {
+          display: block;
+          width: 20px;
+          height: 20px;
         }
       }
+
       .modal-dialog-title {
-        font-size: 18pt;
-        font-weight: bold;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.4;
       }
     }
 
     .modal-dialog-close-button {
-      display: flex;
-      align-items: center;
-      padding-top: 4px;
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: var(--mt-control-height-medium);
+      height: var(--mt-control-height-medium);
+      margin-right: -6px;
+      padding: 0;
+      color: var(--mt-modal-dialog-close-icon-color);
       background-color: transparent;
       border: none;
-      outline: none;
+      border-radius: var(--mt-control-radius);
       cursor: pointer;
+
       svg {
-        color: var(--mt-modal-dialog-close-icon-color);
-        &:hover {
-          color: var(--mt-modal-dialog-close-icon-hover-color);
-        }
-        &:active {
-          color: var(--mt-modal-dialog-close-icon-active-color);
-        }
+        width: 20px;
+        height: 20px;
+      }
+
+      &:hover {
+        color: var(--mt-modal-dialog-close-icon-hover-color);
+      }
+
+      &:active {
+        color: var(--mt-modal-dialog-close-icon-active-color);
+      }
+
+      &:focus-visible {
+        outline: var(--mt-focus-ring);
+        outline-offset: 2px;
       }
     }
   }
 
   .modal-dialog-body {
     flex: 1;
+    min-height: 0;
+    isolation: isolate;
+    overflow: auto;
+    /* The initial space above the content scrolls away under the header. */
+    margin: calc(-1 * var(--mt-modal-dialog-padding));
+    margin-bottom: 0;
+    padding: var(--mt-modal-dialog-content-inset) var(--mt-modal-dialog-padding) 0;
+    scroll-padding-top: var(--mt-modal-dialog-header-height);
+
+    &::-webkit-scrollbar-track:vertical {
+      margin-top: var(--mt-modal-dialog-header-height);
+    }
+  }
+
+  ::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+    background-color: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--tw-color-gray-400);
+    border-radius: 2px;
+
+    &:hover {
+      background-color: var(--tw-color-gray-500);
+    }
   }
 
   footer.modal-dialog-footer {
     display: flex;
+    flex: none;
+    flex-wrap: wrap;
     justify-content: space-between;
+    gap: 8px;
+
+    &:not(:has(.modal-dialog-button)) {
+      display: none;
+    }
+
     .footer-left-split, .footer-right-split {
       display: flex;
-      gap: 7px;
+      flex-wrap: wrap;
+      gap: 8px;
+
+      &:empty {
+        display: none;
+      }
     }
+
     .footer-right-split {
       flex-direction: row-reverse;
-      justify-content: flex-start;
+      margin-left: auto;
+    }
+
+    .modal-dialog-button {
+      margin: 0;
     }
   }
 }
