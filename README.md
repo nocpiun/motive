@@ -1,12 +1,11 @@
 # Motive
 
-[![Author](https://img.shields.io/badge/Author-NriotHrreion-red.svg "Author")](https://github.com/NriotHrreion)
-[![LICENSE](https://img.shields.io/badge/License-GPL_3.0-green.svg "LICENSE")](./LICENSE)
-[![Stars](https://img.shields.io/github/stars/nocpiun/motive.svg?label=Stars&style=flat)](https://github.com/nocpiun/motive/stargazers)
-[![Github Workflow Status](https://img.shields.io/github/actions/workflow/status/nocpiun/motive/test.yml)](https://github.com/nocpiun/motive/actions/workflows/test.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/nocpiun/motive/ci.yml)](https://github.com/nocpiun/motive/actions/workflows/ci.yml)
+[![LICENSE](https://img.shields.io/badge/license-GPL_3.0-blue.svg "LICENSE")](./LICENSE)
 [![Test Coverage](https://codecov.io/gh/nocpiun/motive/graph/badge.svg?token=S1NN0OWW6R)](https://codecov.io/gh/nocpiun/motive)
+![Stars](https://img.shields.io/github/stars/nocpiun/motive.svg?label=Stars)
 
-Motive is a browser-based 2D physics simulator.
+A web-based physics simulator app
 
 ## Development
 
