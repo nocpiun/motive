@@ -1,37 +1,37 @@
 :root {
-	--mt-context-menu-separator-color: var(--tw-color-gray-300);
-	--mt-context-menu-separator-margin: 2px;
+  --mt-context-menu-separator-color: var(--tw-color-gray-300);
+  --mt-context-menu-separator-margin: 2px;
 }
 
 .context-menu {
-	display: flex;
-	top: 0;
-	width: fit-content;
+  display: flex;
+  top: 0;
+  width: fit-content;
 
-	&-item {
-		position: relative;
+  &-item {
+    position: relative;
 
-		.icon-wrapper {
-			display: flex;
-			align-items: center;
-			&, svg {
-				width: 14px;
-				height: 14px;
-			}
-		}
+    .icon-wrapper {
+      display: flex;
+      align-items: center;
+      &, svg {
+        width: 14px;
+        height: 14px;
+      }
+    }
 
-		> button {
-			margin-inline: 6px;
-		}
+    > button {
+      margin-inline: 6px;
+    }
 
-		&:has(.sub-context-menu-container .context-menu:hover) {
-			background-color: transparent;
-		}
-	}
+    &:has(.sub-context-menu-container .context-menu:hover) {
+      background-color: transparent;
+    }
+  }
 
-	.separator {
-		margin-block: var(--mt-context-menu-separator-margin);
-		margin-inline: calc(var(--mt-floating-list-padding) * -1);
-		border-top: 1px solid var(--mt-context-menu-separator-color);
-	}
+  .separator {
+    margin-block: var(--mt-context-menu-separator-margin);
+    margin-inline: calc(var(--mt-floating-list-padding) * -1);
+    border-top: 1px solid var(--mt-context-menu-separator-color);
+  }
 }

@@ -1,14 +1,14 @@
 {
-	"name": "@motive/fonts",
-	"version": "0.1.0",
-	"private": true,
-	"license": "GPL-3.0-only AND OFL-1.1",
-	"type": "module",
-	"exports": {
-		".": "./src/index.ts",
-		"./style.css": "./src/style.css"
-	},
-	"scripts": {
-		"typecheck": "tsc --noEmit"
-	}
+  "name": "@motive/fonts",
+  "version": "0.1.0",
+  "private": true,
+  "license": "GPL-3.0-only AND OFL-1.1",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./style.css": "./src/style.css"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
 }

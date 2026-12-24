@@ -10,245 +10,245 @@ import { modalProvider } from "./modal-provider";
 
 // jsdom does not implement the dialog methods.
 beforeAll(() => {
-	HTMLDialogElement.prototype.show = vi.fn(function(this: HTMLDialogElement) {
-		this.open = true;
-	});
-	HTMLDialogElement.prototype.close = vi.fn(function(this: HTMLDialogElement) {
-		this.open = false;
-	});
+  HTMLDialogElement.prototype.show = vi.fn(function(this: HTMLDialogElement) {
+    this.open = true;
+  });
+  HTMLDialogElement.prototype.close = vi.fn(function(this: HTMLDialogElement) {
+    this.open = false;
+  });
 });
 
 describe("modal-component-tests", () => {
-	const modal = new TestModal(document.body);
+  const modal = new TestModal(document.body);
 
-	it("modal-properties", () => {
-		expect(modal.element.classList.contains("modal-dialog")).toBeTruthy();
-		expect(modal.element.id).toBe("test");
-		expect(modal.element.open).toBeFalsy();
-		expect(modal.element.classList.contains("opened")).toBeFalsy();
-	});
+  it("modal-properties", () => {
+    expect(modal.element.classList.contains("modal-dialog")).toBeTruthy();
+    expect(modal.element.id).toBe("test");
+    expect(modal.element.open).toBeFalsy();
+    expect(modal.element.classList.contains("opened")).toBeFalsy();
+  });
 
-	it("modal-content", () => {
-		expect(modal.element.querySelector(".modal-dialog-icon").childNodes.length).toBe(1);
-		expect(modal.element.querySelector(".modal-dialog-title").textContent).toBe("Test Modal");
+  it("modal-content", () => {
+    expect(modal.element.querySelector(".modal-dialog-icon").childNodes.length).toBe(1);
+    expect(modal.element.querySelector(".modal-dialog-title").textContent).toBe("Test Modal");
 
-		expect(modal.element.querySelector(".footer-right-split").childNodes.length).toBe(1);
-		expect(modal.element.querySelector(".footer-left-split").childNodes.length).toBe(1);
+    expect(modal.element.querySelector(".footer-right-split").childNodes.length).toBe(1);
+    expect(modal.element.querySelector(".footer-left-split").childNodes.length).toBe(1);
 
-		expect(document.getElementById("modal.test.test-btn-1").textContent).toBe("Test Footer Button 1");
-		expect(document.getElementById("modal.test.test-btn-2").textContent).toBe("Test Footer Button 2");
-	});
+    expect(document.getElementById("modal.test.test-btn-1").textContent).toBe("Test Footer Button 1");
+    expect(document.getElementById("modal.test.test-btn-2").textContent).toBe("Test Footer Button 2");
+  });
 
-	it("modal-show", () => {
-		let counter = 0;
+  it("modal-show", () => {
+    let counter = 0;
 
-		modal.onShow(() => {
-			counter++;
-		});
+    modal.onShow(() => {
+      counter++;
+    });
 
-		modal.show();
+    modal.show();
 
-		expect(modal.element.open).toBeTruthy();
-		expect(modal.element.classList.contains("opened")).toBeTruthy();
-		expect(counter).toBe(1);
-	});
+    expect(modal.element.open).toBeTruthy();
+    expect(modal.element.classList.contains("opened")).toBeTruthy();
+    expect(counter).toBe(1);
+  });
 
-	it("modal-set-title", () => {
-		modal.changeTitle();
+  it("modal-set-title", () => {
+    modal.changeTitle();
 
-		expect(modal.element.querySelector(".modal-dialog-title").textContent).toBe("Changed Test Modal");
-	});
+    expect(modal.element.querySelector(".modal-dialog-title").textContent).toBe("Changed Test Modal");
+  });
 
-	it("modal-close", () => {
-		let counter = 0;
+  it("modal-close", () => {
+    let counter = 0;
 
-		modal.onClose(() => {
-			counter++;
-		});
+    modal.onClose(() => {
+      counter++;
+    });
 
-		modal.close();
+    modal.close();
 
-		expect(modal.element.open).toBeFalsy();
-		expect(modal.element.classList.contains("opened")).toBeFalsy();
-		expect(counter).toBe(1);
-	});
+    expect(modal.element.open).toBeFalsy();
+    expect(modal.element.classList.contains("opened")).toBeFalsy();
+    expect(counter).toBe(1);
+  });
 
-	it("modal-show-with-data", () => {
-		let counter = 0;
+  it("modal-show-with-data", () => {
+    let counter = 0;
 
-		modal.onShow(({ num }) => {
-			counter += num;
-		});
+    modal.onShow(({ num }) => {
+      counter += num;
+    });
 
-		modal.show({ num: 10 });
+    modal.show({ num: 10 });
 
-		expect(modal.element.open).toBeTruthy();
-		expect(modal.element.classList.contains("opened")).toBeTruthy();
-		expect(counter).toBe(10);
+    expect(modal.element.open).toBeTruthy();
+    expect(modal.element.classList.contains("opened")).toBeTruthy();
+    expect(counter).toBe(10);
 
-		modal.close();
-	});
+    modal.close();
+  });
 
-	it("modal-dispose", () => {
-		modal.dispose();
+  it("modal-dispose", () => {
+    modal.dispose();
 
-		expect(modal.element).toBeNull();
-	});
+    expect(modal.element).toBeNull();
+  });
 });
 
 describe("modal-provider-tests", () => {
-	it("get-modal-provider", () => {
-		expect(modalProvider).toBeDefined();
-	});
+  it("get-modal-provider", () => {
+    expect(modalProvider).toBeDefined();
+  });
 
-	it("open-specific-modal", () => {
-		expect(modalProvider.getCurrentModal()).toBeNull();
+  it("open-specific-modal", () => {
+    expect(modalProvider.getCurrentModal()).toBeNull();
 
-		modalProvider.open("test");
+    modalProvider.open("test");
 
-		const modal = modalProvider.getCurrentModal();
-		expect(modal.element.open).toBeTruthy();
+    const modal = modalProvider.getCurrentModal();
+    expect(modal.element.open).toBeTruthy();
 
-		modalProvider.open("test"); // open modal twice times
-		expect(modal.element.open).toBeTruthy();
+    modalProvider.open("test"); // open modal twice times
+    expect(modal.element.open).toBeTruthy();
 
-		modalProvider.closeAll();
-	});
+    modalProvider.closeAll();
+  });
 
-	it("open-specific-modal-with-data", () => {
-		modalProvider.open("test", { num: 10 });
+  it("open-specific-modal-with-data", () => {
+    modalProvider.open("test", { num: 10 });
 
-		const modal = modalProvider.getCurrentModal() as TestModal;
-		expect(modal.element.open).toBeTruthy();
-		expect(modal.data).toStrictEqual({ num: 10 });
-	});
+    const modal = modalProvider.getCurrentModal() as TestModal;
+    expect(modal.element.open).toBeTruthy();
+    expect(modal.data).toStrictEqual({ num: 10 });
+  });
 
-	it("close-all-modals", () => {
-		modalProvider.closeAll();
+  it("close-all-modals", () => {
+    modalProvider.closeAll();
 
-		expect(modalProvider.getCurrentModal()).toBeNull();
-	});
+    expect(modalProvider.getCurrentModal()).toBeNull();
+  });
 });
 
 describe("modal state and drafts", () => {
-	it("closes once, clears the current modal and ignores redundant closes", () => {
-		const closed = vi.fn();
-		const listener = modalProvider.onModalClose(closed);
-		modalProvider.open("test");
-		const modal = modalProvider.getCurrentModal();
-		modal.close();
-		modal.close();
-		expect(modalProvider.getCurrentModal()).toBeNull();
-		modalProvider.open("test");
-		modalProvider.closeAll();
-		modalProvider.closeAll();
-		expect(closed).toHaveBeenCalledTimes(2);
-		listener.dispose();
-	});
+  it("closes once, clears the current modal and ignores redundant closes", () => {
+    const closed = vi.fn();
+    const listener = modalProvider.onModalClose(closed);
+    modalProvider.open("test");
+    const modal = modalProvider.getCurrentModal();
+    modal.close();
+    modal.close();
+    expect(modalProvider.getCurrentModal()).toBeNull();
+    modalProvider.open("test");
+    modalProvider.closeAll();
+    modalProvider.closeAll();
+    expect(closed).toHaveBeenCalledTimes(2);
+    listener.dispose();
+  });
 
-	it.each([false, true])("preserves pause state across modal replacements (paused=%s)", (paused) => {
-		const panel = new Panel(document.body);
-		const renderer = {
-			isPaused: paused,
-			pause: vi.fn(() => renderer.isPaused = true),
-			unpause: vi.fn(() => renderer.isPaused = false),
-			onRender: () => ({ dispose: vi.fn() })
-		};
-		panel.linkRenderer(renderer as unknown as Render);
-		modalProvider.open("test");
-		modalProvider.open("about");
-		expect(renderer.isPaused).toBe(true);
-		expect(renderer.unpause).not.toHaveBeenCalled();
-		modalProvider.getCurrentModal().close();
-		expect(renderer.unpause).toHaveBeenCalledTimes(paused ? 0 : 1);
-		expect(renderer.isPaused).toBe(paused);
-		panel.dispose();
-	});
+  it.each([false, true])("preserves pause state across modal replacements (paused=%s)", (paused) => {
+    const panel = new Panel(document.body);
+    const renderer = {
+      isPaused: paused,
+      pause: vi.fn(() => renderer.isPaused = true),
+      unpause: vi.fn(() => renderer.isPaused = false),
+      onRender: () => ({ dispose: vi.fn() })
+    };
+    panel.linkRenderer(renderer as unknown as Render);
+    modalProvider.open("test");
+    modalProvider.open("about");
+    expect(renderer.isPaused).toBe(true);
+    expect(renderer.unpause).not.toHaveBeenCalled();
+    modalProvider.getCurrentModal().close();
+    expect(renderer.unpause).toHaveBeenCalledTimes(paused ? 0 : 1);
+    expect(renderer.isPaused).toBe(paused);
+    panel.dispose();
+  });
 
-	it("closes the topmost menu before its dialog on Escape", () => {
-		modalProvider.open("settings");
-		const dialog = modalProvider.getCurrentModal().element;
-		const selector = dialog.querySelector<HTMLElement>(".select-button");
-		selector.click();
-		expect(selector.getAttribute("aria-expanded")).toBe("true");
-		selector.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-		expect(selector.getAttribute("aria-expanded")).toBe("false");
-		expect(dialog.open).toBe(true);
-		selector.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-		expect(modalProvider.getCurrentModal()).toBeNull();
-	});
+  it("closes the topmost menu before its dialog on Escape", () => {
+    modalProvider.open("settings");
+    const dialog = modalProvider.getCurrentModal().element;
+    const selector = dialog.querySelector<HTMLElement>(".select-button");
+    selector.click();
+    expect(selector.getAttribute("aria-expanded")).toBe("true");
+    selector.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(selector.getAttribute("aria-expanded")).toBe("false");
+    expect(dialog.open).toBe(true);
+    selector.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(modalProvider.getCurrentModal()).toBeNull();
+  });
 
-	it("only persists restored defaults when saved", () => {
-		const settings = Settings.get();
-		const original = settings.getValue("gravity");
-		settings.setValue("gravity", 9.8);
-		const stored = localStorage.getItem(settingsStorageKey);
-		try {
-			modalProvider.open("settings");
-			document.getElementById("modal.settings.recover").click();
-			const restored = document.querySelector<HTMLInputElement>("#gravity input").valueAsNumber;
-			document.getElementById("modal.settings.cancel").click();
-			expect(settings.getValue("gravity")).toBe(9.8);
-			expect(localStorage.getItem(settingsStorageKey)).toBe(stored);
-			modalProvider.open("settings");
-			document.getElementById("modal.settings.recover").click();
-			document.getElementById("modal.settings.save").click();
-			expect(settings.getValue("gravity")).toBe(restored);
-		} finally {
-			modalProvider.closeAll();
-			settings.setValue("gravity", original);
-		}
-	});
+  it("only persists restored defaults when saved", () => {
+    const settings = Settings.get();
+    const original = settings.getValue("gravity");
+    settings.setValue("gravity", 9.8);
+    const stored = localStorage.getItem(settingsStorageKey);
+    try {
+      modalProvider.open("settings");
+      document.getElementById("modal.settings.recover").click();
+      const restored = document.querySelector<HTMLInputElement>("#gravity input").valueAsNumber;
+      document.getElementById("modal.settings.cancel").click();
+      expect(settings.getValue("gravity")).toBe(9.8);
+      expect(localStorage.getItem(settingsStorageKey)).toBe(stored);
+      modalProvider.open("settings");
+      document.getElementById("modal.settings.recover").click();
+      document.getElementById("modal.settings.save").click();
+      expect(settings.getValue("gravity")).toBe(restored);
+    } finally {
+      modalProvider.closeAll();
+      settings.setValue("gravity", original);
+    }
+  });
 
-	it("keeps an invalid edit visible until corrected, without mutating other objects", () => {
-		const objects = ["A", "B"].map((id) => ({
-			id,
-			name: id,
-			getSettingsList: () => ({ mass: { name: "Mass", value: 1, controlOptions: { type: "number", minValue: .01 } } }),
-			applySettings: vi.fn()
-		}));
-		modalProvider.open("manager", { objects });
-		const dialog = modalProvider.getCurrentModal().element;
-		const rows = dialog.querySelectorAll<HTMLElement>(".object-list-item");
-		const mass = dialog.querySelector("input");
-		mass.value = "0";
-		rows[1].click();
-		expect(rows[0].classList.contains("active")).toBe(true);
-		expect(dialog.querySelector("input")).toBe(mass);
-		document.getElementById("modal.manager.save").click();
-		expect(dialog.open).toBe(true);
-		expect(objects[0].applySettings).not.toHaveBeenCalled();
-		expect(objects[1].applySettings).not.toHaveBeenCalled();
-		modalProvider.closeAll();
-	});
+  it("keeps an invalid edit visible until corrected, without mutating other objects", () => {
+    const objects = ["A", "B"].map((id) => ({
+      id,
+      name: id,
+      getSettingsList: () => ({ mass: { name: "Mass", value: 1, controlOptions: { type: "number", minValue: .01 } } }),
+      applySettings: vi.fn()
+    }));
+    modalProvider.open("manager", { objects });
+    const dialog = modalProvider.getCurrentModal().element;
+    const rows = dialog.querySelectorAll<HTMLElement>(".object-list-item");
+    const mass = dialog.querySelector("input");
+    mass.value = "0";
+    rows[1].click();
+    expect(rows[0].classList.contains("active")).toBe(true);
+    expect(dialog.querySelector("input")).toBe(mass);
+    document.getElementById("modal.manager.save").click();
+    expect(dialog.open).toBe(true);
+    expect(objects[0].applySettings).not.toHaveBeenCalled();
+    expect(objects[1].applySettings).not.toHaveBeenCalled();
+    modalProvider.closeAll();
+  });
 
-	it("keeps object drafts across selection, applies only the selected one and saves all drafts", () => {
-		const objects = ["A", "B"].map((name) => ({
-			id: name,
-			name,
-			getSettingsList() { return { name: { name: "Name", value: this.name } }; },
-			applySettings(items) { this.name = items.name.value; }
-		}));
-		const names = () => objects.map((item) => item.name);
-		modalProvider.open("manager", { objects });
-		const modal = modalProvider.getCurrentModal();
-		const field = () => modal.element.querySelector("input");
-		const rows = modal.element.querySelectorAll<HTMLElement>(".object-list-item");
-		field().value = "C";
-		rows[1].click();
-		field().value = "D";
-		rows[0].click();
-		expect(field().value).toBe("C");
-		expect(names()).toEqual(["A", "B"]);
-		document.getElementById("modal.manager.apply").click();
-		expect(rows[0].querySelector(".object-name").textContent).toBe("C");
-		expect(names()).toEqual(["C", "B"]);
-		field().value = "E";
-		document.getElementById("modal.manager.save").click();
-		expect(names()).toEqual(["E", "D"]);
-		modalProvider.open("manager", { objects });
-		field().value = "F";
-		document.getElementById("modal.manager.cancel").click();
-		expect(names()).toEqual(["E", "D"]);
-	});
+  it("keeps object drafts across selection, applies only the selected one and saves all drafts", () => {
+    const objects = ["A", "B"].map((name) => ({
+      id: name,
+      name,
+      getSettingsList() { return { name: { name: "Name", value: this.name } }; },
+      applySettings(items) { this.name = items.name.value; }
+    }));
+    const names = () => objects.map((item) => item.name);
+    modalProvider.open("manager", { objects });
+    const modal = modalProvider.getCurrentModal();
+    const field = () => modal.element.querySelector("input");
+    const rows = modal.element.querySelectorAll<HTMLElement>(".object-list-item");
+    field().value = "C";
+    rows[1].click();
+    field().value = "D";
+    rows[0].click();
+    expect(field().value).toBe("C");
+    expect(names()).toEqual(["A", "B"]);
+    document.getElementById("modal.manager.apply").click();
+    expect(rows[0].querySelector(".object-name").textContent).toBe("C");
+    expect(names()).toEqual(["C", "B"]);
+    field().value = "E";
+    document.getElementById("modal.manager.save").click();
+    expect(names()).toEqual(["E", "D"]);
+    modalProvider.open("manager", { objects });
+    field().value = "F";
+    document.getElementById("modal.manager.cancel").click();
+    expect(names()).toEqual(["E", "D"]);
+  });
 });

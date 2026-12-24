@@ -6,11 +6,11 @@ import regularWoff from "./KaTeX_Main-Regular.woff";
 import regularTtf from "./KaTeX_Main-Regular.ttf";
 
 export const katexRegular = {
-	family: "KaTeX-Regular",
-	src: [regularWoff2, regularWoff, regularTtf]
+  family: "KaTeX-Regular",
+  src: [regularWoff2, regularWoff, regularTtf]
 };
 
 export const katexItalic = {
-	family: "KaTeX-Italic",
-	src: [italicWoff2, italicWoff, italicTtf]
+  family: "KaTeX-Italic",
+  src: [italicWoff2, italicWoff, italicTtf]
 };

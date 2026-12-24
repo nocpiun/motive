@@ -1,7 +1,7 @@
 import nested from "postcss-nested";
 
 const config = {
-	plugins: [nested()]
+  plugins: [nested()]
 };
 
 export default config;

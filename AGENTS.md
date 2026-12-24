@@ -10,7 +10,7 @@
 
 - **kebab-case 只适用于源码文件名**，例如 `gravity-force.ts`、`button-group.test.ts`、`context-menu.tsx` 和 `context-menu.css`。目录、文档、配置、字体和图片等沿用各自的命名方式。
 - 重命名时同步更新模块导入、资源路径、测试和文档链接。路径大小写必须与磁盘一致。
-- 遵循 `.editorconfig`。使用 UTF-8，Tab 缩进，显示宽度为 2。YAML 使用两个空格缩进。
+- 遵循 `.editorconfig`。使用 UTF-8，每级缩进使用两个空格。
 - 使用 TypeScript 和 ES 模块。类型导入使用 `import type` 或行内 `type`。仅主应用使用 `@/` 指向 `apps/app/src/`。包内使用相对路径，跨工作区使用 `@motive/*` 声明的公共入口。
 - `core` 与 `physics` 在 Node.js 下运行。`core` 和 `fonts` 不依赖其他内部包，`physics` 只依赖 `core`，`ui` 依赖 `core` 和 `fonts`，Storybook 只引用 `ui`。工作区依赖方向变化时同步调整 `oxlint.config.ts`。
 - 字体文件和字体声明统一放在 `packages/fonts/`。`@motive/ui/style.css` 已引入共享字体，正文使用 `var(--mt-fonts)`，等宽文本使用 `var(--mt-fonts-mono)`。画布从 `@motive/fonts` 导入 KaTeX 字体。

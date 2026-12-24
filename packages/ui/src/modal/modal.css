@@ -1,107 +1,107 @@
 :root {
-	/* Modal Dialog Colors */
-	--mt-modal-dialog-bg: var(--tw-color-gray-100);
-	--mt-modal-dialog-border: var(--tw-color-gray-300);
-	--mt-modal-dialog-close-icon-color: var(--tw-color-gray-500);
-	--mt-modal-dialog-close-icon-hover-color: var(--tw-color-gray-600);
-	--mt-modal-dialog-close-icon-active-color: var(--tw-color-gray-700);
+  /* Modal Dialog Colors */
+  --mt-modal-dialog-bg: var(--tw-color-gray-100);
+  --mt-modal-dialog-border: var(--tw-color-gray-300);
+  --mt-modal-dialog-close-icon-color: var(--tw-color-gray-500);
+  --mt-modal-dialog-close-icon-hover-color: var(--tw-color-gray-600);
+  --mt-modal-dialog-close-icon-active-color: var(--tw-color-gray-700);
 
-	/* Modal Dialog Properties */
-	--mt-modal-dialog-border-width: 1px;
-	--mt-modal-dialog-border-radius: 8px;
-	--mt-modal-dialog-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  /* Modal Dialog Properties */
+  --mt-modal-dialog-border-width: 1px;
+  --mt-modal-dialog-border-radius: 8px;
+  --mt-modal-dialog-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
 }
 
 .modal-dialog-backdrop {
-	position: absolute;
-	top: 0;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	background-color: rgba(0, 0, 0, .1);
-	z-index: 1000;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, .1);
+  z-index: 1000;
 }
 
 dialog.modal-dialog {
-	display: none;
-	flex-direction: column;
-	position: absolute;
-	top: 0;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	padding: 20px;
-	background-color: var(--mt-modal-dialog-bg);
-	border: var(--mt-modal-dialog-border-width) solid var(--mt-modal-dialog-border);
-	border-radius: var(--mt-modal-dialog-border-radius);
-	box-shadow: var(--mt-modal-dialog-shadow);
-	z-index: 2000;
+  display: none;
+  flex-direction: column;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 20px;
+  background-color: var(--mt-modal-dialog-bg);
+  border: var(--mt-modal-dialog-border-width) solid var(--mt-modal-dialog-border);
+  border-radius: var(--mt-modal-dialog-border-radius);
+  box-shadow: var(--mt-modal-dialog-shadow);
+  z-index: 2000;
 
-	&.opened {
-		display: flex;
-	}
+  &.opened {
+    display: flex;
+  }
 
-	header.modal-dialog-header {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		padding: 5px;
+  header.modal-dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px;
 
-		.modal-dialog-title-container {
-			display: flex;
-			align-items: center;
-			gap: 12px;
-			margin: 0;
-			padding-left: 4px;
-			.modal-dialog-icon {
-				width: 24px;
-				height: 24px;
-				padding-top: 2px;
-				svg {
-					width: 24px;
-					height: 24px;
-				}
-			}
-			.modal-dialog-title {
-				font-size: 18pt;
-				font-weight: bold;
-			}
-		}
+    .modal-dialog-title-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0;
+      padding-left: 4px;
+      .modal-dialog-icon {
+        width: 24px;
+        height: 24px;
+        padding-top: 2px;
+        svg {
+          width: 24px;
+          height: 24px;
+        }
+      }
+      .modal-dialog-title {
+        font-size: 18pt;
+        font-weight: bold;
+      }
+    }
 
-		.modal-dialog-close-button {
-			display: flex;
-			align-items: center;
-			padding-top: 4px;
-			background-color: transparent;
-			border: none;
-			outline: none;
-			cursor: pointer;
-			svg {
-				color: var(--mt-modal-dialog-close-icon-color);
-				&:hover {
-					color: var(--mt-modal-dialog-close-icon-hover-color);
-				}
-				&:active {
-					color: var(--mt-modal-dialog-close-icon-active-color);
-				}
-			}
-		}
-	}
+    .modal-dialog-close-button {
+      display: flex;
+      align-items: center;
+      padding-top: 4px;
+      background-color: transparent;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      svg {
+        color: var(--mt-modal-dialog-close-icon-color);
+        &:hover {
+          color: var(--mt-modal-dialog-close-icon-hover-color);
+        }
+        &:active {
+          color: var(--mt-modal-dialog-close-icon-active-color);
+        }
+      }
+    }
+  }
 
-	.modal-dialog-body {
-		flex: 1;
-	}
+  .modal-dialog-body {
+    flex: 1;
+  }
 
-	footer.modal-dialog-footer {
-		display: flex;
-		justify-content: space-between;
-		.footer-left-split, .footer-right-split {
-			display: flex;
-			gap: 7px;
-		}
-		.footer-right-split {
-			flex-direction: row-reverse;
-			justify-content: flex-start;
-		}
-	}
+  footer.modal-dialog-footer {
+    display: flex;
+    justify-content: space-between;
+    .footer-left-split, .footer-right-split {
+      display: flex;
+      gap: 7px;
+    }
+    .footer-right-split {
+      flex-direction: row-reverse;
+      justify-content: flex-start;
+    }
+  }
 }

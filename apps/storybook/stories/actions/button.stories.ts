@@ -9,66 +9,66 @@ import { buttonArgTypes, buttonColors, buttonSizes, useVariants, variantParamete
 
 const icons = { none: undefined, check: Check, plus: Plus, settings: Settings, trash: Trash2 };
 const examples = {
-	primary: { text: "新建", icon: "plus" },
-	secondary: { text: "设置", icon: "settings" },
-	success: { text: "保存", icon: "check" },
-	danger: { text: "删除", icon: "trash" }
+  primary: { text: "新建", icon: "plus" },
+  secondary: { text: "设置", icon: "settings" },
+  success: { text: "保存", icon: "check" },
+  danger: { text: "删除", icon: "trash" }
 } as const;
 
 type Args = Pick<ButtonOptions, "text" | "color" | "variant" | "size" | "disabled" | "loading" | "tooltip"> & {
-	icon: keyof typeof icons
-	onClick: (event: MouseEvent) => void
+  icon: keyof typeof icons
+  onClick: (event: MouseEvent) => void
 };
 
 function createButton(host: HTMLElement, { icon, onClick, ...options }: Args) {
-	const button = new Button(host, { ...options, icon: icons[icon] });
-	button.onClick(onClick);
-	return button;
+  const button = new Button(host, { ...options, icon: icons[icon] });
+  button.onClick(onClick);
+  return button;
 }
 
 const meta = {
-	title: "Actions/Button",
-	args: {
-		...examples.primary, color: "primary", variant: "solid", size: "medium",
-		disabled: false, loading: false, tooltip: "", onClick: fn()
-	},
-	argTypes: {
-		...buttonArgTypes,
-		icon: { control: "select", options: Object.keys(icons) }
-	},
-	render: (args) => usePreview((host) => [createButton(host, args)])
+  title: "Actions/Button",
+  args: {
+    ...examples.primary, color: "primary", variant: "solid", size: "medium",
+    disabled: false, loading: false, tooltip: "", onClick: fn()
+  },
+  argTypes: {
+    ...buttonArgTypes,
+    icon: { control: "select", options: Object.keys(icons) }
+  },
+  render: (args) => usePreview((host) => [createButton(host, args)])
 } satisfies Meta<Args>;
 
 export default meta;
 
 export const Variants: StoryObj<Args> = {
-	parameters: variantParameters,
-	render: ({ onClick }) => useVariants(buttonColors, {
-		实心: "solid", 描边: "outline", 幽灵: "ghost"
-	} as const, (host, color, variant) => createButton(host, { ...examples[color], color, variant, onClick }))
+  parameters: variantParameters,
+  render: ({ onClick }) => useVariants(buttonColors, {
+    实心: "solid", 描边: "outline", 幽灵: "ghost"
+  } as const, (host, color, variant) => createButton(host, { ...examples[color], color, variant, onClick }))
 };
 
 export const Sizes: StoryObj<Args> = {
-	parameters: variantParameters,
-	render: (args) => useVariants(buttonSizes, {
-		纯文字: { icon: "none" },
-		图标与文字: {},
-		仅图标: { text: "", tooltip: args.text }
-	} as const, (host, size, options) => createButton(host, { ...args, ...options, size }))
+  parameters: variantParameters,
+  render: (args) => useVariants(buttonSizes, {
+    纯文字: { icon: "none" },
+    图标与文字: {},
+    仅图标: { text: "", tooltip: args.text }
+  } as const, (host, size, options) => createButton(host, { ...args, ...options, size }))
 };
 
 export const States: StoryObj<Args> = {
-	parameters: variantParameters,
-	render: ({ onClick }) => useVariants(buttonColors, {
-		默认: {},
-		仅图标: { text: "" },
-		禁用: { disabled: true },
-		加载中: { loading: true },
-		仅图标加载: { text: "", loading: true }
-	}, (host, color, options) => {
-		const example = examples[color];
-		return createButton(host, { ...example, color, tooltip: options.text === "" ? example.text : "", ...options, onClick });
-	})
+  parameters: variantParameters,
+  render: ({ onClick }) => useVariants(buttonColors, {
+    默认: {},
+    仅图标: { text: "" },
+    禁用: { disabled: true },
+    加载中: { loading: true },
+    仅图标加载: { text: "", loading: true }
+  }, (host, color, options) => {
+    const example = examples[color];
+    return createButton(host, { ...example, color, tooltip: options.text === "" ? example.text : "", ...options, onClick });
+  })
 };
 
 export const Default: StoryObj<Args> = { name: "Primary" };

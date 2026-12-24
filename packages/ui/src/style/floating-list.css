@@ -1,48 +1,48 @@
 .context-menu,
 .select .select-list {
-	position: absolute;
-	left: 0;
-	z-index: 3000;
-	flex-direction: column;
-	gap: var(--mt-floating-list-gap);
-	height: fit-content;
-	padding: var(--mt-floating-list-padding);
-	background-color: var(--tw-color-gray-100);
-	border: 1px solid var(--tw-color-gray-200);
-	border-radius: var(--mt-floating-list-border-radius);
-	box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  position: absolute;
+  left: 0;
+  z-index: 3000;
+  flex-direction: column;
+  gap: var(--mt-floating-list-gap);
+  height: fit-content;
+  padding: var(--mt-floating-list-padding);
+  background-color: var(--tw-color-gray-100);
+  border: 1px solid var(--tw-color-gray-200);
+  border-radius: var(--mt-floating-list-border-radius);
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
 }
 
 .context-menu-item:hover,
 .select .select-list-item:has([data-active]) {
-	background-color: var(--tw-color-gray-200);
+  background-color: var(--tw-color-gray-200);
 }
 
 .context-menu-item,
 .select .select-list-item {
-	display: flex;
-	flex: none;
-	align-items: center;
-	box-sizing: border-box;
-	min-height: var(--mt-floating-list-item-min-height);
-	padding: var(--mt-floating-list-item-padding);
-	border-radius: var(--mt-floating-list-item-border-radius);
-	cursor: pointer;
+  display: flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: var(--mt-floating-list-item-min-height);
+  padding: var(--mt-floating-list-item-padding);
+  border-radius: var(--mt-floating-list-item-border-radius);
+  cursor: pointer;
 
-	button {
-		flex: 1;
-		padding: 0;
-		color: var(--mt-foreground);
-		font-size: var(--mt-control-font-size);
-		line-height: 1.4;
-		border: none;
-		background-color: transparent;
-		text-align: left;
-		white-space: nowrap;
-		cursor: pointer;
-	}
+  button {
+    flex: 1;
+    padding: 0;
+    color: var(--mt-foreground);
+    font-size: var(--mt-control-font-size);
+    line-height: 1.4;
+    border: none;
+    background-color: transparent;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+  }
 
-	&:active {
-		background-color: var(--tw-color-gray-300);
-	}
+  &:active {
+    background-color: var(--tw-color-gray-300);
+  }
 }

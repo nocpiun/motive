@@ -1,32 +1,32 @@
 form.form {
-	display: flex;
-	flex-direction: column;
-	gap: 7px;
-	.form-item {
-		display: flex;
-		flex-direction: column;
-		gap: 5px;
-		&-main {
-			display: flex;
-			justify-content: space-between;
-			align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  .form-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    &-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
 
-			.form-item-label {
-				display: flex;
-				align-items: center;
-				gap: 7px;
-				.icon-wrapper {
-					&, svg {
-						width: 19px;
-						height: 19px;
-					}
-				}
-			}
-		}
-		&-description {
-			text-align: right;
-			font-size: 9pt;
-			color: var(--tw-color-gray-500);
-		}
-	}
+      .form-item-label {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        .icon-wrapper {
+          &, svg {
+            width: 19px;
+            height: 19px;
+          }
+        }
+      }
+    }
+    &-description {
+      text-align: right;
+      font-size: 9pt;
+      color: var(--tw-color-gray-500);
+    }
+  }
 }

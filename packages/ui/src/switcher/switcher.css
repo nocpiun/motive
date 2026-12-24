@@ -1,26 +1,26 @@
 .switcher {
-	&.switcher-active {
-		--mt-button-bg: var(--mt-button-hover-bg);
+  &.switcher-active {
+    --mt-button-bg: var(--mt-button-hover-bg);
 
-		&:not(.button-solid) {
-			--mt-button-hover-bg: var(--mt-button-active-bg);
-		}
-	}
+    &:not(.button-solid) {
+      --mt-button-hover-bg: var(--mt-button-active-bg);
+    }
+  }
 
-	&.button-secondary {
-		--mt-button-fg: var(--mt-foreground-secondary);
-		--mt-button-active-bg: var(--mt-button-pressed);
+  &.button-secondary {
+    --mt-button-fg: var(--mt-foreground-secondary);
+    --mt-button-active-bg: var(--mt-button-pressed);
 
-		&.button-solid {
-			border-color: var(--mt-button-stroke);
+    &.button-solid {
+      border-color: var(--mt-button-stroke);
 
-			&:not(.switcher-active) {
-				--mt-button-hover-bg: var(--mt-button-fill);
-			}
-		}
+      &:not(.switcher-active) {
+        --mt-button-hover-bg: var(--mt-button-fill);
+      }
+    }
 
-		&:enabled:not([aria-disabled="true"]):hover {
-			color: var(--mt-foreground);
-		}
-	}
+    &:enabled:not([aria-disabled="true"]):hover {
+      color: var(--mt-foreground);
+    }
+  }
 }

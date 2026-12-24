@@ -3,23 +3,23 @@
 @import "./floating-list.css";
 
 body, button, input, select, textarea {
-	font-family: var(--mt-fonts);
+  font-family: var(--mt-fonts);
 }
 
 code, kbd, pre, samp {
-	font-family: var(--mt-fonts-mono);
+  font-family: var(--mt-fonts-mono);
 }
 
 * {
-	& p,
-	& a,
-	& span,
-	& h1,
-	& h2,
-	& h3,
-	& h4,
-	& h5,
-	& h6 {
-		user-select: none;
-	}
+  & p,
+  & a,
+  & span,
+  & h1,
+  & h2,
+  & h3,
+  & h4,
+  & h5,
+  & h6 {
+    user-select: none;
+  }
 }

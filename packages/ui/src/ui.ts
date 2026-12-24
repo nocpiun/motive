@@ -1,10 +1,10 @@
 import { Disposable, Emitter, type Event, type IDisposable } from "@motive/core";
 
 export interface IComponent<E extends HTMLElement = HTMLElement> extends IDisposable {
-	element: E
+  element: E
 
-	onHover: Event<MouseEvent>
-	onUnhover: Event<MouseEvent>
+  onHover: Event<MouseEvent>
+  onUnhover: Event<MouseEvent>
 }
 
 export type ComponentLike<E extends HTMLElement = HTMLElement> = E | Element | IComponent<E>;
@@ -16,15 +16,15 @@ export type ComponentLike<E extends HTMLElement = HTMLElement> = E | Element | I
  * @param target The target to be appended
  */
 function append(element: HTMLElement, target: ComponentLike): void {
-	const parent = target instanceof Element ? target : target.element;
-	parent.appendChild(element);
+  const parent = target instanceof Element ? target : target.element;
+  parent.appendChild(element);
 }
 
 export function listen<K extends keyof GlobalEventHandlersEventMap>(
-	target: EventTarget, event: K, listener: (e: GlobalEventHandlersEventMap[K]) => void
+  target: EventTarget, event: K, listener: (e: GlobalEventHandlersEventMap[K]) => void
 ): IDisposable {
-	target.addEventListener(event, listener as EventListener);
-	return { dispose: () => target.removeEventListener(event, listener as EventListener) };
+  target.addEventListener(event, listener as EventListener);
+  return { dispose: () => target.removeEventListener(event, listener as EventListener) };
 }
 
 /**
@@ -34,47 +34,47 @@ export function listen<K extends keyof GlobalEventHandlersEventMap>(
  * A component can be registered to a `Provider`.
  */
 export abstract class Component<E extends HTMLElement = HTMLElement, O = any> extends Disposable implements IComponent<E> {
-	protected _options: O;
+  protected _options: O;
 
-	// events
-	private _onHover = new Emitter<MouseEvent>();
-	private _onUnhover = new Emitter<MouseEvent>();
+  // events
+  private _onHover = new Emitter<MouseEvent>();
+  private _onUnhover = new Emitter<MouseEvent>();
 
-	protected constructor(protected _element: E, target: ComponentLike, defaultOptions: O, options?: O) {
-		super();
+  protected constructor(protected _element: E, target: ComponentLike, defaultOptions: O, options?: O) {
+    super();
 
-		this._options = { ...defaultOptions, ...options };
-		append(this._element, target);
+    this._options = { ...defaultOptions, ...options };
+    append(this._element, target);
 
-		this._element.setAttribute("data-component", "");
+    this._element.setAttribute("data-component", "");
 
-		this._register(listen(this._element, "mouseenter", (e) => this._onHover.fire(e)));
-		this._register(listen(this._element, "mouseleave", (e) => this._onUnhover.fire(e)));
-		this._register(this._onHover);
-		this._register(this._onUnhover);
-	}
+    this._register(listen(this._element, "mouseenter", (e) => this._onHover.fire(e)));
+    this._register(listen(this._element, "mouseleave", (e) => this._onUnhover.fire(e)));
+    this._register(this._onHover);
+    this._register(this._onUnhover);
+  }
 
-	public get element(): E {
-		return this._element;
-	}
+  public get element(): E {
+    return this._element;
+  }
 
-	public get onHover() {
-		return this._onHover.event;
-	}
+  public get onHover() {
+    return this._onHover.event;
+  }
 
-	public get onUnhover() {
-		return this._onUnhover.event;
-	}
+  public get onUnhover() {
+    return this._onUnhover.event;
+  }
 
-	public override dispose() {
-		if(this._isDisposed) return;
-		try {
-			super.dispose();
-		} finally {
-			this._element.remove();
-			this._element = null;
-		}
-	}
+  public override dispose() {
+    if(this._isDisposed) return;
+    try {
+      super.dispose();
+    } finally {
+      this._element.remove();
+      this._element = null;
+    }
+  }
 }
 
 /**
@@ -83,8 +83,8 @@ export abstract class Component<E extends HTMLElement = HTMLElement, O = any> ex
  * @returns The new element
  */
 export function createElement<K extends keyof HTMLElementTagNameMap>(tagName: K, target: ComponentLike): HTMLElementTagNameMap[K] {
-	const elem = document.createElement(tagName);
-	append(elem, target);
+  const elem = document.createElement(tagName);
+  append(elem, target);
 
-	return elem;
+  return elem;
 }

@@ -1,39 +1,39 @@
 {
-	"name": "motive",
-	"version": "0.1.0",
-	"private": true,
-	"description": "A web-based physics simulator",
-	"packageManager": "pnpm@10.33.0",
-	"scripts": {
-		"dev": "pnpm --filter @motive/app run dev",
-		"build": "pnpm run typecheck && pnpm --filter @motive/app run build",
-		"preview": "pnpm --filter @motive/app run preview",
-		"storybook": "pnpm --filter @motive/storybook run dev",
-		"build:storybook": "pnpm --filter @motive/storybook run build",
-		"typecheck": "tsc --noEmit && pnpm -r run typecheck",
-		"lint": "oxlint .",
-		"lint:fix": "oxlint --fix .",
-		"test": "vitest run",
-		"test:watch": "vitest --watch",
-		"test:coverage": "vitest run --coverage"
-	},
-	"author": "NriotHrreion",
-	"license": "GPL-3.0-only",
-	"homepage": ".",
-	"devDependencies": {
-		"@types/node": "^24.19.5",
-		"@vitest/coverage-v8": "^5.1.2",
-		"jsdom": "^31.3.0",
-		"oxlint": "^1.99.0",
-		"oxlint-plugin-nocpiun": "^0.2.3",
-		"postcss": "^8.5.35",
-		"postcss-nested": "^9.0.1",
-		"typescript": "^7.1.2",
-		"vite": "^8.4.5",
-		"vitest": "^5.1.2"
-	},
-	"type": "module",
-	"engines": {
-		"node": "^22.22.2 || ^24.15.0 || >=26.0.0"
-	}
+  "name": "motive",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A web-based physics simulator",
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "dev": "pnpm --filter @motive/app run dev",
+    "build": "pnpm run typecheck && pnpm --filter @motive/app run build",
+    "preview": "pnpm --filter @motive/app run preview",
+    "storybook": "pnpm --filter @motive/storybook run dev",
+    "build:storybook": "pnpm --filter @motive/storybook run build",
+    "typecheck": "tsc --noEmit && pnpm -r run typecheck",
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix .",
+    "test": "vitest run",
+    "test:watch": "vitest --watch",
+    "test:coverage": "vitest run --coverage"
+  },
+  "author": "NriotHrreion",
+  "license": "GPL-3.0-only",
+  "homepage": ".",
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^31.3.0",
+    "oxlint": "^1.99.0",
+    "oxlint-plugin-nocpiun": "^0.3.0",
+    "postcss": "^8.5.35",
+    "postcss-nested": "^9.0.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  },
+  "type": "module",
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  }
 }

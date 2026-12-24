@@ -1,53 +1,53 @@
 export interface MOT {
-	metadata: {
-		name?: string
-		description?: string
-		author?: string
-	}
+  metadata: {
+    name?: string
+    description?: string
+    author?: string
+  }
 
-	chunks: IChunk[]
+  chunks: IChunk[]
 }
 
 export enum ChunkType {
-	OBJECTS = "objects",
-	WHEN = "when"
+  OBJECTS = "objects",
+  WHEN = "when"
 }
 
 export interface IChunk {
-	name: ChunkType
-	members: IScope[]
+  name: ChunkType
+  members: IScope[]
 }
 
 export interface IObjectsChunk extends IChunk {
-	name: ChunkType.OBJECTS
-	members: IObjectScope[]
+  name: ChunkType.OBJECTS
+  members: IObjectScope[]
 }
 
 export interface IWhenChunk extends IChunk {
-	name: ChunkType.WHEN
-	members: ITimeScope[]
+  name: ChunkType.WHEN
+  members: ITimeScope[]
 }
 
 export interface IScope {
-	name: string
+  name: string
 }
 
 export interface IObjectScope extends IScope {
-	properties: Properties
+  properties: Properties
 }
 
 export interface ITimeScope extends IScope {
-	statements: Statement[]
+  statements: Statement[]
 }
 
 export type Properties = { [key: string]: string };
 
 export enum StatementType {
-	MOVE = "move",
-	DELETE = "delete"
+  MOVE = "move",
+  DELETE = "delete"
 }
 
 export interface Statement {
-	verb: StatementType
-	args: string[]
+  verb: StatementType
+  args: string[]
 }

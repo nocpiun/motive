@@ -21,8 +21,8 @@ importers:
         specifier: ^1.99.0
         version: 1.99.0
       oxlint-plugin-nocpiun:
-        specifier: ^0.2.3
-        version: 0.2.3(oxlint@1.99.0)
+        specifier: ^0.3.0
+        version: 0.3.0(oxlint@1.99.0)
       postcss:
         specifier: ^8.5.35
         version: 8.5.35
@@ -1925,8 +1925,8 @@ packages:
       oxlint:
         optional: true
 
-  oxlint-plugin-nocpiun@0.2.3:
-    resolution: {integrity: sha512-HP15fcZsTJ9gDxkbuI7/TdV5Hea4X4V9vikE615ve8DublIhUm7BPO6JmNiBT0/P3veaw2NmVMfoTloz4hItoQ==}
+  oxlint-plugin-nocpiun@0.3.0:
+    resolution: {integrity: sha512-O+bo0f6cN5BuUl3viu6YbyBxJBEY98kqXPsLMUSslBJXCRubpzy3huVv95phOXorXz3EDaPiPu1y2Q5bG0I8Bg==}
     engines: {node: ^22.18.0 || >=24}
     peerDependencies:
       oxlint: ^1.78.0
@@ -4041,7 +4041,7 @@ snapshots:
     optionalDependencies:
       oxlint: 1.99.0
 
-  oxlint-plugin-nocpiun@0.2.3(oxlint@1.99.0):
+  oxlint-plugin-nocpiun@0.3.0(oxlint@1.99.0):
     dependencies:
       '@oxlint/plugins': 1.99.0
       '@stylistic/eslint-plugin': 5.10.0(eslint@9.39.5)

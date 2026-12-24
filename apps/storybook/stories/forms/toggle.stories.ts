@@ -9,24 +9,24 @@ import { controlStates, useVariants, variantParameters } from "../variants";
 type Args = ToggleOptions & { onDidChange: (value: boolean) => void };
 
 const meta = {
-	title: "Forms/Toggle",
-	args: { tooltip: "显示 FPS", defaultValue: true, disabled: false, readOnly: false, onDidChange: fn() },
-	render: ({ onDidChange, ...options }) => usePreview((host) => {
-		const control = new Toggle(host, options);
-		control.onDidChange(onDidChange);
-		return [control];
-	})
+  title: "Forms/Toggle",
+  args: { tooltip: "显示 FPS", defaultValue: true, disabled: false, readOnly: false, onDidChange: fn() },
+  render: ({ onDidChange, ...options }) => usePreview((host) => {
+    const control = new Toggle(host, options);
+    control.onDidChange(onDidChange);
+    return [control];
+  })
 } satisfies Meta<Args>;
 
 export default meta;
 
 export const Variants: StoryObj<Args> = {
-	parameters: variantParameters,
-	render: ({ tooltip, onDidChange }) => useVariants(["off", "on"], controlStates, (host, value, state) => {
-		const toggle = new Toggle(host, { tooltip, defaultValue: value === "on", ...state });
-		toggle.onDidChange(onDidChange);
-		return toggle;
-	})
+  parameters: variantParameters,
+  render: ({ tooltip, onDidChange }) => useVariants(["off", "on"], controlStates, (host, value, state) => {
+    const toggle = new Toggle(host, { tooltip, defaultValue: value === "on", ...state });
+    toggle.onDidChange(onDidChange);
+    return toggle;
+  })
 };
 
 export const Off: StoryObj<Args> = { args: { defaultValue: false } };

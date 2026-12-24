@@ -20,6 +20,6 @@ To refresh the subset, collect the characters used by the simulator, UI and Stor
 
 ```sh
 pyftsubset NotoSansCJKsc-VF.ttf --flavor=woff2 --output-file=NotoSansCJKsc-VF-UI.woff2 \
-	--text-file=strings.txt --layout-features='*' --name-IDs='*' --name-languages='*' \
-	--unicodes='U+0000-024F,U+0300-03FF,U+2000-206F,U+2070-209F,U+2100-214F,U+2190-22FF,U+3000-303F,U+FF00-FFEF'
+  --text-file=strings.txt --layout-features='*' --name-IDs='*' --name-languages='*' \
+  --unicodes='U+0000-024F,U+0300-03FF,U+2000-206F,U+2070-209F,U+2100-214F,U+2190-22FF,U+3000-303F,U+FF00-FFEF'
 ```

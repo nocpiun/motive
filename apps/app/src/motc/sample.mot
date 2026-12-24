@@ -3,26 +3,26 @@
 #author NriotHrreion
 
 @objects {
-	ball {
-		x: 100
-		y: 200
-		id: ball1
-		name: m
-		mass: 5
-	}
+  ball {
+    x: 100
+    y: 200
+    id: ball1
+    name: m
+    mass: 5
+  }
 
-	block {
-		x: 300
-		y: 200
-		id: block1
-		name: M
-		mass: 10
-	}
+  block {
+    x: 300
+    y: 200
+    id: block1
+    name: M
+    mass: 10
+  }
 }
 
 @when {
-	3s {
-		delete ball1
-		delete block1
-	}
+  3s {
+    delete ball1
+    delete block1
+  }
 }

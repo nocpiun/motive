@@ -9,33 +9,33 @@ import { buttonArgTypes, buttonColors, useVariants, variantParameters } from "..
 type Args = SwitcherOptions & { onDidChange: (value: boolean) => void };
 
 const meta = {
-	title: "Forms/Switcher",
-	args: {
-		text: "边界墙", color: "secondary", variant: "solid", size: "medium",
-		defaultValue: true, disabled: false, readOnly: false, onDidChange: fn()
-	},
-	argTypes: buttonArgTypes,
-	render: ({ onDidChange, ...options }) => usePreview((host) => {
-		const control = new Switcher(host, options);
-		control.onDidChange(onDidChange);
-		return [control];
-	})
+  title: "Forms/Switcher",
+  args: {
+    text: "边界墙", color: "secondary", variant: "solid", size: "medium",
+    defaultValue: true, disabled: false, readOnly: false, onDidChange: fn()
+  },
+  argTypes: buttonArgTypes,
+  render: ({ onDidChange, ...options }) => usePreview((host) => {
+    const control = new Switcher(host, options);
+    control.onDidChange(onDidChange);
+    return [control];
+  })
 } satisfies Meta<Args>;
 
 export default meta;
 
 export const Variants: StoryObj<Args> = {
-	parameters: variantParameters,
-	render: ({ text, variant, onDidChange }) => useVariants(buttonColors, {
-		未选中: { defaultValue: false },
-		已选中: { defaultValue: true },
-		只读: { defaultValue: true, readOnly: true },
-		禁用: { defaultValue: false, disabled: true }
-	}, (host, color, options) => {
-		const switcher = new Switcher(host, { text, color, variant, ...options });
-		switcher.onDidChange(onDidChange);
-		return switcher;
-	})
+  parameters: variantParameters,
+  render: ({ text, variant, onDidChange }) => useVariants(buttonColors, {
+    未选中: { defaultValue: false },
+    已选中: { defaultValue: true },
+    只读: { defaultValue: true, readOnly: true },
+    禁用: { defaultValue: false, disabled: true }
+  }, (host, color, options) => {
+    const switcher = new Switcher(host, { text, color, variant, ...options });
+    switcher.onDidChange(onDidChange);
+    return switcher;
+  })
 };
 
 export const Primary: StoryObj<Args> = { args: { color: "primary" } };

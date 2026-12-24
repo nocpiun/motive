@@ -2,42 +2,42 @@ import { Vector } from "./vector";
 
 /** Persistent forces are measured in newtons. Contact impulses are separate. */
 export class Force extends Vector {
-	public static override readonly Zero = new Force(0, 0);
+  public static override readonly Zero = new Force(0, 0);
 
-	public getAccelerate(mass: number) {
-		return Vector.multiplyScalar(this, 1 / mass);
-	}
+  public getAccelerate(mass: number) {
+    return Vector.multiplyScalar(this, 1 / mass);
+  }
 
-	public static from(vector: Vector): Force {
-		return new Force(vector.x, vector.y);
-	}
+  public static from(vector: Vector): Force {
+    return new Force(vector.x, vector.y);
+  }
 
-	public static override add(vector1: Vector, vector2: Vector): Force {
-		return new Force(vector1.x + vector2.x, vector1.y + vector2.y);
-	}
+  public static override add(vector1: Vector, vector2: Vector): Force {
+    return new Force(vector1.x + vector2.x, vector1.y + vector2.y);
+  }
 
-	public static override sub(vector1: Vector, vector2: Vector): Force {
-		return new Force(vector1.x - vector2.x, vector1.y - vector2.y);
-	}
+  public static override sub(vector1: Vector, vector2: Vector): Force {
+    return new Force(vector1.x - vector2.x, vector1.y - vector2.y);
+  }
 
-	public static override multiplyScalar(vector: Vector, scalar: number): Force {
-		return new Force(vector.x * scalar, vector.y * scalar);
-	}
+  public static override multiplyScalar(vector: Vector, scalar: number): Force {
+    return new Force(vector.x * scalar, vector.y * scalar);
+  }
 
-	public static override reverse(vector: Vector): Force {
-		return new Force(-vector.x, -vector.y);
-	}
+  public static override reverse(vector: Vector): Force {
+    return new Force(-vector.x, -vector.y);
+  }
 }
 
 interface IForceCollection {
-	has(key: string): boolean
-	get(key: string): Force
-	set(key: string, force: Force): void
-	remove(key: string): void
-	removeForce(force: Force): void
-	clear(): void
-	getSum(): Force
-	getComponent(n: Vector): Force
+  has(key: string): boolean
+  get(key: string): Force
+  set(key: string, force: Force): void
+  remove(key: string): void
+  removeForce(force: Force): void
+  clear(): void
+  getSum(): Force
+  getComponent(n: Vector): Force
 }
 
 /**
@@ -48,58 +48,60 @@ interface IForceCollection {
  * **Note:** `ForceCollection` is unrelated to `VectorCollection`.
  */
 export class ForceCollection implements IForceCollection {
-	private _map: Map<string, Force>;
+  private _map: Map<string, Force>;
 
-	public constructor(iterable?: Iterable<readonly [string, Force]>) {
-		this._map = new Map(iterable);
-	}
+  public constructor(iterable?: Iterable<readonly [string, Force]>) {
+    this._map = new Map(iterable);
+  }
 
-	public has(key: string) {
-		return this._map.has(key);
-	}
+  public has(key: string) {
+    return this._map.has(key);
+  }
 
-	public get(key: string) {
-		return this._map.get(key);
-	}
+  public get(key: string) {
+    return this._map.get(key);
+  }
 
-	public set(key: string, force: Force) {
-		this._map.set(key, force);
-	}
+  public set(key: string, force: Force) {
+    this._map.set(key, force);
+  }
 
-	public remove(key: string) {
-		if(!this.has(key)) return;
+  public remove(key: string) {
+    if(!this.has(key)) return;
 
-		this._map.delete(key);
-	}
+    this._map.delete(key);
+  }
 
-	public removeForce(target: Force) {
-		for(const [key, force] of this) {
-			if(target === force) {
-				this.remove(key);
-				return;
-			}
-		}
-	}
+  public removeForce(target: Force) {
+    for(const [key, force] of this) {
+      if(target === force) {
+        this.remove(key);
+        return;
+      }
+    }
+  }
 
-	public clear() {
-		this._map.clear();
-	}
+  public clear() {
+    this._map.clear();
+  }
 
-	public getSum() {
-		let sum = Force.Zero;
+  public getSum() {
+    let sum = Force.Zero;
 
-		for(const force of this._map.values()) {
-			sum = Force.add(sum, force);
-		}
+    for(const force of this._map.values()) {
+      sum = Force.add(sum, force);
+    }
 
-		return sum;
-	}
+    return sum;
+  }
 
-	public getComponent(n: Vector) {
-		return Force.from(this.getSum().getComponent(n));
-	}
+  public getComponent(n: Vector) {
+    return Force.from(this.getSum().getComponent(n));
+  }
 
-	*[Symbol.iterator](): Iterator<[string, Force]> {
-		for(const item of this._map) yield item;
-	}
+  *[Symbol.iterator](): Iterator<[string, Force]> {
+    for(const item of this._map) {
+      yield item;
+    }
+  }
 }

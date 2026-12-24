@@ -1,9 +1,9 @@
 .motive-canvas-container {
-	flex: 1;
-	min-height: 0;
-	overflow: hidden;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .motive-canvas {
-	display: block;
+  display: block;
 }
