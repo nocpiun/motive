@@ -43,7 +43,7 @@ dialog.modal-dialog {
 				justify-content: space-between;
 				padding: 4px 7px;
 				border: 1px solid var(--tw-color-gray-200);
-				border-radius: 6px;
+				border-radius: var(--mt-control-radius);
 				cursor: pointer;
 				.object-name {
 					font-size: 12pt;
@@ -142,7 +142,7 @@ dialog.modal-dialog {
 			width: 340px;
 			height: 200px;
 			border: 3px dashed var(--tw-color-gray-300);
-			border-radius: 5px;
+			border-radius: var(--mt-control-radius);
 			label {
 				display: flex;
 				justify-content: center;

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { Input } from "./input";
 
@@ -74,5 +74,46 @@ describe("input-component-tests", () => {
 		expect(disabledInput.element).toBeNull();
 		expect(numberInput.element).toBeNull();
 		expect(inputWithDefaultValue.element).toBeNull();
+	});
+});
+
+describe("input editing", () => {
+	it("applies field options and validates fractional steps without rounding", () => {
+		const input = new Input(document.body, {
+			type: "number", minValue: 0, step: .1, size: "small", width: 160, height: 30, ariaLabel: "Gravity"
+		});
+		expect(input.element.dataset.size).toBe("small");
+		expect(input.element.style.width).toBe("160px");
+		expect(input.element.style.height).toBe("30px");
+		expect(input.element.getAttribute("aria-label")).toBe("Gravity");
+		input.value = "9.81";
+		expect(input.validate()).toBe(false);
+		expect(input.value).toBe("9.81");
+		input.value = "9.8";
+		expect(input.validate()).toBe(true);
+		input.dispose();
+	});
+
+	it.each([false, true])("emits a composed edit once (trailing input=%s)", (trailing) => {
+		const input = new Input(document.body, { maxLength: 1 });
+		const edited = vi.fn();
+		const changed = vi.fn();
+		input.onInput(edited);
+		input.onDidChange(changed);
+		const element = input.element;
+		element.dispatchEvent(new Event("compositionstart"));
+		element.value = "zhong";
+		element.dispatchEvent(new InputEvent("input", { isComposing: true }));
+		expect(input.validate()).toBe(false);
+		expect(input.value).toBe("zhong");
+		expect(edited).not.toHaveBeenCalled();
+		element.value = "中文";
+		element.dispatchEvent(new Event("compositionend"));
+		if(trailing) element.dispatchEvent(new Event("input"));
+		expect(edited.mock.calls).toEqual([["中"]]);
+		expect(changed).not.toHaveBeenCalled();
+		element.dispatchEvent(new Event("change"));
+		expect(changed.mock.calls).toEqual([["中"]]);
+		input.dispose();
 	});
 });

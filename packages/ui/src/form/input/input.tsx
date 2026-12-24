@@ -1,27 +1,23 @@
 import { Emitter, type Event } from "@motive/core";
 import { type ComponentLike, listen } from "../../ui";
-import { FormControl, type IFormControl, type FormControlOptions } from "../control";
+import { configureField, type FieldOptions, FormControl, type IFormControl } from "../control";
 
 import "./input.css";
 
 type InputType = "text" | "number";
 
-export interface InputOptions extends FormControlOptions {
+export interface InputOptions extends FieldOptions {
 	type?: InputType
-	placeholder?: string
-	defaultValue?: string
-	width?: number
-	height?: number
 	maxLength?: number
-	minValue?: number // number type input only
-	maxValue?: number // number type input only
+	minValue?: number
+	maxValue?: number
+	step?: number | "any"
 }
 
 const defaultOptions: InputOptions = {
 	type: "text",
 	placeholder: "",
-	defaultValue: "",
-	width: 200
+	defaultValue: ""
 };
 
 export interface IInput extends IFormControl<string> {
@@ -33,41 +29,49 @@ export class Input extends FormControl<string, InputOptions, HTMLInputElement> i
 	private readonly _onInput = this._register(new Emitter<string>());
 	private _committed: string;
 	private _composing = false;
+	private _compositionValue: string | null = null;
 
 	public constructor(target: ComponentLike, options?: InputOptions) {
 		super(<input className="input"/> as HTMLInputElement, target, defaultOptions, options);
 		const input = this._element;
-		const { type, minValue, maxValue, maxLength, width, height } = this._options;
+		const { type, placeholder, maxLength, minValue, maxValue, step } = this._options;
+		configureField(input, this._options);
 		input.dataset.type = type;
 		input.type = type;
+		input.placeholder = placeholder;
 		if(type === "number") {
-			input.step = "any";
+			input.step = typeof step === "number" && Number.isFinite(step) && step > 0 ? String(step) : "any";
 			input.required = true;
 			if(Number.isFinite(minValue)) input.min = String(minValue);
 			if(Number.isFinite(maxValue)) input.max = String(maxValue);
-		} else if(Number.isFinite(maxLength)) {
+		} else if(Number.isInteger(maxLength) && maxLength >= 0) {
 			input.maxLength = maxLength;
 		}
-		input.placeholder = this._options.placeholder;
-		if(width) input.style.width = width + "px";
-		if(height) input.style.height = height + "px";
 		this.disabled = this._options.disabled;
 		this.readOnly = this._options.readOnly;
 		this.reset();
 
 		this._register(listen(input, "compositionstart", () => {
 			this._composing = true;
+			this._compositionValue = this.value;
 		}));
 		this._register(listen(input, "compositionend", () => {
 			this._composing = false;
-			this._limitLength();
+			this._handleInput(true);
 		}));
-		this._register(listen(input, "input", () => {
-			if(this._composing || this.disabled || this.readOnly) return;
-			this._limitLength();
-			this._onInput.fire(this.value);
+		this._register(listen(input, "input", (event) => {
+			if(!this._composing && !(event as InputEvent).isComposing) this._handleInput(false);
 		}));
 		this._register(listen(input, "change", () => this._commit()));
+	}
+
+	private _handleInput(compositionEnd: boolean) {
+		if(this.disabled || this.readOnly) return;
+		this._limitLength();
+		// Browsers can deliver the final input event on either side of compositionend.
+		const previous = this._compositionValue;
+		this._compositionValue = compositionEnd ? this.value : null;
+		if(this.value !== previous) this._onInput.fire(this.value);
 	}
 
 	private _limitLength() {
@@ -86,7 +90,6 @@ export class Input extends FormControl<string, InputOptions, HTMLInputElement> i
 		if(
 			this.disabled
 			|| this.readOnly
-			|| this._composing
 			|| !this.validate()
 			|| this.value === this._committed
 		) return;
@@ -95,11 +98,13 @@ export class Input extends FormControl<string, InputOptions, HTMLInputElement> i
 	}
 
 	public override validate() {
+		if(this._composing) return false;
 		this._limitLength();
 		return this._element.validity.valid;
 	}
 
 	public set value(value: string) {
+		this._compositionValue = null;
 		this._element.value = value;
 		this._limitLength();
 		this._committed = this.value;
@@ -127,7 +132,7 @@ export class Input extends FormControl<string, InputOptions, HTMLInputElement> i
 	}
 
 	public type(text: string) {
-		if(this.disabled || this.readOnly) return;
+		if(this.disabled || this.readOnly || this._composing) return;
 		const previous = this.value;
 		this._element.value += text;
 		this._limitLength();

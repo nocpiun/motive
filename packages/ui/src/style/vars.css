@@ -256,10 +256,19 @@
 	--mt-control-height-small: 28px;
 	--mt-control-height-medium: 32px;
 	--mt-control-height-large: 36px;
-	--mt-control-radius: 6px;
+	--mt-control-font-size: 14px;
+	--mt-control-radius: 8px;
 	--mt-control-border: var(--tw-color-gray-300);
 	--mt-control-primary: var(--tw-color-blue-600);
 	--mt-control-success: var(--tw-color-green-700);
 	--mt-control-danger: var(--tw-color-red-600);
 	--mt-focus-ring: 2px solid var(--mt-control-primary);
+
+	/* Floating lists */
+	--mt-floating-list-padding: 5px;
+	--mt-floating-list-gap: 2px;
+	--mt-floating-list-border-radius: var(--mt-control-radius);
+	--mt-floating-list-item-min-height: var(--mt-control-height-small);
+	--mt-floating-list-item-padding: 4px 7px;
+	--mt-floating-list-item-border-radius: calc(var(--mt-floating-list-border-radius) / 2);
 }

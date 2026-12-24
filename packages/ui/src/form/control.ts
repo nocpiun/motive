@@ -9,6 +9,24 @@ export interface FormControlOptions {
 	id?: string
 }
 
+export type FieldSize = "small" | "medium" | "large";
+
+export interface FieldOptions extends FormControlOptions {
+	size?: FieldSize
+	width?: number
+	height?: number
+	placeholder?: string
+	defaultValue?: string
+	ariaLabel?: string
+}
+
+export function configureField(root: HTMLElement, options: FieldOptions, control = root) {
+	root.dataset.size = options.size ?? "medium";
+	if(options.width) root.style.width = `${options.width}px`;
+	if(options.height) root.style.height = `${options.height}px`;
+	if(options.ariaLabel) control.setAttribute("aria-label", options.ariaLabel);
+}
+
 const controlDefaultOptions: FormControlOptions = {
 	disabled: false,
 	readOnly: false

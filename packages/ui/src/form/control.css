@@ -1,29 +1,59 @@
 :root {
-	/* Form Colors */
 	--mt-form-control-bg: var(--tw-color-gray-100);
 	--mt-form-control-disabled-bg: var(--tw-color-gray-200);
-	--mt-form-control-border: var(--tw-color-gray-300);
-	--mt-form-control-active-border: var(--tw-color-blue-600);
+	--mt-form-control-border: var(--mt-control-border);
+	--mt-form-control-active-border: var(--mt-control-primary);
+	--mt-form-control-border-radius: var(--mt-control-radius);
+}
 
-	/* Form Properties */
-	--mt-form-control-border-radius: 4px;
+.input,
+.select {
+	width: 200px;
+	max-width: 100%;
+	height: var(--mt-control-height-medium);
+
+	&[data-size="small"] {
+		--mt-control-font-size: 12px;
+		height: var(--mt-control-height-small);
+	}
+
+	&[data-size="large"] {
+		height: var(--mt-control-height-large);
+	}
 }
 
 .input,
 .select-button {
-	background-color: var(--mt-form-control-bg);
-	border: 1px solid var(--mt-form-control-border);
-	border-radius: var(--mt-form-control-border-radius);
-	outline: none;
-	padding: 6px 8px;
-	font-size: 10pt;
 	box-sizing: border-box;
+	color: var(--mt-foreground);
+	background-color: var(--mt-form-control-bg);
+	/* Reserve the focused border so fractional zoom never shifts the content. */
+	border: 2px solid transparent;
+	border-radius: var(--mt-form-control-border-radius);
+	outline: 1px solid var(--mt-form-control-border);
+	outline-offset: -1px;
+	padding: 0 7px;
+	font-size: var(--mt-control-font-size);
+	line-height: 1.25;
 
-	&:focus {
+	&:enabled:is(:active, :focus, [aria-expanded="true"]) {
+		outline: none;
 		border-color: var(--mt-form-control-active-border);
 	}
 
-	&-disabled {
+	&:disabled {
+		color: var(--mt-foreground-disabled);
 		background-color: var(--mt-form-control-disabled-bg);
+		cursor: not-allowed;
 	}
+}
+
+.input::placeholder,
+.select-button[data-placeholder] {
+	color: var(--tw-color-gray-500);
+}
+
+.input:disabled::placeholder,
+.select-button:disabled[data-placeholder] {
+	color: var(--mt-foreground-disabled);
 }

@@ -4,7 +4,7 @@ export { Button, type ButtonColor, type ButtonOptions, type ButtonSize, type But
 export { ButtonGroup, type ButtonGroupOptions } from "./button/button-group";
 export { Switcher, type SwitcherOptions } from "./switcher/switcher";
 export { Toggle, type ToggleOptions } from "./toggle/toggle";
-export { FormControl, type FormControlOptions, type IFormControl } from "./form/control";
+export { type FieldOptions, type FieldSize, FormControl, type FormControlOptions, type IFormControl } from "./form/control";
 export { Form, type FormField, type FormFields, type FormOptions } from "./form/form";
 export { Input, type InputOptions } from "./form/input/input";
 export { Select, type Selection, type SelectOptions } from "./form/select/select";

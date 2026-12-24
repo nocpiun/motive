@@ -7,10 +7,16 @@ import "./variants.css";
 export const buttonColors: ButtonColor[] = ["primary", "secondary", "success", "danger"];
 export const buttonSizes: ButtonSize[] = ["small", "medium", "large"];
 export const buttonVariants: ButtonVariant[] = ["solid", "outline", "ghost"];
+const sizeControl = { control: "radio", options: buttonSizes } as const;
+export const fieldArgTypes = {
+	size: sizeControl,
+	width: { control: "number" },
+	height: { control: "number" }
+} as const;
 export const buttonArgTypes = {
 	color: { control: "select", options: buttonColors },
 	variant: { control: "radio", options: buttonVariants },
-	size: { control: "radio", options: buttonSizes }
+	size: sizeControl
 } as const;
 export const controlStates = { 可操作: {}, 只读: { readOnly: true }, 禁用: { disabled: true } };
 
