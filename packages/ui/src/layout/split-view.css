@@ -1,0 +1,99 @@
+.split-view {
+  display: flex;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+
+  /* Clip the enlarged hit areas only at the outside of a group of splits. */
+  overflow: clip;
+
+  .split-view { overflow: visible; }
+
+  > * {
+    min-width: 0;
+    min-height: 0;
+    flex: none;
+  }
+
+  > [hidden] {
+    display: none;
+  }
+
+  > .split-main {
+    flex: 1 1 0;
+  }
+}
+
+.split-handle {
+  position: relative;
+  /* A border keeps a consistent stroke at fractional zoom as the pane moves. */
+  box-sizing: border-box;
+  border: 0 solid var(--mt-split-border, var(--tw-color-gray-200));
+  touch-action: none;
+  user-select: none;
+  outline: none;
+
+  &::before, &::after {
+    content: "";
+    position: absolute;
+    /* Keep all highlights above intersecting borders, regardless of DOM order. */
+    z-index: 2;
+  }
+
+  /* The hit area extends beyond the visible line, including at T-junctions. */
+  &::before {
+    inset: -4px;
+  }
+
+  &::after {
+    background-color: var(--mt-control-primary);
+    pointer-events: none;
+    opacity: 0;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity 150ms ease;
+    }
+  }
+
+  &:hover, &:focus-visible, &.is-dragging, &.is-junction {
+    &::after { opacity: 1; }
+  }
+}
+
+.split-view-x {
+  &.split-reversed {
+    flex-direction: row-reverse;
+  }
+
+  > .split-handle {
+    width: 1px;
+    border-left-width: 1px;
+    cursor: ew-resize;
+
+    &::before { left: -5px; }
+    &::after { inset: 0 -2px; }
+  }
+}
+
+.split-view-y {
+  flex-direction: column;
+
+  &.split-reversed {
+    flex-direction: column-reverse;
+  }
+
+  > .split-handle {
+    height: 1px;
+    border-top-width: 1px;
+    cursor: ns-resize;
+
+    &::before { top: -5px; }
+    &::after { inset: -2px 0; }
+  }
+}
+
+.split-handle.is-junction {
+  cursor: move;
+}

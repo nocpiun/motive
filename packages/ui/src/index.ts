@@ -1,4 +1,8 @@
 export { Component, type ComponentLike, createElement, type IComponent, listen } from "./ui";
+export { SplitView, type SplitPane, type SplitViewOptions } from "./layout/split-view";
+export { Tab, type TabOptions } from "./tabs/tab";
+export { Tabs, type TabsOptions } from "./tabs/tabs";
+export { Tree, type TreeItem, type TreeOptions } from "./tree/tree";
 export { type Anchor, Provider, registerProvider } from "./provider";
 export { Button, type ButtonColor, type ButtonOptions, type ButtonSize, type ButtonVariant } from "./button/button";
 export { ButtonGroup, type ButtonGroupOptions } from "./button/button-group";

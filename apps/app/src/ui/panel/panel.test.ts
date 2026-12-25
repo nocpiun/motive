@@ -81,3 +81,17 @@ it("releases global shortcuts on disposal", () => {
     remove.mockRestore();
   }
 });
+
+it("can display FPS and version in the workbench without moving any controls", () => {
+  const statusTarget = document.createElement("div");
+  const frames = new Emitter<{ fps: number }>();
+  const panel = new Panel(document.body, { statusTarget });
+  panel.linkRenderer({ isPaused: false, onRender: frames.event } as Render);
+  frames.fire({ fps: 48 });
+  expect(statusTarget.textContent).toContain("FPS: 48.00");
+  expect(statusTarget.children).toHaveLength(2);
+  expect(panel.element.querySelectorAll(".panel-toolbar button")).toHaveLength(10);
+  panel.dispose();
+  expect(statusTarget.children).toHaveLength(0);
+  frames.dispose();
+});

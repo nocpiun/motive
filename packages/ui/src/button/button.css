@@ -25,10 +25,11 @@
   color: var(--mt-button-fg);
 
   &-small {
-    --mt-button-height: var(--mt-control-height-small);
-    --mt-button-icon-size: 14px;
+    --mt-button-height: 24px;
+    --mt-button-padding-x: 6px;
     gap: 4px;
-    font-size: 12px;
+    font-size: 13px;
+    font-weight: 400;
   }
 
   &-large {
@@ -118,6 +119,11 @@
   &-outline {
     --mt-button-bg: white;
     border-color: var(--mt-button-stroke);
+  }
+
+  &-small.button-secondary.button-ghost {
+    --mt-button-hover-bg: var(--mt-button-tint-pressed);
+    --mt-button-active-bg: var(--mt-button-pressed);
   }
 
   &:enabled:not([aria-disabled="true"]) {

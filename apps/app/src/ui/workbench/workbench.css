@@ -1,0 +1,297 @@
+.workbench {
+  --mt-split-border: var(--mt-panel-border);
+  --mt-tree-border: var(--mt-panel-border);
+
+  display: grid;
+  grid-template-rows: var(--mt-menu-height) minmax(0, 1fr) 24px;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
+  color: var(--mt-foreground);
+  background-color: var(--mt-panel-bg);
+  font-size: var(--mt-control-font-size);
+  line-height: 20px;
+  user-select: none;
+
+  [hidden] { display: none; }
+}
+
+.wb-menu, .wb-activity, .wb-status {
+  display: flex;
+  align-items: center;
+}
+
+.wb-menu, .wb-activity, .wb-scene > .tabs {
+  border-bottom: 1px solid var(--mt-panel-border);
+}
+
+.wb-menu, .wb-primary, .wb-secondary, .wb-activity, .wb-scene > .tabs, .wb-panel, .wb-status {
+  background-color: var(--mt-panel-bg);
+}
+
+.wb-menu {
+  padding-inline: 10px 5px;
+  gap: 7px;
+
+  nav, .wb-actions {
+    display: flex;
+    align-items: center;
+  }
+
+  nav .button {
+    margin-inline: 0;
+
+    /* Menu commands are still placeholders. */
+    &:disabled {
+      opacity: 1;
+      cursor: default;
+      &:hover { background-color: var(--mt-button-hover-bg); }
+    }
+  }
+
+  .wb-actions { margin-left: auto; }
+
+  @media (width < 640px) {
+    nav { display: none; }
+  }
+}
+
+.wb-primary, .wb-scene, .wb-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.wb-activity, .wb-scene > .tabs {
+  box-sizing: border-box;
+  height: var(--mt-control-height-medium);
+}
+
+.wb-activity {
+  padding-inline: 7px;
+  justify-content: space-between;
+
+  .tabs { align-self: stretch; }
+}
+
+.wb-canvas {
+  min-height: 0;
+  background-color: var(--tw-color-white);
+}
+
+.wb-panel {
+  overflow: hidden;
+
+  > h2 {
+    display: flex;
+    align-items: center;
+    height: var(--mt-control-height-medium);
+    margin: 0;
+    padding-inline: 10px;
+    border-bottom: 1px solid var(--mt-panel-border);
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    box-sizing: border-box;
+
+    .button { margin-left: auto; }
+  }
+
+  .wb-content {
+    overflow: auto;
+    padding: 8px;
+  }
+
+  .wb-row {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    gap: 6px;
+    min-height: var(--mt-control-height-small);
+    padding: 4px 7px;
+    border-radius: var(--mt-control-radius);
+
+    > svg {
+      flex: none;
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .wb-empty {
+    color: var(--mt-foreground-secondary);
+    padding: 8px 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: var(--mt-panel-info-font-size);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-auto-rows: minmax(var(--mt-control-height-medium), auto);
+    align-content: start;
+    align-items: center;
+    column-gap: 10px;
+    margin: 0;
+  }
+
+  dt, dd {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-wrap: anywhere;
+  }
+
+  dd {
+    justify-content: flex-end;
+    margin: 0;
+    color: var(--mt-foreground-secondary);
+    font-family: var(--mt-fonts-mono);
+    font-size: var(--mt-panel-info-font-size);
+  }
+}
+
+.wb-library .wb-content {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  align-content: start;
+
+  [aria-disabled="true"] { color: var(--mt-foreground-disabled); }
+}
+
+.wb-properties {
+  summary {
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker { display: none; }
+    &:hover { background-color: var(--tw-color-gray-200); }
+    &:active { background-color: var(--tw-color-gray-300); }
+    &:focus-visible { outline: var(--mt-focus-ring); }
+  }
+
+  details:not([open]) > summary > svg { transform: rotate(-90deg); }
+  details + details { margin-top: 15px; }
+
+  .form {
+    margin: 5px 7px 0;
+    padding-top: var(--mt-form-row-gap);
+    border-top: 1px solid var(--mt-panel-border);
+  }
+}
+
+.wb-observation dl.wb-content {
+  padding-inline: 15px;
+}
+
+/* Keep the legacy toolbar and object switchers together, even in a narrow center column. */
+.wb-controls {
+  --mt-panel-toolbar-border: var(--mt-panel-border);
+  container-type: size;
+
+  .panel {
+    box-sizing: border-box;
+    height: 100%;
+    border: 0;
+    box-shadow: none;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+
+  .panel-toolbar {
+    flex: none;
+    min-width: max-content;
+  }
+
+  .panel-switcher-container {
+    flex: none;
+    overflow: visible;
+  }
+
+  @container (91px <= height < 132px) {
+    .panel-switcher-container {
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      .button { flex: none; }
+    }
+  }
+
+  @container (height < 91px) {
+    .panel {
+      flex-direction: row;
+      align-items: center;
+      padding-block: 2px;
+    }
+
+    .panel-toolbar {
+      border: 0;
+      padding: 0 5px 0 0;
+      border-right: 1px solid var(--mt-panel-toolbar-border);
+    }
+
+    .panel-switcher-container {
+      display: flex;
+      width: max-content;
+    }
+  }
+
+  @container (width < 390px) {
+    .button-group .button { --mt-button-height: var(--mt-control-height-small); }
+    .panel { padding-inline: 4px; }
+  }
+}
+
+.wb-status {
+  border-top: 1px solid var(--mt-panel-border);
+  padding-inline: 10px;
+  color: var(--mt-foreground-secondary);
+  gap: 20px;
+  font-size: var(--mt-panel-info-font-size);
+  white-space: nowrap;
+
+  > div {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  kbd:last-child { margin-left: 5px; }
+  .wb-resolution span:last-child, .wb-metrics { font-family: var(--mt-fonts-mono); }
+  .wb-metrics { margin-left: auto; gap: 13px; }
+  .wb-metrics span:empty { display: none; }
+
+  @media (width < 520px) {
+    .wb-shortcuts { display: none; }
+  }
+
+  @media (width < 375px) {
+    gap: 10px;
+    .wb-resolution span:first-child { display: none; }
+  }
+}
+
+@media (width < 768px) {
+  .workbench > .split-view-x {
+    > .split-handle { display: none; }
+
+    > aside {
+      position: absolute;
+      inset-block: 0;
+      width: min(320px, 86%);
+      z-index: 5;
+      box-shadow: var(--mt-panel-shadow);
+    }
+
+    .wb-primary { left: 0; }
+    .wb-secondary { right: 0; }
+    .wb-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      background-color: rgb(0 0 0 / .1);
+    }
+  }
+}

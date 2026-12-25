@@ -99,6 +99,15 @@ export class Canvas extends Component<HTMLDivElement, CanvasOptions> implements 
     app.canvas.classList.add("motive-canvas");
     app.renderer.on("resize", onResize);
 
+    // Pixi's resizeTo handles window resizes, but split panes can resize independently.
+    const observer = new ResizeObserver(() => {
+      const { clientWidth, clientHeight } = this._element;
+      if(!clientWidth || !clientHeight) return;
+      if(clientWidth !== app.screen.width || clientHeight !== app.screen.height) app.queueResize();
+    });
+    observer.observe(this._element);
+    this._register({ dispose: () => observer.disconnect() });
+
     // Load assets
     PIXI.Assets.addBundle("fonts", {
       katexRegular: { src: katexRegular.src, data: { family: katexRegular.family } },

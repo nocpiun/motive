@@ -264,7 +264,7 @@
   --mt-control-danger: var(--tw-color-red-600);
   --mt-focus-ring: 2px solid var(--mt-control-primary);
 
-  /* Floating lists */
+  /* Floating lists (context menus and select menus only) */
   --mt-floating-list-padding: 5px;
   --mt-floating-list-gap: 2px;
   --mt-floating-list-border-radius: var(--mt-control-radius);

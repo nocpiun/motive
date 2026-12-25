@@ -36,7 +36,9 @@ import { $ } from "@/common/i18n";
 
 import "./panel.css";
 
-export type PanelOptions = Record<string, never>;
+export interface PanelOptions {
+  statusTarget?: HTMLElement
+}
 
 const defaultOptions: PanelOptions = { };
 
@@ -100,8 +102,13 @@ export class Panel extends Component<HTMLDivElement, PanelOptions> implements IP
 
     const rightSplit = createElement("div", toolbar);
     rightSplit.classList.add("panel-toolbar-right-split");
-    this._fpsLabel = createElement("span", rightSplit);
-    const versionLabel = createElement("span", rightSplit);
+    const status = this._options.statusTarget ?? rightSplit;
+    this._fpsLabel = createElement("span", status);
+    const versionLabel = createElement("span", status);
+    this._register({ dispose: () => {
+      this._fpsLabel.remove();
+      versionLabel.remove();
+    } });
     versionLabel.textContent = getVersionString();
     const toolbarRightGroup = this._register(new ButtonGroup(rightSplit));
     toolbarRightGroup.addButton({ icon: Share, tooltip: $("panel.tooltip.export") }, () => {});

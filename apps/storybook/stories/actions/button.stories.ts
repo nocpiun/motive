@@ -72,6 +72,18 @@ export const States: StoryObj<Args> = {
 };
 
 export const Default: StoryObj<Args> = { name: "Primary" };
+export const SmallToolbar: StoryObj<Args> = {
+  parameters: variantParameters,
+  render: ({ onClick }) => usePreview((host) => {
+    const small = { color: "secondary", variant: "ghost", size: "small", onClick } as const;
+    return [
+      createButton(host, { ...small, text: "文件", icon: "none" }),
+      createButton(host, { ...small, text: "编辑", icon: "none" }),
+      createButton(host, { ...small, text: "新建", icon: "plus" }),
+      createButton(host, { ...small, icon: "settings", tooltip: "设置" })
+    ];
+  })
+};
 export const Secondary: StoryObj<Args> = { args: { ...examples.secondary, color: "secondary" } };
 export const Success: StoryObj<Args> = { args: { ...examples.success, color: "success" } };
 export const Danger: StoryObj<Args> = { args: { ...examples.danger, color: "danger" } };

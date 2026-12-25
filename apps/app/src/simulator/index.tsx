@@ -1,21 +1,10 @@
 import type { ObjectType } from "./object";
 
-import {
-  Box,
-  Circle,
-  Cuboid,
-  Grid2X2,
-  Radius,
-  Shell,
-  Slash,
-  Spline,
-  TriangleRight
-} from "lucide";
-
 import { Disposable } from "@motive/core";
 import { Canvas } from "@/ui/canvas/canvas";
+import { objectTools } from "@/ui/object-tools";
 import { Panel } from "@/ui/panel/panel";
-import { Settings } from "@/common/settings";
+import { Workbench } from "@/ui/workbench/workbench";
 import { $, getLang } from "@/common/i18n";
 import IconLight from "@/assets/icons/icon-light.png";
 import IconDark from "@/assets/icons/icon-dark.png";
@@ -43,24 +32,18 @@ export class Motive extends Disposable {
     document.head.appendChild(<link rel="icon" href={IconLight} media="(prefers-color-scheme: light)" type="image/png"/>);
     document.head.appendChild(<link rel="icon" href={IconDark} media="(prefers-color-scheme: dark)" type="image/png"/>);
 
-    this._canvas = new Canvas(this._root);
+    const workbench = new Workbench(this._root);
+    this._canvas = new Canvas(workbench.canvasHost);
     this._render = new Render(this._canvas);
-
-    this._panel = new Panel(this._root);
-
-    // Layout
-    if(Settings.get().getValue("layout") === "top") this._root.classList.add("layout-reverse");
+    this._panel = new Panel(workbench.controlHost, { statusTarget: workbench.statusHost });
+    const showDimensions = () => workbench.showDimensions(this._canvas.width, this._canvas.height);
+    this._register(this._canvas.onLoad(showDimensions));
+    this._register(this._canvas.onResize(showDimensions));
 
     // Register object switchers
-    this._panel.addObjectSwitcher("ball", $("obj.ball"), Circle, false, true);
-    this._panel.addObjectSwitcher("block", $("obj.block"), Box);
-    this._panel.addObjectSwitcher("board", $("obj.board"), Cuboid, true);
-    this._panel.addObjectSwitcher("slope", $("obj.slope"), TriangleRight, true);
-    this._panel.addObjectSwitcher("rope", $("obj.rope"), Spline, true);
-    this._panel.addObjectSwitcher("pole", $("obj.pole"), Slash, true);
-    this._panel.addObjectSwitcher("spring", $("obj.spring"), Shell, true);
-    this._panel.addObjectSwitcher("arc", $("obj.arc"), Radius, true);
-    this._panel.addObjectSwitcher("fixed", $("obj.fixed"), Grid2X2, true);
+    for(const { id, icon, disabled } of objectTools) {
+      this._panel.addObjectSwitcher(id, $("obj."+ id), icon, disabled, id === this._selectedObjectId);
+    }
 
     // Initialize the control panel
     this._panel.linkRenderer(this._render);
@@ -68,6 +51,7 @@ export class Motive extends Disposable {
     this._register(this._panel);
     this._register(this._render);
     this._register(this._canvas);
+    this._register(workbench);
   }
 
   private _initListeners(): void {
@@ -84,14 +68,6 @@ export class Motive extends Disposable {
 
     this._register(this._canvas.onRefresh(() => {
       this._render.refresh();
-    }));
-
-    this._register(Settings.get().onDidChange(({ key, value }) => {
-      if(key === "layout") {
-        value === "top"
-        ? this._root.classList.add("layout-reverse")
-        : this._root.classList.remove("layout-reverse");
-      }
     }));
   }
 }
