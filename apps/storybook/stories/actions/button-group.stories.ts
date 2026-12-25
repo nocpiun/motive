@@ -1,11 +1,28 @@
 import type { Meta, StoryObj } from "@storybook/html-vite";
 
 import { ButtonGroup, type ButtonGroupOptions } from "@motive/ui";
-import { Box, BrickWall, type IconNode, MousePointer2, Pause, Play, RotateCw, Settings, StepForward } from "lucide";
+import {
+  Box,
+  BrickWall,
+  type IconNode,
+  MousePointer2,
+  Pause,
+  Play,
+  RotateCw,
+  Settings,
+  StepForward
+} from "lucide";
 import { fn } from "storybook/test";
 
 import { usePreview } from "../preview";
-import { buttonArgTypes, buttonColors, buttonSizes, buttonVariants, useVariants, variantParameters } from "../variants";
+import {
+  buttonArgTypes,
+  buttonColors,
+  buttonSizes,
+  buttonVariants,
+  useVariants,
+  variantParameters
+} from "../variants";
 
 type Args = ButtonGroupOptions & {
   onPause: (paused: boolean) => void
@@ -34,7 +51,14 @@ function createGroup(host: HTMLElement, { onPause, onReset, ...options }: Args, 
 
 const meta = {
   title: "Actions/ButtonGroup",
-  args: { disabled: false, color: "secondary", variant: "solid", size: "medium", onPause: fn(), onReset: fn() },
+  args: {
+    disabled: false,
+    color: "secondary",
+    variant: "solid",
+    size: "medium",
+    onPause: fn(),
+    onReset: fn()
+  },
   argTypes: buttonArgTypes,
   render: (args) => usePreview((host) => [createGroup(host, args)])
 } satisfies Meta<Args>;
@@ -44,14 +68,18 @@ export default meta;
 export const Variants: StoryObj<Args> = {
   parameters: variantParameters,
   render: (args) => useVariants(buttonColors, {
-    实心: "solid", 描边: "outline", 幽灵: "ghost"
+    实心: "solid",
+    描边: "outline",
+    幽灵: "ghost"
   } as const, (host, color, variant) => createGroup(host, { ...args, color, variant }, { content: "both" }))
 };
 
 export const Sizes: StoryObj<Args> = {
   parameters: variantParameters,
   render: (args) => useVariants(buttonSizes, {
-    纯文字: "text", 图标与文字: "both", 仅图标: "icons"
+    纯文字: "text",
+    图标与文字: "both",
+    仅图标: "icons"
   } as const, (host, size, content) => createGroup(host, { ...args, size }, { content }))
 };
 
@@ -69,7 +97,9 @@ export const SecondaryComparison: StoryObj<Args> = {
   parameters: variantParameters,
   args: { onTool: fn() },
   render: ({ onTool }) => useVariants(buttonVariants, {
-    "仅 Button": "buttons", "仅 Switcher": "switchers", 混排: "mixed"
+    "仅 Button": "buttons",
+    "仅 Switcher": "switchers",
+    混排: "mixed"
   } as const, (host, variant, composition) => {
     const group = new ButtonGroup(host, { color: "secondary", variant });
     const tools = {

@@ -105,10 +105,12 @@ export class Panel extends Component<HTMLDivElement, PanelOptions> implements IP
     const status = this._options.statusTarget ?? rightSplit;
     this._fpsLabel = createElement("span", status);
     const versionLabel = createElement("span", status);
-    this._register({ dispose: () => {
-      this._fpsLabel.remove();
-      versionLabel.remove();
-    } });
+    this._register({
+      dispose: () => {
+        this._fpsLabel.remove();
+        versionLabel.remove();
+      }
+    });
     versionLabel.textContent = getVersionString();
     const toolbarRightGroup = this._register(new ButtonGroup(rightSplit));
     toolbarRightGroup.addButton({ icon: Share, tooltip: $("panel.tooltip.export") }, () => {});

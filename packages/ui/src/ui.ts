@@ -21,7 +21,9 @@ function append(element: HTMLElement, target: ComponentLike): void {
 }
 
 export function listen<K extends keyof GlobalEventHandlersEventMap>(
-  target: EventTarget, event: K, listener: (e: GlobalEventHandlersEventMap[K]) => void
+  target: EventTarget,
+  event: K,
+  listener: (e: GlobalEventHandlersEventMap[K]) => void
 ): IDisposable {
   target.addEventListener(event, listener as EventListener);
   return { dispose: () => target.removeEventListener(event, listener as EventListener) };

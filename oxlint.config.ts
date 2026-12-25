@@ -50,9 +50,11 @@ export default nocpiun({
     {
       files: ["packages/fonts/**/*"],
       rules: {
-        "no-restricted-imports": ["error", { patterns: [
-          ...isolated, { regex: "^(@motive/|jsx-dom|lucide)", message: "Keep the font package independent." }
-        ] }]
+        "no-restricted-imports": ["error", {
+          patterns: [
+            ...isolated, { regex: "^(@motive/|jsx-dom|lucide)", message: "Keep the font package independent." }
+          ]
+        }]
       }
     },
     {
@@ -76,10 +78,12 @@ export default nocpiun({
     {
       files: ["packages/core/**/*"],
       rules: {
-        "no-restricted-imports": ["error", { patterns: [
-          ...isolated, ...headless,
-          { regex: "^@motive/(core|physics)([/?#]|$)", message: "Core has no workspace dependencies." }
-        ] }]
+        "no-restricted-imports": ["error", {
+          patterns: [
+            ...isolated, ...headless,
+            { regex: "^@motive/(core|physics)([/?#]|$)", message: "Core has no workspace dependencies." }
+          ]
+        }]
       }
     },
     {
@@ -91,29 +95,35 @@ export default nocpiun({
     {
       files: ["packages/ui/**/*"],
       rules: {
-        "no-restricted-imports": ["error", { patterns: [
-          ...boundaries("fonts"), storybook, pixi, appAlias,
-          { regex: "^@motive/physics([/?#]|$)", message: "Pass plain data to UI components." }
-        ] }]
+        "no-restricted-imports": ["error", {
+          patterns: [
+            ...boundaries("fonts"), storybook, pixi, appAlias,
+            { regex: "^@motive/physics([/?#]|$)", message: "Pass plain data to UI components." }
+          ]
+        }]
       }
     },
     {
       files: ["apps/storybook/**/*"],
       rules: {
-        "no-restricted-imports": ["error", { patterns: [
-          ...boundaries("ui"), pixi, appAlias,
-          { regex: "^@motive/(core|fonts|physics)([/?#]|$)", message: "Stories consume the UI package." }
-        ] }]
+        "no-restricted-imports": ["error", {
+          patterns: [
+            ...boundaries("ui"), pixi, appAlias,
+            { regex: "^@motive/(core|fonts|physics)([/?#]|$)", message: "Stories consume the UI package." }
+          ]
+        }]
       }
     },
     {
       files: simulation,
       rules: {
-        "no-restricted-imports": ["error", { patterns: [
-          ...isolated, ...headless,
-          { regex: "(^|/)(ui|common|simulator|motc|style|assets|locales|render|interaction|object|index|colors)([/.?#]|$)" },
-          { regex: "^[.][./]*$" }
-        ] }]
+        "no-restricted-imports": ["error", {
+          patterns: [
+            ...isolated, ...headless,
+            { regex: "(^|/)(ui|common|simulator|motc|style|assets|locales|render|interaction|object|index|colors)([/.?#]|$)" },
+            { regex: "^[.][./]*$" }
+          ]
+        }]
       }
     },
     {
@@ -134,9 +144,11 @@ export default nocpiun({
       files: ["apps/app/src/simulator/render/**/*"],
       excludeFiles: [...simulation, "**/*.test.*"],
       rules: {
-        "no-restricted-imports": ["error", { patterns: [
-          ...boundaries("fonts"), storybook, { regex: "(^|/)ui([/?#]|$)", allowTypeImports: true }
-        ] }]
+        "no-restricted-imports": ["error", {
+          patterns: [
+            ...boundaries("fonts"), storybook, { regex: "(^|/)ui([/?#]|$)", allowTypeImports: true }
+          ]
+        }]
       }
     },
     {

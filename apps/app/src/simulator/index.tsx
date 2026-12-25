@@ -42,7 +42,13 @@ export class Motive extends Disposable {
 
     // Register object switchers
     for(const { id, icon, disabled } of objectTools) {
-      this._panel.addObjectSwitcher(id, $("obj."+ id), icon, disabled, id === this._selectedObjectId);
+      this._panel.addObjectSwitcher(
+        id,
+        $("obj."+ id),
+        icon,
+        disabled,
+        id === this._selectedObjectId
+      );
     }
 
     // Initialize the control panel

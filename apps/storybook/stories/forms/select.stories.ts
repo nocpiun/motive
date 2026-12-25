@@ -25,7 +25,12 @@ function createSelect(host: HTMLElement, { onDidChange, ...options }: Args) {
 const meta = {
   title: "Forms/Select",
   args: {
-    placeholder: "选择语言", size: "medium", width: 220, readOnly: false, disabled: false, onDidChange: fn()
+    placeholder: "选择语言",
+    size: "medium",
+    width: 220,
+    readOnly: false,
+    disabled: false,
+    onDidChange: fn()
   },
   argTypes: {
     ...fieldArgTypes,
@@ -47,7 +52,9 @@ export const Variants: StoryObj<Args> = {
 export const Sizes: StoryObj<Args> = {
   parameters: variantParameters,
   render: (args) => useVariants(fieldArgTypes.size.options, {
-    占位: {}, 已选择: { defaultValue: "zh-cn" }, 窄宽度: { defaultValue: "zh-cn", width: 120 }
+    占位: {},
+    已选择: { defaultValue: "zh-cn" },
+    窄宽度: { defaultValue: "zh-cn", width: 120 }
   }, (host, size, options) => createSelect(host, { ...args, size, ...options }))
 };
 

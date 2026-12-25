@@ -24,7 +24,13 @@ export class ManagerModal extends Modal<ManagerModalData> {
   private _current: ObjectEntry | null = null;
 
   public constructor(target: ComponentLike) {
-    super(target, { closeLabel: $("common.close"), id: "manager", title: $("modal.manager.title"), icon: Box, width: 600 });
+    super(target, {
+      closeLabel: $("common.close"),
+      id: "manager",
+      title: $("modal.manager.title"),
+      icon: Box,
+      width: 600
+    });
 
     this._addFooterButton("save", { text: $("modal.manager.save"), color: "primary", icon: Check }, "right", () => this._save());
     this._addFooterButton("apply", { text: $("modal.manager.apply"), color: "primary", variant: "outline" }, "right", () => this._apply());

@@ -80,7 +80,13 @@ describe("input-component-tests", () => {
 describe("input editing", () => {
   it("applies field options and validates fractional steps without rounding", () => {
     const input = new Input(document.body, {
-      type: "number", minValue: 0, step: .1, size: "small", width: 160, height: 30, ariaLabel: "Gravity"
+      type: "number",
+      minValue: 0,
+      step: .1,
+      size: "small",
+      width: 160,
+      height: 30,
+      ariaLabel: "Gravity"
     });
     expect(input.element.dataset.size).toBe("small");
     expect(input.element.style.width).toBe("160px");

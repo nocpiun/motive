@@ -26,7 +26,13 @@ it("keeps placement and dragging exclusive and detaches shortcuts on disposal", 
   const setMouseMode = vi.fn();
   const renderer = { isPaused: false, onRender: frames.event, setMouseMode } as unknown as Render;
   const panel = new Panel(document.body);
-  const ball = panel.addObjectSwitcher("ball", "Ball", Circle, false, true);
+  const ball = panel.addObjectSwitcher(
+    "ball",
+    "Ball",
+    Circle,
+    false,
+    true
+  );
   const block = panel.addObjectSwitcher("block", "Block", Box);
   const selected = vi.fn();
   panel.onSelectedObjectChange(selected);

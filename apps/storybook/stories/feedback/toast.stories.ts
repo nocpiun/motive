@@ -39,7 +39,10 @@ export const Variants: StoryObj<Args> = {
     const { title, text } = examples[variant];
     const reopen = new Button(host, { text: "重新显示" });
     const toast = new Toast(host, {
-      variant, title: showTitle ? title : undefined, text, closeLabel: "关闭",
+      variant,
+      title: showTitle ? title : undefined,
+      text,
+      closeLabel: "关闭",
       onClose: () => host.replaceChildren(reopen.element)
     });
     host.replaceChildren(toast.element);

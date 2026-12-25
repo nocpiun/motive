@@ -1,15 +1,39 @@
 import {
-  Boxes, ChevronsLeft, ChevronsRight, type IconNode,
-  Layers, PanelLeft, PanelRight, RotateCcw, Settings as SettingsIcon, Shapes
+  Boxes,
+  ChevronsLeft,
+  ChevronsRight,
+  type IconNode,
+  Layers,
+  PanelLeft,
+  PanelRight,
+  RotateCcw,
+  Settings as SettingsIcon,
+  Shapes
 } from "lucide";
 
-import { Button, Component, type ComponentLike, listen, SplitView, Switcher, Tabs } from "@motive/ui";
+import {
+  Button,
+  Component,
+  type ComponentLike,
+  listen,
+  SplitView,
+  Switcher,
+  Tabs
+} from "@motive/ui";
 import iconLight from "@/assets/icons/icon-light.png";
 import { $ } from "@/common/i18n";
 import { Settings } from "@/common/settings";
 import { modalProvider } from "@/ui/modal/modal-provider";
 
-import { defaultLayout, loadLayout, saveLayout, type Sidebar, sidebars, sizes, type View } from "./layout";
+import {
+  defaultLayout,
+  loadLayout,
+  saveLayout,
+  type Sidebar,
+  sidebars,
+  sizes,
+  type View
+} from "./layout";
 import { libraryPanel } from "./panels/library-panel";
 import { observationPanel } from "./panels/observation-panel";
 import { PropertiesPanel } from "./panels/properties-panel";
@@ -52,7 +76,10 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
     </header>);
     for(const name of ["file", "edit", "view", "experiment", "help"]) {
       this._register(new Button(menu, {
-        text: $("workbench."+ name), variant: "ghost", size: "small", disabled: true
+        text: $("workbench."+ name),
+        variant: "ghost",
+        size: "small",
+        disabled: true
       }));
     }
     this._sidebarButtons = {
@@ -67,24 +94,36 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
     const secondary = <aside className="wb-secondary"/> as HTMLElement;
     const middle = <div className="wb-middle"/> as HTMLDivElement;
     this._columns = this._register(new SplitView(this, {
-      axis: "x", main: middle, min: 360,
+      axis: "x",
+      main: middle,
+      min: 360,
       start: { element: primary, label: $("workbench.left"), size: sizes.left, min: 180 },
       end: { element: secondary, label: $("workbench.right"), size: sizes.right, min: 220 }
     }));
     this._columns.element.append(this._backdrop);
     const scenePanel = this._register(new ScenePanel(primary));
     this._scene = this._register(new SplitView(primary, {
-      axis: "y", main: scenePanel.element, min: 128,
+      axis: "y",
+      main: scenePanel.element,
+      min: 128,
       end: { element: snapshotPanel(), label: $("workbench.snapshots"), size: sizes.snapshots, min: 96 }
     }));
     const library = libraryPanel();
     primary.append(library);
     this._views = this._register(new Tabs<View>(activity, { ariaLabel: $("workbench.left") }));
     this._views.addTab({
-      value: "scene", label: $("workbench.scene"), icon: Boxes, iconOnly: true, panel: this._scene.element
+      value: "scene",
+      label: $("workbench.scene"),
+      icon: Boxes,
+      iconOnly: true,
+      panel: this._scene.element
     });
     this._views.addTab({
-      value: "library", label: $("workbench.library"), icon: Shapes, iconOnly: true, panel: library
+      value: "library",
+      label: $("workbench.library"),
+      icon: Shapes,
+      iconOnly: true,
+      panel: library
     });
     this._register(this._views.onDidChange((view) => {
       this._layout.view = view;
@@ -97,14 +136,18 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
     scenes.addTab({ value: "scene", label: $("workbench.scene") + " 1", icon: Layers, panel: this.canvasHost });
     scene.append(this.canvasHost);
     this._center = this._register(new SplitView(middle, {
-      axis: "y", main: scene, min: 220,
+      axis: "y",
+      main: scene,
+      min: 220,
       end: { element: this.controlHost, label: $("workbench.controls"), size: sizes.controls, min: 54 }
     }));
 
     const properties = this._register(new PropertiesPanel(secondary));
     this._button(properties.header, ChevronsRight, "common.close", () => this._toggle("right"));
     this._inspector = this._register(new SplitView(secondary, {
-      axis: "y", main: properties.element, min: 160,
+      axis: "y",
+      main: properties.element,
+      min: 160,
       end: { element: observationPanel(), label: $("workbench.observation"), size: sizes.observation, min: 104 }
     }));
 
@@ -146,7 +189,10 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
 
   private _sidebarButton(host: HTMLElement, glyph: IconNode, side: Sidebar) {
     const button = this._register(new Switcher(host, {
-      ...iconOptions(glyph, "workbench."+ side), variant: "ghost", size: "small", tooltipPosition: "bottom-left"
+      ...iconOptions(glyph, "workbench."+ side),
+      variant: "ghost",
+      size: "small",
+      tooltipPosition: "bottom-left"
     }));
     this._register(button.onDidChange(() => this._toggle(side)));
     return button;
@@ -154,7 +200,10 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
 
   private _button(host: HTMLElement, glyph: IconNode, label: string, action: () => void) {
     const button = this._register(new Button(host, {
-      ...iconOptions(glyph, label), variant: "ghost", size: "small", tooltipPosition: "bottom-left"
+      ...iconOptions(glyph, label),
+      variant: "ghost",
+      size: "small",
+      tooltipPosition: "bottom-left"
     }));
     this._register(button.onClick(action));
   }
@@ -194,7 +243,13 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
   }
 
   private _restore() {
-    const { left, right, snapshots, controls, observation } = this._layout.sizes;
+    const {
+      left,
+      right,
+      snapshots,
+      controls,
+      observation
+    } = this._layout.sizes;
     this._columns.setSize("start", left);
     this._columns.setSize("end", right);
     this._scene.setSize("end", snapshots);

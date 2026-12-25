@@ -10,7 +10,13 @@ type Args = ToggleOptions & { onDidChange: (value: boolean) => void };
 
 const meta = {
   title: "Forms/Toggle",
-  args: { tooltip: "显示 FPS", defaultValue: true, disabled: false, readOnly: false, onDidChange: fn() },
+  args: {
+    tooltip: "显示 FPS",
+    defaultValue: true,
+    disabled: false,
+    readOnly: false,
+    onDidChange: fn()
+  },
   render: ({ onDidChange, ...options }) => usePreview((host) => {
     const control = new Toggle(host, options);
     control.onDidChange(onDidChange);

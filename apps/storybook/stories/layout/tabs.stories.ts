@@ -30,7 +30,9 @@ const meta = {
       panel.style.padding = "10px";
       panel.textContent = item.content;
       tabs.addTab({
-        value: item.value, label: item.label, panel,
+        value: item.value,
+        label: item.label,
+        panel,
         icon: appearance === "text" ? undefined : item.icon,
         iconOnly: appearance === "icon",
         disabled: disabled && item.value === "library"

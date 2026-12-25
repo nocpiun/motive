@@ -1,7 +1,16 @@
 import type { FormFields } from "@motive/ui";
 import type { LocalSettings } from "@/common/settings";
 
-import { ArrowLeftRight, ArrowsUpFromLine, ArrowUpFromLine, BrickWall, Languages, MonitorCog, MoveDown, PanelBottom } from "lucide";
+import {
+  ArrowLeftRight,
+  ArrowsUpFromLine,
+  ArrowUpFromLine,
+  BrickWall,
+  Languages,
+  MonitorCog,
+  MoveDown,
+  PanelBottom
+} from "lucide";
 
 import { getLangList, getLocale } from "@/locales";
 import { $ } from "@/common/i18n";

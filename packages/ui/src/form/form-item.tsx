@@ -20,7 +20,9 @@ function createControl(parent: Element, item: FormField, value: FormValue) {
     default:
       if(item.controlOptions?.type === "number") {
         return new NumberInput(parent, {
-          ...item.controlOptions, ariaLabel: item.name, defaultValue: typeof value === "number" ? value : null
+          ...item.controlOptions,
+          ariaLabel: item.name,
+          defaultValue: typeof value === "number" ? value : null
         });
       }
       return new Input(parent, { ...item.controlOptions, defaultValue: String(value ?? "") });

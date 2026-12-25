@@ -45,7 +45,13 @@ class HoverProvider extends Provider<HoverWidget> implements IHoverProvider {
 
   public createTitleTextHoverWidget(title: string, text: string, anchor: Anchor, position: HoverWidgetPosition) {
     const id = `hover.${generateRandomID()}`;
-    const widget = new HoverWidget(this._providerElement, { title, text, anchor, position, id });
+    const widget = new HoverWidget(this._providerElement, {
+      title,
+      text,
+      anchor,
+      position,
+      id
+    });
 
     this._registerComponent(id, widget);
     return widget;

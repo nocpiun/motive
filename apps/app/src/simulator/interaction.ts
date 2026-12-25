@@ -34,7 +34,13 @@ export class Interaction extends Disposable {
       obj.body.held = true;
       obj.body.velocity = Vector.Zero;
       obj.body.position = position;
-      this._drag = { obj, pointerId: e.pointerId, lastPosition: position, lastTime: e.timeStamp, velocity: Vector.Zero };
+      this._drag = {
+        obj,
+        pointerId: e.pointerId,
+        lastPosition: position,
+        lastTime: e.timeStamp,
+        velocity: Vector.Zero
+      };
     };
     const move = (e: PIXI.FederatedPointerEvent) => {
       const drag = this._drag;
@@ -63,10 +69,12 @@ export class Interaction extends Disposable {
     };
     const cancel = () => this.cancel();
     stage.on("pointerdown", down).on("pointermove", move).on("pointerup", up).on("pointerupoutside", up).on("pointercancel", cancel).on("rightclick", open);
-    this._register({ dispose: () => {
-      this.cancel();
-      stage.off("pointerdown", down).off("pointermove", move).off("pointerup", up).off("pointerupoutside", up).off("pointercancel", cancel).off("rightclick", open);
-    } });
+    this._register({
+      dispose: () => {
+        this.cancel();
+        stage.off("pointerdown", down).off("pointermove", move).off("pointerup", up).off("pointerupoutside", up).off("pointercancel", cancel).off("rightclick", open);
+      }
+    });
   }
 
   public cancel(obj?: CanvasObject) {

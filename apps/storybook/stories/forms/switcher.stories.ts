@@ -11,8 +11,14 @@ type Args = SwitcherOptions & { onDidChange: (value: boolean) => void };
 const meta = {
   title: "Forms/Switcher",
   args: {
-    text: "边界墙", color: "secondary", variant: "solid", size: "medium",
-    defaultValue: true, disabled: false, readOnly: false, onDidChange: fn()
+    text: "边界墙",
+    color: "secondary",
+    variant: "solid",
+    size: "medium",
+    defaultValue: true,
+    disabled: false,
+    readOnly: false,
+    onDidChange: fn()
   },
   argTypes: buttonArgTypes,
   render: ({ onDidChange, ...options }) => usePreview((host) => {

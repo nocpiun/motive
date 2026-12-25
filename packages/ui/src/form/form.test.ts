@@ -1,4 +1,10 @@
-import { describe, expect, expectTypeOf, it, vi } from "vitest";
+import {
+  describe,
+  expect,
+  expectTypeOf,
+  it,
+  vi
+} from "vitest";
 
 import { Form, type FormField, type FormFields } from "./form";
 
@@ -228,7 +234,10 @@ it("reports every error in visual order and restores accessible descriptions on 
   form.registerList({
     name: { name: "Name", required: true },
     mass: {
-      name: "Mass", description: "Positive", unit: "kg", controlOptions: { type: "number" },
+      name: "Mass",
+      description: "Positive",
+      unit: "kg",
+      controlOptions: { type: "number" },
       validator: (mass: number) => mass > 0 ? null : "Too light"
     }
   }, { name: "", mass: 0 });
@@ -281,7 +290,9 @@ it("validates a required select and toggle while ignoring disabled and read-only
   const form = new Form(document.body);
   form.registerList({
     choice: {
-      name: "Choice", type: "select", required: true,
+      name: "Choice",
+      type: "select",
+      required: true,
       controlOptions: { placeholder: "Choose", selections: [{ value: "x", text: "X" }] }
     },
     fixed: { name: "Fixed", type: "toggle", required: true },

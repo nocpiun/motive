@@ -42,8 +42,14 @@ function createGroup(host: HTMLElement, { example, onAction, ...options }: Args)
 const meta = {
   title: "Forms/InputGroup",
   args: {
-    example: "search", size: "medium", width: 200, defaultValue: "小球 A", placeholder: "查找物体",
-    disabled: false, readOnly: false, onAction: fn()
+    example: "search",
+    size: "medium",
+    width: 200,
+    defaultValue: "小球 A",
+    placeholder: "查找物体",
+    disabled: false,
+    readOnly: false,
+    onAction: fn()
   },
   argTypes: {
     ...fieldArgTypes,
@@ -56,13 +62,14 @@ export default meta;
 
 export const Variants: StoryObj<Args> = {
   parameters: variantParameters,
-  render: (args) => useVariants(["search", "button", "icons", "prefix"], controlStates,
-    (host, example, state) => createGroup(host, { ...args, example, ...state }))
+  render: (args) => useVariants(["search", "button", "icons", "prefix"], controlStates,(host, example, state) => createGroup(host, { ...args, example, ...state }))
 };
 export const Sizes: StoryObj<Args> = {
   parameters: variantParameters,
   render: (args) => useVariants(fieldArgTypes.size.options, {
-    图标和按钮: "search", 文字按钮: "button", 两侧按钮: "prefix"
+    图标和按钮: "search",
+    文字按钮: "button",
+    两侧按钮: "prefix"
   } as const, (host, size, example) => createGroup(host, { ...args, size, example }))
 };
 export const SearchField: StoryObj<Args> = {};

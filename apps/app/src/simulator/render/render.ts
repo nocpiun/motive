@@ -41,8 +41,13 @@ export class Render extends Disposable {
         this.container.addChild(this._debug);
       }
 
-      this._interaction = new Interaction(app.stage, this._viewport, this._objects,
-        (obj) => this.deleteObject(obj), () => this.isPaused);
+      this._interaction = new Interaction(
+        app.stage,
+        this._viewport,
+        this._objects,
+        (obj) => this.deleteObject(obj),
+        () => this.isPaused
+      );
       this._interaction.enabled = this._mouseMode;
       this._register(this._interaction);
       this._applySettings();
@@ -67,10 +72,12 @@ export class Render extends Disposable {
       };
       document.addEventListener("visibilitychange", visibility);
       app.ticker.add(tick);
-      this._register({ dispose: () => {
-        document.removeEventListener("visibilitychange", visibility);
-        app.ticker.remove(tick);
-      } });
+      this._register({
+        dispose: () => {
+          document.removeEventListener("visibilitychange", visibility);
+          app.ticker.remove(tick);
+        }
+      });
     }));
   }
 
@@ -113,7 +120,9 @@ export class Render extends Disposable {
   public addObject(type: ObjectType, x: number, y: number, mass = 1, velocity = Vector.Zero) {
     const position = this._viewport.toWorld({ x, y });
     const body = this.simulation.world.addBody({
-      position, mass, velocity,
+      position,
+      mass,
+      velocity,
       shape: type === "ball" ? { type: "circle", radius: .25 } : { type: "box", width: .5, height: .5 }
     });
     const obj = new CanvasObject(body);

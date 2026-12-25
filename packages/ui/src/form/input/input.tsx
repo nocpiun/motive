@@ -34,7 +34,14 @@ export class Input extends FormControl<string, InputOptions, HTMLInputElement> i
   public constructor(target: ComponentLike, options?: InputOptions) {
     super(<input className="input"/> as HTMLInputElement, target, defaultOptions, options);
     const input = this._element;
-    const { type, placeholder, maxLength, minValue, maxValue, step } = this._options;
+    const {
+      type,
+      placeholder,
+      maxLength,
+      minValue,
+      maxValue,
+      step
+    } = this._options;
     configureField(input, this._options);
     input.dataset.type = type;
     input.type = type;

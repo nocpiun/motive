@@ -14,7 +14,13 @@ export class SettingsModal extends Modal {
   private readonly _settings = Settings.get();
 
   public constructor(target: ComponentLike) {
-    super(target, { closeLabel: $("common.close"), id: "settings", title: $("modal.settings.title"), icon: SettingsIcon, height: 524 });
+    super(target, {
+      closeLabel: $("common.close"),
+      id: "settings",
+      title: $("modal.settings.title"),
+      icon: SettingsIcon,
+      height: 524
+    });
 
     this._addFooterButton("save", { text: $("modal.settings.save"), color: "primary", icon: Check }, "right", () => this._save());
     this._addFooterButton("cancel", { text: $("modal.settings.cancel"), variant: "outline" }, "right", () => this.close());

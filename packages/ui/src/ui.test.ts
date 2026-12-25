@@ -1,4 +1,10 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  describe,
+  expect,
+  it,
+  vi
+} from "vitest";
 
 import { Button } from "./button/button";
 import { contextMenuProvider } from "./contextMenu/context-menu-provider";
@@ -160,8 +166,7 @@ describe("component state", () => {
       const select = new Select(document.body, { selections });
       select.openList();
       select.dispose();
-      const menu = contextMenuProvider.createContextMenu([{ text: "Test", subItems: [{ text: "Child" }] }],
-        { x: 0, y: 0 }, "bottom-right");
+      const menu = contextMenuProvider.createContextMenu([{ text: "Test", subItems: [{ text: "Child" }] }],{ x: 0, y: 0 }, "bottom-right");
       menu.element.firstElementChild.dispatchEvent(new MouseEvent("mouseenter"));
       contextMenuProvider.clearContextMenus();
     }

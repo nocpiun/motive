@@ -31,7 +31,13 @@ export class NumberInput extends InputGroup implements IFormControl<number | nul
   private _committed: number | null;
 
   public constructor(target: ComponentLike, options: NumberInputOptions = {}) {
-    const { defaultValue, increment, incrementLabel, decrementLabel, ...field } = options;
+    const {
+      defaultValue,
+      increment,
+      incrementLabel,
+      decrementLabel,
+      ...field
+    } = options;
     super(target, { ...field, type: "number", defaultValue: String(defaultValue ?? "") });
     this._element.classList.add("number-input");
     this._increment = Number.isFinite(increment) && increment > 0 ? increment : 1;

@@ -26,7 +26,12 @@ export class ToastProvider extends Provider<Toast> implements IToastProvider {
 
     const id = `toast.${generateRandomID()}`;
     const toast = new Toast(this._providerElement, {
-      title, text, variant, id, closeLabel: this._closeLabel, onClose: () => this.closeToast()
+      title,
+      text,
+      variant,
+      id,
+      closeLabel: this._closeLabel,
+      onClose: () => this.closeToast()
     });
 
     this._registerComponent(id, toast);

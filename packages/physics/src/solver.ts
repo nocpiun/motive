@@ -35,12 +35,28 @@ export function solveContacts(contacts: Contact[], settings: ContactSettings, dt
     const threshold = ground ? settings.bounceThreshold : 0;
     const target = incoming > threshold ? restitution * incoming : 0;
     const tangent = new Vector(-normal.y, normal.x);
-    return { hit, a, b, mass, tangent, target, separation: initial + hit.penetration };
+    return {
+      hit,
+      a,
+      b,
+      mass,
+      tangent,
+      target,
+      separation: initial + hit.penetration
+    };
   });
 
   for(let pass = 0; pass < maxPasses; pass++) {
     let changed = false;
-    for(const { hit, a, b, mass, tangent, target, separation } of constraints) {
+    for(const {
+      hit,
+      a,
+      b,
+      mass,
+      tangent,
+      target,
+      separation
+    } of constraints) {
       const { normal } = hit;
       const speed = Vector.sub(b?.velocity ?? Vector.Zero, a.velocity).multiply(normal);
       const next = Math.max(0, hit.normalImpulse + mass * (target - speed));

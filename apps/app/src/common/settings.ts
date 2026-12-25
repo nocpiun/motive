@@ -10,7 +10,8 @@ type SettingValue = LocalSettings[keyof LocalSettings];
 type SettingsMap = Record<string, SettingValue>;
 
 export enum SettingsType {
-  LOCAL, SESSION
+  LOCAL,
+  SESSION
 }
 
 function loadSettings<T extends SettingsMap>(storage: Storage, defaults: T): T {

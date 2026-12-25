@@ -32,14 +32,18 @@ const meta = {
     const start = axis === "x" ? "左栏" : "上栏";
     const end = axis === "x" ? "右栏" : "下栏";
     const view = new SplitView(host, {
-      axis, main, min: 120,
+      axis,
+      main,
+      min: 120,
       start: { label: start, element: pane(start), min: 64, size: 144 },
       end: threePanes ? { label: end, element: pane(end), min: 64, size: 160 } : undefined
     });
     view.onResize(onResize);
     if(!nested) return [view];
     const inner = new SplitView(main, {
-      main: pane("主区域", true), min: 96, axis: axis === "x" ? "y" : "x",
+      main: pane("主区域", true),
+      min: 96,
+      axis: axis === "x" ? "y" : "x",
       end: { label: "控制区", element: pane("控制区"), min: 48, size: 88 }
     });
     inner.onResize(onResize);

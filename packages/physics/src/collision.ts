@@ -16,7 +16,15 @@ export interface Contact {
 const tolerance = 1e-10;
 
 function contact(a: Body, b: Contact["b"], normal: Vector, point: Vector, depth: number): Contact {
-  return { a, b, normal, point, penetration: Math.max(depth, 0), normalImpulse: 0, tangentImpulse: 0 };
+  return {
+    a,
+    b,
+    normal,
+    point,
+    penetration: Math.max(depth, 0),
+    normalImpulse: 0,
+    tangentImpulse: 0
+  };
 }
 
 function circles(a: Body, b: Body, dt: number): Contact | null {
@@ -41,7 +49,13 @@ function circles(a: Body, b: Body, dt: number): Contact | null {
   if(normal.isZero()) normal = new Vector(1, 0);
   const center = Vector.sub(a.position, Vector.multiplyScalar(a.velocity, dt * (1 - fraction)));
   const point = Vector.add(center, Vector.multiplyScalar(normal, a.halfWidth));
-  return contact(a, b, normal, point, radius - delta.multiply(normal));
+  return contact(
+    a,
+    b,
+    normal,
+    point,
+    radius - delta.multiply(normal)
+  );
 }
 
 function boxes(a: Body, b: Body, overlapX: number, overlapY: number): Contact {
@@ -55,8 +69,20 @@ function boxes(a: Body, b: Body, overlapX: number, overlapY: number): Contact {
   const top = Math.min(a.position.y + a.halfHeight, b.position.y + b.halfHeight);
   const point = new Vector((left + right) / 2, (bottom + top) / 2);
 
-  if(overlapX < overlapY) return contact(a, b, new Vector(sx, 0), point, overlapX);
-  return contact(a, b, new Vector(0, sy), point, overlapY);
+  if(overlapX < overlapY) return contact(
+    a,
+    b,
+    new Vector(sx, 0),
+    point,
+    overlapX
+  );
+  return contact(
+    a,
+    b,
+    new Vector(0, sy),
+    point,
+    overlapY
+  );
 }
 
 function circleBox(circle: Body, box: Body): Contact | null {
@@ -70,7 +96,13 @@ function circleBox(circle: Body, box: Body): Contact | null {
 
   if(distance > radius + tolerance) return null;
   if(distance > 0) {
-    return contact(circle, box, delta.getUnitVector(), Vector.add(box.position, closest), radius - distance);
+    return contact(
+      circle,
+      box,
+      delta.getUnitVector(),
+      Vector.add(box.position, closest),
+      radius - distance
+    );
   }
 
   // Centre inside the box. Push the circle out through the nearest face.
@@ -79,7 +111,13 @@ function circleBox(circle: Body, box: Body): Contact | null {
   const normal = gapX < gapY ? new Vector(x < 0 ? 1 : -1, 0) : new Vector(0, y < 0 ? 1 : -1);
   const gap = Math.min(gapX, gapY);
   const point = Vector.sub(circle.position, Vector.multiplyScalar(normal, gap));
-  return contact(circle, box, normal, point, radius + gap);
+  return contact(
+    circle,
+    box,
+    normal,
+    point,
+    radius + gap
+  );
 }
 
 export function detectContact(a: Body, b: Body, dt = 0): Contact | null {
@@ -94,7 +132,13 @@ export function detectContact(a: Body, b: Body, dt = 0): Contact | null {
 
   const hit = circleBox(b, a);
   if(!hit) return null;
-  return contact(a, b, Vector.reverse(hit.normal), hit.point, hit.penetration);
+  return contact(
+    a,
+    b,
+    Vector.reverse(hit.normal),
+    hit.point,
+    hit.penetration
+  );
 }
 
 export interface Bounds {
@@ -108,16 +152,40 @@ export function detectBoundaries(body: Body, ground: boolean, bounds: Bounds | n
   const { halfWidth, halfHeight } = body;
 
   if(ground && y <= halfHeight + tolerance) {
-    contacts.push(contact(body, "ground", new Vector(0, -1), new Vector(x, 0), halfHeight - y));
+    contacts.push(contact(
+      body,
+      "ground",
+      new Vector(0, -1),
+      new Vector(x, 0),
+      halfHeight - y
+    ));
   }
   if(!bounds) return;
   if(x <= halfWidth + tolerance) {
-    contacts.push(contact(body, "left", new Vector(-1, 0), new Vector(0, y), halfWidth - x));
+    contacts.push(contact(
+      body,
+      "left",
+      new Vector(-1, 0),
+      new Vector(0, y),
+      halfWidth - x
+    ));
   }
   if(x + halfWidth >= bounds.width - tolerance) {
-    contacts.push(contact(body, "right", new Vector(1, 0), new Vector(bounds.width, y), x + halfWidth - bounds.width));
+    contacts.push(contact(
+      body,
+      "right",
+      new Vector(1, 0),
+      new Vector(bounds.width, y),
+      x + halfWidth - bounds.width
+    ));
   }
   if(y + halfHeight >= bounds.height - tolerance) {
-    contacts.push(contact(body, "ceiling", new Vector(0, 1), new Vector(x, bounds.height), y + halfHeight - bounds.height));
+    contacts.push(contact(
+      body,
+      "ceiling",
+      new Vector(0, 1),
+      new Vector(x, bounds.height),
+      y + halfHeight - bounds.height
+    ));
   }
 }

@@ -1,6 +1,17 @@
 import type { Tool } from "@/simulator/object";
 
-import { Box, Circle, Cuboid, Grid2X2, type IconNode, Radius, Shell, Slash, Spline, TriangleRight } from "lucide";
+import {
+  Box,
+  Circle,
+  Cuboid,
+  Grid2X2,
+  type IconNode,
+  Radius,
+  Shell,
+  Slash,
+  Spline,
+  TriangleRight
+} from "lucide";
 
 // Order also determines the number shortcuts in the control panel.
 export const objectTools: readonly { id: Tool, icon: IconNode, disabled?: boolean }[] = [

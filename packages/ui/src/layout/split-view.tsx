@@ -94,7 +94,14 @@ export class SplitView extends Component<HTMLDivElement, SplitViewOptions> {
       aria-label={label} aria-controls={element.id}
       aria-orientation={this._options.axis === "x" ? "vertical" : "horizontal"}
     /> as HTMLDivElement;
-    const pane = { ...options, side, handle, preferred: size, current: size, max: size };
+    const pane = {
+      ...options,
+      side,
+      handle,
+      preferred: size,
+      current: size,
+      max: size
+    };
     this._panes.push(pane);
     if(side === "start") {
       this._element.append(element, handle);
@@ -125,10 +132,12 @@ export class SplitView extends Component<HTMLDivElement, SplitViewOptions> {
       this._commit(pane, size);
       if(partner) partner.view._commit(partner.pane, partner.pane.size);
     }));
-    this._register({ dispose: () => {
-      targets.delete(handle);
-      partner?.pane.handle.classList.remove("is-junction");
-    } });
+    this._register({
+      dispose: () => {
+        targets.delete(handle);
+        partner?.pane.handle.classList.remove("is-junction");
+      }
+    });
     this._register(listen(handle, "keydown", (event) => {
       const keys = this._options.axis === "x" ? ["ArrowLeft", "ArrowRight"] : ["ArrowUp", "ArrowDown"];
       if(!keys.includes(event.key) || this._cancelDrag) return;

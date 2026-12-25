@@ -17,7 +17,10 @@ console.log(
   + "%cDonate: https://nocp.space/donate\n",
   `font-family: ${codeFont};font-size: 17pt;font-weight: bold;padding: 10px`,
   `font-family: ${codeFont};font-size: 8pt;color: gray`,
-  consoleText, consoleText, consoleText, consoleText
+  consoleText,
+  consoleText,
+  consoleText,
+  consoleText
 );
 
 const root = document.getElementById("root");

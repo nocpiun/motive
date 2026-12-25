@@ -1,4 +1,11 @@
-import type { IObjectScope, IScope, ITimeScope, Properties, Statement, StatementType } from "./types";
+import type {
+  IObjectScope,
+  IScope,
+  ITimeScope,
+  Properties,
+  Statement,
+  StatementType
+} from "./types";
 
 export abstract class Scope implements IScope {
 

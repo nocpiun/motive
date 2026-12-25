@@ -9,7 +9,9 @@ function setup(axis: "x" | "y" = "x") {
   const start = document.createElement("div");
   const end = document.createElement("div");
   view = new SplitView(document.body, {
-    axis, main, min: 200,
+    axis,
+    main,
+    min: 200,
     start: { label: "A", element: start, size: 180, min: 100 },
     end: { label: "B", element: end, size: 160, min: 80 }
   });
@@ -19,10 +21,17 @@ function setup(axis: "x" | "y" = "x") {
   const [first, last] = view.element.querySelectorAll<HTMLElement>("[role=separator]");
   const resize = vi.fn();
   view.onResize(resize);
-  return { start, end, first, last, resize, setLength: (value: number) => {
-    length = value;
-    view.setSize("start", 180);
-  } };
+  return {
+    start,
+    end,
+    first,
+    last,
+    resize,
+    setLength: (value: number) => {
+      length = value;
+      view.setSize("start", 180);
+    }
+  };
 }
 
 afterEach(() => {
@@ -31,7 +40,14 @@ afterEach(() => {
 });
 
 it("reserves the flexible area and restores preferred sizes after compression and hiding", () => {
-  const { start, end, first, last, resize, setLength } = setup();
+  const {
+    start,
+    end,
+    first,
+    last,
+    resize,
+    setLength
+  } = setup();
   expect(first.getAttribute("aria-controls")).toBe(start.id);
   expect(first.getAttribute("aria-orientation")).toBe("vertical");
   expect(first.getAttribute("aria-valuemax")).toBe("238");
@@ -103,7 +119,9 @@ it("cancels a drag without committing and releases capture on disposal", () => {
 it("resizes both panes at a junction and releases the second axis when leaving it", () => {
   const { start, first, resize } = setup();
   const inner = new SplitView(start, {
-    axis: "y", main: document.createElement("div"), min: 120,
+    axis: "y",
+    main: document.createElement("div"),
+    min: 120,
     end: { element: document.createElement("div"), label: "C", size: 150, min: 80 }
   });
   Object.defineProperty(inner.element, "clientHeight", { value: 400 });

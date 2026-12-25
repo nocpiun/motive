@@ -6,7 +6,11 @@ import { NumberInput } from "./number-input";
 describe("NumberInput", () => {
   it("adjusts decimals with ghost buttons and arrow keys without imposing a step on manual edits", () => {
     const field = new NumberInput(document.body, {
-      ariaLabel: "Mass", incrementLabel: "Increase", decrementLabel: "Decrease", defaultValue: .2, increment: .1
+      ariaLabel: "Mass",
+      incrementLabel: "Increase",
+      decrementLabel: "Decrease",
+      defaultValue: .2,
+      increment: .1
     });
     const [minus, plus] = field.element.querySelectorAll("button");
     expect(minus.getAttribute("aria-label")).toBe("Decrease Mass");
@@ -59,7 +63,13 @@ describe("NumberInput", () => {
   });
 
   it.each([.1, "any"] as const)("keeps controls in sync with limits, state and reset (step=%s)", (step) => {
-    const field = new NumberInput(document.body, { step, increment: .1, minValue: 0, maxValue: .2, defaultValue: 0 });
+    const field = new NumberInput(document.body, {
+      step,
+      increment: .1,
+      minValue: 0,
+      maxValue: .2,
+      defaultValue: 0
+    });
     const [minus, plus] = field.element.querySelectorAll("button");
     expect(minus.disabled).toBe(true);
     field.stepDown();

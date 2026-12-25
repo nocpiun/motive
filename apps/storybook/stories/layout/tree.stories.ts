@@ -29,11 +29,13 @@ const meta = {
         children: [
           { label: "说明", icon: file },
           {
-            label: "自由落体", expanded,
+            label: "自由落体",
+            expanded,
             children: [
               { label: "实验步骤", icon: file },
               {
-                label: "测量结果", icon: folder,
+                label: "测量结果",
+                icon: folder,
                 children: [{ label: "高度", icon: file }, { label: "速度", icon: file }]
               }
             ]

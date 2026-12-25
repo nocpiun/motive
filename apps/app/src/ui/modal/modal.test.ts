@@ -1,5 +1,11 @@
 import type { Render } from "@/simulator/render/render";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi
+} from "vitest";
 
 import { Settings } from "@/common/settings";
 import { settingsStorageKey } from "@/common/global";

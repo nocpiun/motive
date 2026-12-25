@@ -23,7 +23,13 @@ export class PropertiesPanel extends Component<HTMLElement, Record<string, never
     };
 
     const settings = Settings.get();
-    const { gravity, wallMode, friction, damping, stableVelocity } = settings.getValues();
+    const {
+      gravity,
+      wallMode,
+      friction,
+      damping,
+      stableVelocity
+    } = settings.getValues();
     const environment = group($("settings.group.environment"));
     environment.registerList({
       gravity: settingsFields.gravity,

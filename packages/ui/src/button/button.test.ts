@@ -1,4 +1,10 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  describe,
+  expect,
+  it,
+  vi
+} from "vitest";
 import { List, Menu } from "lucide";
 
 import { Button } from "./button";
@@ -35,7 +41,10 @@ describe("Button", () => {
 
   it("keeps the original content and prevents clicks and context menus while loading", () => {
     button = new Button(document.body, {
-      text: "Save", icon: Menu, loading: true, contextMenuItems: [{ text: "Save as" }]
+      text: "Save",
+      icon: Menu,
+      loading: true,
+      contextMenuItems: [{ text: "Save as" }]
     });
     const click = vi.fn();
     button.onClick(click);

@@ -22,8 +22,15 @@ function createInput(host: HTMLElement, { onInput, onDidChange, ...options }: Ar
 const meta = {
   title: "Forms/Input",
   args: {
-    type: "text", placeholder: "输入名称", defaultValue: "", disabled: false, readOnly: false,
-    size: "medium", width: 200, onInput: fn(), onDidChange: fn()
+    type: "text",
+    placeholder: "输入名称",
+    defaultValue: "",
+    disabled: false,
+    readOnly: false,
+    size: "medium",
+    width: 200,
+    onInput: fn(),
+    onDidChange: fn()
   },
   argTypes: {
     ...fieldArgTypes,
@@ -49,7 +56,9 @@ export const Variants: StoryObj<Args> = {
 export const Sizes: StoryObj<Args> = {
   parameters: variantParameters,
   render: (args) => useVariants(fieldArgTypes.size.options, {
-    占位: {}, 文本: { defaultValue: "小球 A" }, 数值: { type: "number", defaultValue: "9.8" }
+    占位: {},
+    文本: { defaultValue: "小球 A" },
+    数值: { type: "number", defaultValue: "9.8" }
   } as const, (host, size, options) => createInput(host, { ...args, size, ...options }))
 };
 
@@ -66,6 +75,14 @@ export const Focused: StoryObj<Args> = {
 };
 
 export const Text: StoryObj<Args> = {};
-export const Numeric: StoryObj<Args> = { args: { type: "number", minValue: 0, step: .1, defaultValue: "9.8", placeholder: "m/s²" } };
+export const Numeric: StoryObj<Args> = {
+  args: {
+    type: "number",
+    minValue: 0,
+    step: .1,
+    defaultValue: "9.8",
+    placeholder: "m/s²"
+  }
+};
 export const ReadOnly: StoryObj<Args> = { args: { defaultValue: "小球 A", readOnly: true } };
 export const Disabled: StoryObj<Args> = { args: { defaultValue: "小球 A", disabled: true } };

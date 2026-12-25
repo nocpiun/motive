@@ -15,7 +15,13 @@ let nextId = 0;
 
 export class Tab<T extends string = string> extends Component<HTMLButtonElement, TabOptions<T>> {
   public constructor(target: ComponentLike, options: TabOptions<T>) {
-    const { panel, icon, iconOnly, label, disabled } = options;
+    const {
+      panel,
+      icon,
+      iconOnly,
+      label,
+      disabled
+    } = options;
     const id = "mt-tab-"+ ++nextId;
     const button = <button type="button" className="tab" role="tab" id={id}/> as HTMLButtonElement;
     super(button, target, options);
@@ -40,16 +46,18 @@ export class Tab<T extends string = string> extends Component<HTMLButtonElement,
     panel.setAttribute("aria-labelledby", id);
     button.setAttribute("aria-controls", panel.id);
     this.selected = false;
-    this._register({ dispose: () => {
-      attributes.forEach((name, index) => {
-        const value = previous[index];
-        if(value === null) {
-          panel.removeAttribute(name);
-        } else {
-          panel.setAttribute(name, value);
-        }
-      });
-    } });
+    this._register({
+      dispose: () => {
+        attributes.forEach((name, index) => {
+          const value = previous[index];
+          if(value === null) {
+            panel.removeAttribute(name);
+          } else {
+            panel.setAttribute(name, value);
+          }
+        });
+      }
+    });
   }
 
   public get value() {

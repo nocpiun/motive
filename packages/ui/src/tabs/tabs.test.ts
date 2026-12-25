@@ -1,5 +1,11 @@
 import { Boxes } from "lucide";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  expect,
+  it,
+  vi
+} from "vitest";
 
 import { Tabs } from "./tabs";
 
@@ -84,7 +90,13 @@ it("names icon tabs and restores the caller's panel on disposal", () => {
   panel.setAttribute("role", "region");
   panel.hidden = true;
   host.append(panel);
-  const options = { value: "scene", label: "Scene", panel, icon: Boxes, iconOnly: true };
+  const options = {
+    value: "scene",
+    label: "Scene",
+    panel,
+    icon: Boxes,
+    iconOnly: true
+  };
   const { element } = tabs.addTab(options);
   expect(element.getAttribute("aria-label")).toBe("Scene");
   expect(element.textContent).toBe("");

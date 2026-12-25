@@ -88,11 +88,13 @@ export class Canvas extends Component<HTMLDivElement, CanvasOptions> implements 
     const onResize = () => this._onResize.fire();
     const onClick = (event: PIXI.FederatedPointerEvent) => this._onClick.fire(event);
     // Late registration destroys Pixi immediately if the canvas closed during init.
-    this._register({ dispose: () => {
-      app.renderer.off("resize", onResize);
-      app.stage.off("click", onClick);
-      app.destroy(true, { children: true });
-    } });
+    this._register({
+      dispose: () => {
+        app.renderer.off("resize", onResize);
+        app.stage.off("click", onClick);
+        app.destroy(true, { children: true });
+      }
+    });
     if(this._isDisposed) return;
 
     this._element.appendChild(app.canvas);

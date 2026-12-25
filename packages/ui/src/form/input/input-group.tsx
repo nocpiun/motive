@@ -43,7 +43,9 @@ export class InputGroup extends Component<HTMLDivElement, InputOptions> {
   }
 
   public addButton(
-    options: InputGroupButtonOptions, onClick?: Listener<MouseEvent>, position: InputGroupPosition = "end"
+    options: InputGroupButtonOptions,
+    onClick?: Listener<MouseEvent>,
+    position: InputGroupPosition = "end"
   ): Omit<Button, "variant" | "dispose"> {
     const button = this._register(new Button(this, { ...options, size: this._options.size ?? "medium", variant: "ghost" }));
     if(position === "start") this._element.insertBefore(button.element, this.input.element);

@@ -53,7 +53,9 @@ export class Select extends FormControl<string | null, SelectOptions, HTMLDivEle
     ) as HTMLDivElement;
     super(
       <div className="select">{trigger}{list}</div> as HTMLDivElement,
-      target, { selections: [], placeholder: "" }, options
+      target,
+      { selections: [], placeholder: "" },
+      options
     );
 
     this._trigger = trigger;

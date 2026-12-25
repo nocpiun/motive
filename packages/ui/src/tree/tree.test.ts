@@ -33,7 +33,8 @@ it("preserves nested disclosure states independently of sibling branches", () =>
     ariaLabel: "Groups",
     items: [
       {
-        label: "Parent", expanded: true,
+        label: "Parent",
+        expanded: true,
         children: [{ label: "Child", icon: Folder, children: [{ label: "Leaf" }] }]
       },
       { label: "Sibling", expanded: false, children: [{ label: "Other" }] }

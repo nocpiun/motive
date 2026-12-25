@@ -17,14 +17,29 @@ interface Args {
 }
 
 class ExampleModal extends Modal {
-  public constructor(host: HTMLElement, { kind, title, message, width, height, onConfirm, onDiscard }: Args) {
+  public constructor(host: HTMLElement, {
+    kind,
+    title,
+    message,
+    width,
+    height,
+    onConfirm,
+    onDiscard
+  }: Args) {
     const actions = {
       information: { icon: Info, text: "知道了", color: "primary" },
       confirmation: { icon: RotateCw, text: "重置", color: "danger" },
       unsaved: { icon: Save, text: "保存", color: "primary" }
     } as const;
     const { icon, text, color } = actions[kind];
-    super(host, { id: kind, icon, closeLabel: "关闭", title, width, height });
+    super(host, {
+      id: kind,
+      icon,
+      closeLabel: "关闭",
+      title,
+      width,
+      height
+    });
     this._container.style.whiteSpace = "pre-line";
     this._container.textContent = message;
     this._addFooterButton("confirm", { text, color }, "right", () => {
@@ -44,8 +59,12 @@ class ExampleModal extends Modal {
 const meta = {
   title: "Feedback/Modal",
   args: {
-    kind: "confirmation", title: "重置实验", message: "确定要恢复所有物体的初始位置吗？",
-    width: 360, height: 170, onConfirm: fn()
+    kind: "confirmation",
+    title: "重置实验",
+    message: "确定要恢复所有物体的初始位置吗？",
+    width: 360,
+    height: 170,
+    onConfirm: fn()
   },
   argTypes: { kind: { control: false } },
   render: (args) => usePreview((host) => {
@@ -66,14 +85,21 @@ export const Information: StoryObj<Args> = {
 
 export const SplitFooter: StoryObj<Args> = {
   args: {
-    kind: "unsaved", title: "关闭实验", message: "当前实验有未保存的更改，关闭前要保存吗？",
-    width: 420, height: 190, onDiscard: fn()
+    kind: "unsaved",
+    title: "关闭实验",
+    message: "当前实验有未保存的更改，关闭前要保存吗？",
+    width: 420,
+    height: 190,
+    onDiscard: fn()
   }
 };
 
 export const Scrollable: StoryObj<Args> = {
   args: {
-    kind: "information", title: "自由落体实验", width: 400, height: 260,
+    kind: "information",
+    title: "自由落体实验",
+    width: 400,
+    height: 260,
     message: [
       "实验目标",
       "观察小球从静止开始下落的过程，比较不同重力加速度下小球到达地面的时间。",

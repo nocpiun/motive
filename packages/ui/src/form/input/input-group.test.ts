@@ -1,5 +1,11 @@
 import { Search, X } from "lucide";
-import { describe, expect, expectTypeOf, it, vi } from "vitest";
+import {
+  describe,
+  expect,
+  expectTypeOf,
+  it,
+  vi
+} from "vitest";
 
 import { InputGroup, type InputGroupButtonOptions } from "./input-group";
 

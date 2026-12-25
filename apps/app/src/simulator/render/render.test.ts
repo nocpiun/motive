@@ -24,7 +24,14 @@ function setup() {
     stage.destroy();
   };
   cleanups.push(cleanup);
-  return { render, stage, ticker, world: render.simulation.world, canvas, resize };
+  return {
+    render,
+    stage,
+    ticker,
+    world: render.simulation.world,
+    canvas,
+    resize
+  };
 }
 
 const cleanups: (() => void)[] = [];
@@ -51,7 +58,13 @@ describe("Pixi simulation adapter", () => {
   });
 
   it("can draw, resize and edit a paused scene without advancing it", () => {
-    const { render, ticker, world, resize, canvas } = setup();
+    const {
+      render,
+      ticker,
+      world,
+      resize,
+      canvas
+    } = setup();
     render.pause();
     const block = render.addObject("block", 400, 400);
     const position = block.body.position;
@@ -97,7 +110,13 @@ describe("Pixi simulation adapter", () => {
     const ball = render.addObject("ball", 120, 100);
     render.setMouseMode(true);
     const drag = (event: string, x: number, timeStamp: number) => {
-      stage.emit(event, { target: ball.obj, global: { x, y: 100 }, pointerId: 1, button: 0, timeStamp });
+      stage.emit(event, {
+        target: ball.obj,
+        global: { x, y: 100 },
+        pointerId: 1,
+        button: 0,
+        timeStamp
+      });
     };
     drag("pointerdown", 120, 0);
     drag("pointermove", 125, 0);

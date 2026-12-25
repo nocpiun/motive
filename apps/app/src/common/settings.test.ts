@@ -1,4 +1,11 @@
-import { beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
+import {
+  beforeEach,
+  describe,
+  expect,
+  expectTypeOf,
+  it,
+  vi
+} from "vitest";
 
 import defaultLocalSettings from "@/assets/default-local-settings";
 import { settingsStorageKey } from "./global";
@@ -25,7 +32,12 @@ describe("settings values", () => {
 
   it("reads earlier numeric strings, fills missing values and ignores unrelated keys", async () => {
     localStorage.setItem(settingsStorageKey, JSON.stringify({
-      gravity: "9.8", friction: 0, fps: false, language: "en-us", damping: " ", unknown: true
+      gravity: "9.8",
+      friction: 0,
+      fps: false,
+      language: "en-us",
+      damping: " ",
+      unknown: true
     }));
     const { Settings } = await import("./settings");
     const settings = Settings.get();
@@ -33,7 +45,11 @@ describe("settings values", () => {
     expectTypeOf(settings.getValue("gravity")).toEqualTypeOf<number>();
     expectTypeOf(settings.getValue("fps")).toEqualTypeOf<boolean>();
     expect(settings.getValues()).toStrictEqual({
-      ...defaultLocalSettings, gravity: 9.8, friction: 0, fps: false, language: "en-us"
+      ...defaultLocalSettings,
+      gravity: 9.8,
+      friction: 0,
+      fps: false,
+      language: "en-us"
     });
   });
 

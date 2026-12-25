@@ -6,7 +6,13 @@ import { createFormGroup, type FormGroupOptions } from "./form-group";
 
 import "./form.css";
 
-export type { FormField, FormFields, FormValidationMessages, FormValue, FormValues } from "./form-field";
+export type {
+  FormField,
+  FormFields,
+  FormValidationMessages,
+  FormValue,
+  FormValues
+} from "./form-field";
 export type { FormGroupOptions };
 
 export interface FormOptions {

@@ -1,6 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/html-vite";
 
-import { Button, Form, type FormFields, type FormGroupOptions, type FormOptions, type FormValues, Modal } from "@motive/ui";
+import {
+  Button,
+  Form,
+  type FormFields,
+  type FormGroupOptions,
+  type FormOptions,
+  type FormValues,
+  Modal
+} from "@motive/ui";
 import { BrickWall, Languages, PanelBottom, Settings } from "lucide";
 import { expect, fn } from "storybook/test";
 
@@ -23,13 +31,16 @@ const groups: FormGroupOptions[] = [
 function registerExample(form: Form, { example, gravity, walls }: Args): void {
   const display = {
     language: {
-      name: "语言", description: "更改后需要刷新页面", type: "select",
+      name: "语言",
+      description: "更改后需要刷新页面",
+      type: "select",
       controlOptions: {
         selections: [{ value: "zh-cn", text: "简体中文（中国大陆）" }, { value: "en-us", text: "English" }]
       }
     },
     layout: {
-      name: "面板布局", type: "select",
+      name: "面板布局",
+      type: "select",
       controlOptions: { selections: [{ value: "top", text: "靠上" }, { value: "bottom", text: "靠下" }] }
     },
     fps: { name: "显示 FPS", type: "toggle" }
@@ -80,24 +91,40 @@ function registerExample(form: Form, { example, gravity, walls }: Args): void {
     case "grouped":
       return form.registerList(
         { ...display, ...environment },
-        { language, layout, fps: true, walls, gravity, friction, velocity }
+        {
+          language,
+          layout,
+          fps: true,
+          walls,
+          gravity,
+          friction,
+          velocity
+        }
       );
     case "validation":
       return form.registerList({
         name: { name: "名称", required: true, controlOptions: { placeholder: "输入物体名称" } },
         shape: {
-          name: "形状", type: "select", required: true,
+          name: "形状",
+          type: "select",
+          required: true,
           controlOptions: {
             placeholder: "选择形状",
             selections: [{ value: "ball", text: "小球" }, { value: "block", text: "木块" }]
           }
         },
         mass: {
-          name: "质量", symbol: "m", unit: "kg", required: true, controlOptions: { type: "number" },
+          name: "质量",
+          symbol: "m",
+          unit: "kg",
+          required: true,
+          controlOptions: { type: "number" },
           validator: (value: number) => value > 0 ? null : "质量必须大于 0"
         },
         damping: {
-          name: "恢复系数", description: "取值范围为 0 到 1", required: true,
+          name: "恢复系数",
+          description: "取值范围为 0 到 1",
+          required: true,
           controlOptions: { type: "number", minValue: 0, maxValue: 1, step: 0.1 }
         }
       }, { name: "", shape: null, mass: 0, damping: 1.2 });
@@ -114,7 +141,13 @@ const messages = {
 
 class FormModal extends Modal {
   public constructor(host: HTMLElement, args: Args) {
-    super(host, { id: "form-preview", title: "设置", icon: Settings, closeLabel: "关闭", width: args.width });
+    super(host, {
+      id: "form-preview",
+      title: "设置",
+      icon: Settings,
+      closeLabel: "关闭",
+      width: args.width
+    });
     const form = this._register(new Form(this._container, { layout: args.layout, groups, messages }));
     this._register(this.onShow(() => registerExample(form, args)));
     this._register(this.onClose(() => form.unregisterList()));
@@ -128,7 +161,14 @@ class FormModal extends Modal {
 
 const meta = {
   title: "Forms/Form",
-  args: { example: "parameters", layout: "auto", width: 420, gravity: 9.8, walls: true, onSubmit: fn() },
+  args: {
+    example: "parameters",
+    layout: "auto",
+    width: 420,
+    gravity: 9.8,
+    walls: true,
+    onSubmit: fn()
+  },
   argTypes: {
     example: { control: false },
     layout: { control: "radio", options: ["auto", "horizontal", "vertical"] },

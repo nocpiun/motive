@@ -5,9 +5,21 @@ import { Check, Plus, Settings, Trash2 } from "lucide";
 import { fn } from "storybook/test";
 
 import { usePreview } from "../preview";
-import { buttonArgTypes, buttonColors, buttonSizes, useVariants, variantParameters } from "../variants";
+import {
+  buttonArgTypes,
+  buttonColors,
+  buttonSizes,
+  useVariants,
+  variantParameters
+} from "../variants";
 
-const icons = { none: undefined, check: Check, plus: Plus, settings: Settings, trash: Trash2 };
+const icons = {
+  none: undefined,
+  check: Check,
+  plus: Plus,
+  settings: Settings,
+  trash: Trash2
+};
 const examples = {
   primary: { text: "新建", icon: "plus" },
   secondary: { text: "设置", icon: "settings" },
@@ -29,8 +41,14 @@ function createButton(host: HTMLElement, { icon, onClick, ...options }: Args) {
 const meta = {
   title: "Actions/Button",
   args: {
-    ...examples.primary, color: "primary", variant: "solid", size: "medium",
-    disabled: false, loading: false, tooltip: "", onClick: fn()
+    ...examples.primary,
+    color: "primary",
+    variant: "solid",
+    size: "medium",
+    disabled: false,
+    loading: false,
+    tooltip: "",
+    onClick: fn()
   },
   argTypes: {
     ...buttonArgTypes,
@@ -44,7 +62,9 @@ export default meta;
 export const Variants: StoryObj<Args> = {
   parameters: variantParameters,
   render: ({ onClick }) => useVariants(buttonColors, {
-    实心: "solid", 描边: "outline", 幽灵: "ghost"
+    实心: "solid",
+    描边: "outline",
+    幽灵: "ghost"
   } as const, (host, color, variant) => createButton(host, { ...examples[color], color, variant, onClick }))
 };
 
@@ -67,7 +87,13 @@ export const States: StoryObj<Args> = {
     仅图标加载: { text: "", loading: true }
   }, (host, color, options) => {
     const example = examples[color];
-    return createButton(host, { ...example, color, tooltip: options.text === "" ? example.text : "", ...options, onClick });
+    return createButton(host, {
+      ...example,
+      color,
+      tooltip: options.text === "" ? example.text : "",
+      ...options,
+      onClick
+    });
   })
 };
 

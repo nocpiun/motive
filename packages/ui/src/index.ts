@@ -1,17 +1,41 @@
-export { Component, type ComponentLike, createElement, type IComponent, listen } from "./ui";
+export {
+  Component,
+  type ComponentLike,
+  createElement,
+  type IComponent,
+  listen
+} from "./ui";
 export { SplitView, type SplitPane, type SplitViewOptions } from "./layout/split-view";
 export { Tab, type TabOptions } from "./tabs/tab";
 export { Tabs, type TabsOptions } from "./tabs/tabs";
 export { Tree, type TreeItem, type TreeOptions } from "./tree/tree";
 export { type Anchor, Provider, registerProvider } from "./provider";
-export { Button, type ButtonColor, type ButtonOptions, type ButtonSize, type ButtonVariant } from "./button/button";
+export {
+  Button,
+  type ButtonColor,
+  type ButtonOptions,
+  type ButtonSize,
+  type ButtonVariant
+} from "./button/button";
 export { ButtonGroup, type ButtonGroupOptions } from "./button/button-group";
 export { Switcher, type SwitcherOptions } from "./switcher/switcher";
 export { Toggle, type ToggleOptions } from "./toggle/toggle";
-export { type FieldOptions, type FieldSize, FormControl, type FormControlOptions, type IFormControl } from "./form/control";
 export {
-  Form, type FormField, type FormFields, type FormGroupOptions, type FormOptions,
-  type FormValidationMessages, type FormValue, type FormValues
+  type FieldOptions,
+  type FieldSize,
+  FormControl,
+  type FormControlOptions,
+  type IFormControl
+} from "./form/control";
+export {
+  Form,
+  type FormField,
+  type FormFields,
+  type FormGroupOptions,
+  type FormOptions,
+  type FormValidationMessages,
+  type FormValue,
+  type FormValues
 } from "./form/form";
 export { Input, type InputOptions } from "./form/input/input";
 export { InputGroup, type InputGroupButtonOptions, type InputGroupPosition } from "./form/input/input-group";

@@ -76,11 +76,13 @@ class ContextMenuProvider extends Provider<ContextMenu> implements IContextMenuP
 
       menu.setPosition(`${a}-${b}`);
     });
-    return { dispose: () => {
-      listener.dispose();
-      if(menuId && this._components.has(menuId)) this._removeComponent(menuId);
-      menuId = null;
-    } };
+    return {
+      dispose: () => {
+        listener.dispose();
+        if(menuId && this._components.has(menuId)) this._removeComponent(menuId);
+        menuId = null;
+      }
+    };
   }
 
   public clearContextMenus() {
