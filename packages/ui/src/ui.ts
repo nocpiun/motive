@@ -35,14 +35,18 @@ export function listen<K extends keyof GlobalEventHandlersEventMap>(
  *
  * A component can be registered to a `Provider`.
  */
-export abstract class Component<E extends HTMLElement = HTMLElement, O = any> extends Disposable implements IComponent<E> {
-  protected _options: O;
+export abstract class Component<E extends HTMLElement = HTMLElement, O = unknown> extends Disposable implements IComponent<E> {
+  protected readonly _options: O;
 
-  // events
-  private _onHover = new Emitter<MouseEvent>();
-  private _onUnhover = new Emitter<MouseEvent>();
+  private readonly _onHover = this._register(new Emitter<MouseEvent>());
+  private readonly _onUnhover = this._register(new Emitter<MouseEvent>());
 
-  protected constructor(protected _element: E, target: ComponentLike, defaultOptions: O, options?: O) {
+  protected constructor(
+    protected _element: E,
+    target: ComponentLike,
+    defaultOptions: O,
+    options?: O
+  ) {
     super();
 
     this._options = { ...defaultOptions, ...options };
@@ -52,8 +56,6 @@ export abstract class Component<E extends HTMLElement = HTMLElement, O = any> ex
 
     this._register(listen(this._element, "mouseenter", (e) => this._onHover.fire(e)));
     this._register(listen(this._element, "mouseleave", (e) => this._onUnhover.fire(e)));
-    this._register(this._onHover);
-    this._register(this._onUnhover);
   }
 
   public get element(): E {
@@ -84,7 +86,10 @@ export abstract class Component<E extends HTMLElement = HTMLElement, O = any> ex
  *
  * @returns The new element
  */
-export function createElement<K extends keyof HTMLElementTagNameMap>(tagName: K, target: ComponentLike): HTMLElementTagNameMap[K] {
+export function createElement<K extends keyof HTMLElementTagNameMap>(
+  tagName: K,
+  target: ComponentLike
+): HTMLElementTagNameMap[K] {
   const elem = document.createElement(tagName);
   append(elem, target);
 

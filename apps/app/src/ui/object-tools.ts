@@ -13,8 +13,14 @@ import {
   TriangleRight
 } from "lucide";
 
+interface ObjectTool {
+  id: Tool
+  icon: IconNode
+  disabled?: boolean
+}
+
 // Order also determines the number shortcuts in the control panel.
-export const objectTools: readonly { id: Tool, icon: IconNode, disabled?: boolean }[] = [
+export const objectTools: readonly ObjectTool[] = [
   { id: "ball", icon: Circle },
   { id: "block", icon: Box },
   { id: "board", icon: Cuboid, disabled: true },

@@ -62,7 +62,11 @@ export default meta;
 
 export const Variants: StoryObj<Args> = {
   parameters: variantParameters,
-  render: (args) => useVariants(["search", "button", "icons", "prefix"], controlStates,(host, example, state) => createGroup(host, { ...args, example, ...state }))
+  render: (args) => useVariants(
+    ["search", "button", "icons", "prefix"],
+    controlStates,
+    (host, example, state) => createGroup(host, { ...args, example, ...state })
+  )
 };
 export const Sizes: StoryObj<Args> = {
   parameters: variantParameters,

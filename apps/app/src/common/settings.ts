@@ -3,6 +3,7 @@ import { Emitter } from "@motive/core";
 import defaultLocalSettings from "@/assets/default-local-settings";
 import defaultSessionSettings from "@/assets/default-session-settings";
 import { getLangList } from "@/locales";
+
 import { settingsStorageKey } from "./global";
 
 export type LocalSettings = typeof defaultLocalSettings;
@@ -106,7 +107,9 @@ export class Settings {
   public setValues(values: SettingsMap, type: SettingsType): void;
   public setValues(values: SettingsMap, type: SettingsType = SettingsType.LOCAL) {
     const [storage, settings] = this._useSettings(type);
-    const changes = Object.entries(values).filter(([key, value]) => Object.hasOwn(settings, key) && settings[key] !== value);
+    const changes = Object.entries(values).filter(([key, value]) => (
+      Object.hasOwn(settings, key) && settings[key] !== value
+    ));
     if(!changes.length) return;
 
     const patch = Object.fromEntries(changes);

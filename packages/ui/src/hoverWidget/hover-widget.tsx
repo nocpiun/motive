@@ -30,51 +30,54 @@ export interface IHoverWidget extends IComponent {
 }
 
 export class HoverWidget extends Component<HTMLDivElement, HoverWidgetOptions> implements IHoverWidget {
+  private readonly _content = <span className="hover-widget-content"/> as HTMLSpanElement;
+  private _title?: HTMLHeadingElement;
 
-  public constructor(target: ComponentLike, _options: HoverWidgetOptions) {
+  public constructor(target: ComponentLike, options: HoverWidgetOptions) {
     super(
-      (
-        <div className="hover-widget" data-position={_options.position}>
-          {_options.title && <h1 id="hover-widget-title">{_options.title}</h1>}
-          <span id="hover-widget-content">{_options.text}</span>
-        </div>
-      ) as HTMLDivElement,
+      <div className="hover-widget" data-position={options.position}/> as HTMLDivElement,
       target,
       defaultOptions,
-      _options
+      options
     );
 
-    if(this._options.id) this._element.id = this._options.id;
+    if(options.id) this._element.id = options.id;
+    this._content.textContent = options.text;
+    this._element.append(this._content);
+    if(options.title) this._setTitle(options.title);
 
-    const width = this._element.clientWidth;
-    const height = this._element.clientHeight;
+    this._updatePosition();
+    this._element.style.opacity = "1";
+  }
 
-    switch(this._options.position) {
-      case "top-left":
-        this._element.style.left = (this._options.anchor.x - width) +"px";
-        this._element.style.top = (this._options.anchor.y - height) +"px";
-        break;
-      case "top-right":
-        this._element.style.left = this._options.anchor.x +"px";
-        this._element.style.top = (this._options.anchor.y - height) +"px";
-        break;
-      case "bottom-left":
-        this._element.style.left = (this._options.anchor.x - width) +"px";
-        this._element.style.top = this._options.anchor.y +"px";
-        break;
-      case "bottom-right":
-        this._element.style.left = this._options.anchor.x +"px";
-        this._element.style.top = this._options.anchor.y +"px";
-        break;
+  private _updatePosition() {
+    const { anchor, position } = this._options;
+    const { clientWidth, clientHeight } = this._element;
+    const x = position.endsWith("left") ? anchor.x - clientWidth : anchor.x;
+    const y = position.startsWith("top") ? anchor.y - clientHeight : anchor.y;
+
+    this._element.style.left = x + "px";
+    this._element.style.top = y + "px";
+  }
+
+  private _setTitle(title: string) {
+    if(!title) {
+      this._title?.remove();
+      this._title = undefined;
+      return;
     }
 
-    // Appearing animation
-    this._element.style.opacity = "1";
+    if(!this._title) {
+      this._title = <h1 className="hover-widget-title"/> as HTMLHeadingElement;
+      this._element.prepend(this._title);
+    }
+    this._title.textContent = title;
   }
 
   public set title(title: string) {
     this._options.title = title;
-    this._element.querySelector("#hover-widget-title")!.textContent = title;
+    this._setTitle(title);
+    this._updatePosition();
   }
 
   public get title(): string {
@@ -83,7 +86,8 @@ export class HoverWidget extends Component<HTMLDivElement, HoverWidgetOptions> i
 
   public set text(text: string) {
     this._options.text = text;
-    this._element.querySelector("#hover-widget-content")!.textContent = text;
+    this._content.textContent = text;
+    this._updatePosition();
   }
 
   public get text(): string {

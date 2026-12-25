@@ -32,18 +32,18 @@
   opacity: 0;
   z-index: 3000;
 
-  &:has(#hover-widget-title) {
+  &:has(.hover-widget-title) {
     padding: 6px 10px;
     padding-bottom: 10px;
   }
 
-  h1#hover-widget-title {
+  h1.hover-widget-title {
     margin: 0;
     font-size: 11pt;
     white-space: pre-wrap;
   }
 
-  span#hover-widget-content {
+  span.hover-widget-content {
     font-size: 9.4pt;
     white-space: pre-wrap;
   }

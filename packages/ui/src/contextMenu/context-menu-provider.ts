@@ -1,5 +1,6 @@
 import { generateRandomID, type IDisposable } from "@motive/core";
 
+import { hoverProvider } from "../hoverWidget/hover-provider";
 import { type Anchor, Provider, registerProvider } from "../provider";
 import { type ComponentLike, listen } from "../ui";
 
@@ -13,7 +14,11 @@ export interface IContextMenuProvider extends IDisposable {
    * @param anchor The anchor point of the context menu
    * @param position The position of the context menu
    */
-  createContextMenu(items: ContextMenuItemInfo[], anchor: Anchor, position: ContextMenuPosition): ContextMenu
+  createContextMenu(
+    items: ContextMenuItemInfo[],
+    anchor: Anchor,
+    position: ContextMenuPosition
+  ): ContextMenu
   /**
    * Register a new context menu to an element or a component
    *
@@ -33,9 +38,21 @@ class ContextMenuProvider extends Provider<ContextMenu> implements IContextMenuP
     super("context-menu-provider");
   }
 
-  public createContextMenu(items: ContextMenuItemInfo[], anchor: Anchor, position: ContextMenuPosition) {
+  public createContextMenu(
+    items: ContextMenuItemInfo[],
+    anchor: Anchor,
+    position: ContextMenuPosition
+  ) {
+    // A focused button's tooltip would otherwise consume Escape before the menu.
+    hoverProvider.clearHoverWidgets();
+
     const id = `context-menu.${generateRandomID()}`;
-    const menu = new ContextMenu(this._providerElement, { items, anchor, position, id });
+    const menu = new ContextMenu(this._providerElement, {
+      items,
+      anchor,
+      position,
+      id
+    });
 
     this._registerComponent(id, menu);
     return menu;
@@ -53,28 +70,13 @@ class ContextMenuProvider extends Provider<ContextMenu> implements IContextMenuP
 
       this.clearContextMenus();
 
-      type TopOrBottom<P = ContextMenuPosition> = P extends `${infer A}-${string}` ? A : never;
-      type LeftOrRight<P = ContextMenuPosition> = P extends `${string}-${infer B}` ? B : never;
-
-      // default: "top-right"
-      let a: TopOrBottom = "top";
-      let b: LeftOrRight = "right";
-
-      const menu = this.createContextMenu(items, {
-        x: e.clientX,
-        y: e.clientY
-      }, `${a}-${b}`);
+      const anchor = { x: e.clientX, y: e.clientY };
+      const menu = this.createContextMenu(items, anchor, "top-right");
       menuId = menu.id;
-      const { width, height } = menu;
 
-      if(e.clientX + width > window.innerWidth) {
-        b = "left";
-      }
-      if(e.clientY - height < 0) {
-        a = "bottom";
-      }
-
-      menu.setPosition(`${a}-${b}`);
+      const vertical = anchor.y < menu.height ? "bottom" : "top";
+      const horizontal = anchor.x + menu.width > window.innerWidth ? "left" : "right";
+      menu.setPosition(`${vertical}-${horizontal}`);
     });
     return {
       dispose: () => {
@@ -90,4 +92,4 @@ class ContextMenuProvider extends Provider<ContextMenu> implements IContextMenuP
   }
 }
 
-export const contextMenuProvider = registerProvider<ContextMenuProvider, ContextMenu>(ContextMenuProvider);
+export const contextMenuProvider = registerProvider(ContextMenuProvider);

@@ -1,15 +1,21 @@
-import { type ComponentLike, Modal } from "@motive/ui";
-
 import { Menu } from "lucide";
+
+import { type ComponentLike, type IModal, Modal } from "@motive/ui";
 
 interface TestModalData {
   num?: number
 }
 
+interface ITestModal extends IModal<TestModalData> {
+  data: TestModalData
+
+  changeTitle(): void
+}
+
 /**
  * A modal dialog for testing. Only used in test environment.
  */
-export class TestModal extends Modal<TestModalData> {
+export class TestModal extends Modal<TestModalData> implements ITestModal {
   public data: TestModalData;
 
   public constructor(target: ComponentLike) {
@@ -25,8 +31,12 @@ export class TestModal extends Modal<TestModalData> {
       height: 200
     });
 
-    this._addFooterButton("test-btn-1", { text: "Test Footer Button 1" }, "right", () => {});
-    this._addFooterButton("test-btn-2", { text: "Test Footer Button 2" }, "left", () => {});
+    // Footer Actions
+
+    this._addFooterButton("test-btn-1", { text: "Test Footer Button 1" });
+    this._addFooterButton("test-btn-2", { text: "Test Footer Button 2" }, "left");
+
+    // Modal Lifecycle
 
     this._register(this.onShow((data) => {
       this.data = data;

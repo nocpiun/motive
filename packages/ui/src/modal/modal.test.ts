@@ -44,6 +44,35 @@ it("dismisses immediately on a backdrop click but ignores clicks inside the dial
   modal.dispose();
 });
 
+it("handles Escape without also dismissing the surrounding UI", () => {
+  const { host, modal, dialog, closed } = createModal();
+  const outer = vi.fn();
+  host.addEventListener("keydown", outer);
+  modal.show();
+
+  dialog.dispatchEvent(new KeyboardEvent("keydown", {
+    key: "Escape",
+    bubbles: true
+  }));
+
+  expect(closed).toHaveBeenCalledTimes(1);
+  expect(outer).not.toHaveBeenCalled();
+  modal.dispose();
+});
+
+it("releases handlers on the detached backdrop and close button", () => {
+  const { host, modal, dialog } = createModal();
+  modal.show();
+  const backdrop = host.querySelector<HTMLElement>(".modal-dialog-backdrop");
+  const close = dialog.querySelector("button");
+  modal.dispose();
+
+  const handler = vi.spyOn(modal, "close");
+  close.click();
+  backdrop.click();
+  expect(handler).not.toHaveBeenCalled();
+});
+
 it("closes synchronously even during the opening transition and can reopen immediately", () => {
   const { host, modal, dialog, closed } = createModal();
   modal.show();

@@ -1,7 +1,6 @@
 import { generateRandomID, type IDisposable } from "@motive/core";
 
 import { Provider } from "../provider";
-
 import { Toast, type ToastVariant } from "./toast";
 
 export interface IToastProvider extends IDisposable {
@@ -17,11 +16,16 @@ export class ToastProvider extends Provider<Toast> implements IToastProvider {
     super("toast-provider");
   }
 
-  public showToast(text: string, delay: number = 3000, variant: ToastVariant = "secondary") {
+  public showToast(text: string, delay = 3000, variant: ToastVariant = "secondary") {
     return this.showTitleToast("", text, delay, variant);
   }
 
-  public showTitleToast(title: string, text: string, delay: number = 3000, variant: ToastVariant = "secondary") {
+  public showTitleToast(
+    title: string,
+    text: string,
+    delay = 3000,
+    variant: ToastVariant = "secondary"
+  ) {
     this.closeToast();
 
     const id = `toast.${generateRandomID()}`;
@@ -49,7 +53,7 @@ export class ToastProvider extends Provider<Toast> implements IToastProvider {
   public closeToast() {
     this._clearComponents();
 
-    if(this._timer) {
+    if(this._timer !== null) {
       clearTimeout(this._timer);
       this._timer = null;
     }

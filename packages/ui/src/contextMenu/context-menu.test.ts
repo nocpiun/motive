@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Menu } from "lucide";
 
 import { Component } from "../ui";
@@ -144,12 +144,12 @@ describe("context-menu-provider-tests", () => {
 
       this.element.classList.add("test-component");
 
-      contextMenuProvider.registerContextMenu(this, [
+      this._register(contextMenuProvider.registerContextMenu(this, [
         {
           text: "Test 1",
           action: () => counter = 100
         }
-      ]);
+      ]));
     }
   }
 
@@ -171,6 +171,32 @@ describe("context-menu-provider-tests", () => {
 
     itemElem.click();
     expect(counter).toBe(100);
+    component.dispose();
+  });
+
+  it("consumes Escape only when dismissing the menu", () => {
+    const component = new TestComponent();
+    const outer = vi.fn();
+    window.addEventListener("keydown", outer);
+    try {
+      component.element.dispatchEvent(new MouseEvent("contextmenu"));
+      component.element.dispatchEvent(new KeyboardEvent("keydown", {
+        key: "Escape",
+        bubbles: true,
+        isComposing: true
+      }));
+      expect(document.querySelector(".context-menu")).not.toBeNull();
+
+      component.element.dispatchEvent(new KeyboardEvent("keydown", {
+        key: "Escape",
+        bubbles: true
+      }));
+      expect(document.querySelector(".context-menu")).toBeNull();
+      expect(outer).toHaveBeenCalledTimes(1);
+    } finally {
+      window.removeEventListener("keydown", outer);
+      component.dispose();
+    }
   });
 
   it("clear-context-menus", () => {

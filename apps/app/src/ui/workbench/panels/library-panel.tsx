@@ -1,4 +1,4 @@
-import { createElement as icon } from "lucide";
+import { createElement as createLucide } from "lucide";
 
 import { $ } from "@/common/i18n";
 import { objectTools } from "@/ui/object-tools";
@@ -9,7 +9,8 @@ export function libraryPanel() {
     <div className="wb-content">
       {objectTools.map((tool) => (
         <div className="wb-row" aria-disabled={tool.disabled ? "true" : undefined}>
-          {icon(tool.icon)}{$("obj."+ tool.id)}
+          {createLucide(tool.icon)}
+          {$("obj."+ tool.id)}
         </div>
       ))}
     </div>

@@ -27,7 +27,10 @@ const examples = {
   danger: { text: "删除", icon: "trash" }
 } as const;
 
-type Args = Pick<ButtonOptions, "text" | "color" | "variant" | "size" | "disabled" | "loading" | "tooltip"> & {
+type Args = Pick<
+  ButtonOptions,
+  "text" | "color" | "variant" | "size" | "disabled" | "loading" | "tooltip"
+> & {
   icon: keyof typeof icons
   onClick: (event: MouseEvent) => void
 };
@@ -65,7 +68,9 @@ export const Variants: StoryObj<Args> = {
     实心: "solid",
     描边: "outline",
     幽灵: "ghost"
-  } as const, (host, color, variant) => createButton(host, { ...examples[color], color, variant, onClick }))
+  } as const, (host, color, variant) => (
+    createButton(host, { ...examples[color], color, variant, onClick })
+  ))
 };
 
 export const Sizes: StoryObj<Args> = {
@@ -113,7 +118,9 @@ export const SmallToolbar: StoryObj<Args> = {
 export const Secondary: StoryObj<Args> = { args: { ...examples.secondary, color: "secondary" } };
 export const Success: StoryObj<Args> = { args: { ...examples.success, color: "success" } };
 export const Danger: StoryObj<Args> = { args: { ...examples.danger, color: "danger" } };
-export const IconOnly: StoryObj<Args> = { args: { text: "", icon: "settings", tooltip: "设置", color: "secondary" } };
+export const IconOnly: StoryObj<Args> = {
+  args: { text: "", icon: "settings", tooltip: "设置", color: "secondary" }
+};
 export const Disabled: StoryObj<Args> = { args: { disabled: true } };
 export const Loading: StoryObj<Args> = { args: { loading: true } };
 export const IconOnlyLoading: StoryObj<Args> = { args: { ...IconOnly.args, loading: true } };

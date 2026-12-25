@@ -4,6 +4,7 @@ import type { ContextMenuItemInfo } from "../contextMenu/context-menu";
 import { createElement as createLucide, type IconNode } from "lucide";
 
 import { Emitter, type Event } from "@motive/core";
+
 import { Component, type ComponentLike, type IComponent, listen } from "../ui";
 import { hoverProvider } from "../hoverWidget/hover-provider";
 import { contextMenuProvider } from "../contextMenu/context-menu-provider";
@@ -67,7 +68,12 @@ export class Button extends Component<HTMLButtonElement, ButtonOptions> implemen
       options
     );
 
-    this._element.classList.add(`button-${this.color}`, `button-${this.variant}`, `button-${this.size}`);
+    this._element.classList.add(
+      `button-${this.color}`,
+      `button-${this.variant}`,
+      `button-${this.size}`
+    );
+
     if(!options.text) this._element.classList.add("button-icon-only");
     if(options.icon) this.setIcon(options.icon);
     if(options.ariaLabel) this._element.setAttribute("aria-label", options.ariaLabel);
@@ -77,11 +83,17 @@ export class Button extends Component<HTMLButtonElement, ButtonOptions> implemen
     if(options.id) this._element.id = options.id;
     this._syncState();
 
+    this._initListeners();
+  }
+
+  private _initListeners() {
     this._register(listen(this._element, "click", (event) => {
       if(!this._element.disabled) this._onClick.fire(event);
     }));
-    if(options.contextMenuItems?.length) {
-      this._register(contextMenuProvider.registerContextMenu(this, options.contextMenuItems));
+
+    const items = this._options.contextMenuItems;
+    if(items?.length) {
+      this._register(contextMenuProvider.registerContextMenu(this, items));
     }
 
     this._register(this.onHover(() => this._showTooltip()));
@@ -187,7 +199,10 @@ export class Button extends Component<HTMLButtonElement, ButtonOptions> implemen
 
   public setTooltip(text: string) {
     this._options.tooltip = text;
-    if(!this._options.text && !this._options.ariaLabel) this._element.setAttribute("aria-label", text);
+    if(!this._options.text && !this._options.ariaLabel) {
+      this._element.setAttribute("aria-label", text);
+    }
+
     if(!text) {
       this._hideTooltip();
     } else if(this._tooltipWidget?.element) {

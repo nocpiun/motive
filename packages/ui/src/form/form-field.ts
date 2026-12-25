@@ -21,7 +21,10 @@ interface Field<V> {
 
 type TextField = Field<string> & {
   type?: "input"
-  controlOptions?: Omit<InputOptions, "defaultValue" | "minValue" | "maxValue" | "step"> & { type?: "text" }
+  controlOptions?: Omit<
+    InputOptions,
+    "defaultValue" | "minValue" | "maxValue" | "step"
+  > & { type?: "text" }
 };
 
 type NumberField = Field<number> & {

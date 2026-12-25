@@ -15,7 +15,13 @@ export interface Contact {
 
 const tolerance = 1e-10;
 
-function contact(a: Body, b: Contact["b"], normal: Vector, point: Vector, depth: number): Contact {
+function contact(
+  a: Body,
+  b: Contact["b"],
+  normal: Vector,
+  point: Vector,
+  depth: number
+): Contact {
   return {
     a,
     b,
@@ -47,7 +53,10 @@ function circles(a: Body, b: Body, dt: number): Contact | null {
   let normal = Vector.add(start, Vector.multiplyScalar(travel, fraction)).getUnitVector();
   if(normal.isZero()) normal = Vector.sub(a.velocity, b.velocity).getUnitVector();
   if(normal.isZero()) normal = new Vector(1, 0);
-  const center = Vector.sub(a.position, Vector.multiplyScalar(a.velocity, dt * (1 - fraction)));
+
+  const remainingTime = dt * (1 - fraction);
+  const travelAfterImpact = Vector.multiplyScalar(a.velocity, remainingTime);
+  const center = Vector.sub(a.position, travelAfterImpact);
   const point = Vector.add(center, Vector.multiplyScalar(normal, a.halfWidth));
   return contact(
     a,
@@ -108,7 +117,13 @@ function circleBox(circle: Body, box: Body): Contact | null {
   // Centre inside the box. Push the circle out through the nearest face.
   const gapX = box.halfWidth - Math.abs(x);
   const gapY = box.halfHeight - Math.abs(y);
-  const normal = gapX < gapY ? new Vector(x < 0 ? 1 : -1, 0) : new Vector(0, y < 0 ? 1 : -1);
+  let normal: Vector;
+  if(gapX < gapY) {
+    normal = new Vector(x < 0 ? 1 : -1, 0);
+  } else {
+    normal = new Vector(0, y < 0 ? 1 : -1);
+  }
+
   const gap = Math.min(gapX, gapY);
   const point = Vector.sub(circle.position, Vector.multiplyScalar(normal, gap));
   return contact(
@@ -146,7 +161,12 @@ export interface Bounds {
   height: number
 }
 
-export function detectBoundaries(body: Body, ground: boolean, bounds: Bounds | null, contacts: Contact[]) {
+export function detectBoundaries(
+  body: Body,
+  ground: boolean,
+  bounds: Bounds | null,
+  contacts: Contact[]
+) {
   if(body.held) return;
   const { x, y } = body.position;
   const { halfWidth, halfHeight } = body;

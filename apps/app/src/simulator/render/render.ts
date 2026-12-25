@@ -18,7 +18,7 @@ export class Render extends Disposable {
   public readonly simulation = new Simulation(new World({ ground: true }));
   public readonly container = new PIXI.Container();
   private readonly _objects = new Map<PIXI.Container, CanvasObject>();
-  private readonly _onRender = new Emitter<{ fps: number }>();
+  private readonly _onRender = this._register(new Emitter<{ fps: number }>());
   private readonly _ground = new PIXI.Graphics();
   private _debug?: PIXI.Text;
   private _viewport: Viewport;
@@ -27,58 +27,74 @@ export class Render extends Disposable {
 
   public constructor(public readonly canvas: Canvas) {
     super();
-    this._register(this._onRender);
-    this._register(canvas.onLoad((app) => {
-      this._viewport = new Viewport(canvas.width, canvas.height);
-      app.stage.hitArea = app.screen;
-      app.stage.addChild(this.container);
-      this.container.addChild(this._ground);
-      if(import.meta.env.DEV && import.meta.env.MODE !== "test") {
-        this._debug = new PIXI.Text({
-          style: { fontFamily: katexRegular.family, fontSize: 18, fill: colors.black }
-        });
-        this._debug.position.set(10, 10);
-        this.container.addChild(this._debug);
-      }
+    this._register(canvas.onLoad((app) => this._init(app)));
+  }
 
-      this._interaction = new Interaction(
-        app.stage,
-        this._viewport,
-        this._objects,
-        (obj) => this.deleteObject(obj),
-        () => this.isPaused
-      );
-      this._interaction.enabled = this._mouseMode;
-      this._register(this._interaction);
-      this._applySettings();
-      this._register(Settings.get().onDidChange(() => this._applySettings()));
-      this._register(canvas.onResize(() => {
-        this._viewport.resize(canvas.width, canvas.height);
-        this._drawGround();
-        this.draw();
-      }));
+  private _init(app: PIXI.Application) {
+    const { canvas } = this;
+    this._viewport = new Viewport(canvas.width, canvas.height);
+    app.stage.hitArea = app.screen;
+    app.stage.addChild(this.container);
+    this.container.addChild(this._ground);
 
-      // Use real elapsed milliseconds. Pixi's deltaTime is scaled to a nominal 60 FPS.
-      let suspended = false;
-      const visibility = () => {
-        suspended = true;
-        this._interaction.cancel();
-      };
-      const tick = (ticker: PIXI.Ticker) => {
-        if(!suspended && !document.hidden) this.simulation.advance(ticker.elapsedMS / 1000);
-        suspended = false;
-        this.draw();
-        this._onRender.fire({ fps: ticker.FPS });
-      };
-      document.addEventListener("visibilitychange", visibility);
-      app.ticker.add(tick);
-      this._register({
-        dispose: () => {
-          document.removeEventListener("visibilitychange", visibility);
-          app.ticker.remove(tick);
+    if(import.meta.env.DEV && import.meta.env.MODE !== "test") {
+      this._debug = new PIXI.Text({
+        style: {
+          fontFamily: katexRegular.family,
+          fontSize: 18,
+          fill: colors.black
         }
       });
+      this._debug.position.set(10, 10);
+      this.container.addChild(this._debug);
+    }
+
+    this._interaction = this._register(new Interaction(
+      app.stage,
+      this._viewport,
+      this._objects,
+      (obj) => this.deleteObject(obj),
+      () => this.isPaused
+    ));
+    this._interaction.enabled = this._mouseMode;
+
+    this._applySettings();
+    this._register(Settings.get().onDidChange(() => this._applySettings()));
+    this._register(canvas.onResize(() => {
+      this._viewport.resize(canvas.width, canvas.height);
+      this._drawGround();
+      this.draw();
     }));
+
+    this._initTicker(app.ticker);
+  }
+
+  private _initTicker(ticker: PIXI.Ticker) {
+    let suspended = false;
+    const onVisibilityChange = () => {
+      suspended = true;
+      this._interaction.cancel();
+    };
+
+    const tick = () => {
+      // Pixi's deltaTime is scaled to 60 FPS. The simulation uses real seconds.
+      if(!suspended && !document.hidden) {
+        this.simulation.advance(ticker.elapsedMS / 1000);
+      }
+
+      suspended = false;
+      this.draw();
+      this._onRender.fire({ fps: ticker.FPS });
+    };
+
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    ticker.add(tick);
+    this._register({
+      dispose: () => {
+        document.removeEventListener("visibilitychange", onVisibilityChange);
+        ticker.remove(tick);
+      }
+    });
   }
 
   private _applySettings() {
@@ -105,7 +121,11 @@ export class Render extends Disposable {
     // After a resize the experiment can occupy only part of the screen.
     const top = bottom - bounds.height * scale;
     if(this.simulation.world.bounds && (left > 1 || top > 1)) {
-      ground.moveTo(left, bottom).lineTo(left, top).lineTo(width - left, top).lineTo(width - left, bottom).stroke({ width: 1, color: colors.gray });
+      ground.moveTo(left, bottom)
+        .lineTo(left, top)
+        .lineTo(width - left, top)
+        .lineTo(width - left, bottom)
+        .stroke({ width: 1, color: colors.gray });
     }
   }
 
@@ -117,13 +137,23 @@ export class Render extends Disposable {
     return this._mouseMode;
   }
 
-  public addObject(type: ObjectType, x: number, y: number, mass = 1, velocity = Vector.Zero) {
+  public addObject(
+    type: ObjectType,
+    x: number,
+    y: number,
+    mass = 1,
+    velocity = Vector.Zero
+  ) {
     const position = this._viewport.toWorld({ x, y });
     const body = this.simulation.world.addBody({
       position,
       mass,
       velocity,
-      shape: type === "ball" ? { type: "circle", radius: .25 } : { type: "box", width: .5, height: .5 }
+      shape: (
+        type === "ball"
+        ? { type: "circle", radius: .25 }
+        : { type: "box", width: .5, height: .5 }
+      )
     });
     const obj = new CanvasObject(body);
     this._objects.set(obj.obj, obj);

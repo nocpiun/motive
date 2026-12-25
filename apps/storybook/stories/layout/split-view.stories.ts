@@ -16,8 +16,12 @@ function pane(text: string, main = false) {
   const element = document.createElement("div");
   element.textContent = text;
   element.style.cssText = `
-    display: grid; place-items: center; overflow: hidden; font-size: 14px;
-    color: var(--tw-color-slate-700); background: ${main ? "white" : "var(--tw-color-gray-50)"};
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    font-size: 14px;
+    color: var(--tw-color-slate-700);
+    background: ${main ? "white" : "var(--tw-color-gray-50)"};
   `;
   return element;
 }
@@ -27,7 +31,12 @@ const meta = {
   args: { axis: "x", threePanes: false, nested: false, onResize: fn() },
   argTypes: { axis: { control: "radio", options: ["x", "y"] } },
   render: ({ axis, threePanes, nested, onResize }) => usePreview((host) => {
-    host.style.cssText = "width: min(840px, 90vw); height: min(440px, 80vh); border: 1px solid var(--tw-color-gray-200)";
+    host.style.cssText = `
+      width: min(840px, 90vw);
+      height: min(440px, 80vh);
+      border: 1px solid var(--tw-color-gray-200);
+    `;
+
     const main = nested ? document.createElement("div") : pane("主区域", true);
     const start = axis === "x" ? "左栏" : "上栏";
     const end = axis === "x" ? "右栏" : "下栏";

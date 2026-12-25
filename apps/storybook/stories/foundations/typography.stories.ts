@@ -17,10 +17,11 @@ const meta = {
   },
   render: ({ text, size, weight, codeWeight }) => {
     const list = document.createElement("div");
+    const mono = { family: "var(--mt-fonts-mono)", weight: codeWeight };
     const faces = [
       { name: "Noto Sans CJK SC", family: "var(--mt-fonts)", weight, style: "normal" },
-      { name: "Google Sans Code", family: "var(--mt-fonts-mono)", weight: codeWeight, style: "normal" },
-      { name: "Google Sans Code Italic", family: "var(--mt-fonts-mono)", weight: codeWeight, style: "italic" }
+      { name: "Google Sans Code", ...mono, style: "normal" },
+      { name: "Google Sans Code Italic", ...mono, style: "italic" }
     ];
     for(const face of faces) {
       const label = document.createElement("small");

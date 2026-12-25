@@ -29,8 +29,6 @@ export interface IToast extends IComponent {
 }
 
 export class Toast extends Component<HTMLDivElement, ToastOptions> implements IToast {
-  public variant: ToastVariant;
-
   public constructor(target: ComponentLike, _options: ToastOptions) {
     super(
       (
@@ -51,17 +49,27 @@ export class Toast extends Component<HTMLDivElement, ToastOptions> implements IT
       _options
     );
 
-    this._element.classList.add(`toast-${this._options.variant}`);
-    if(this._options.variant) this.variant = this._options.variant;
+    this._element.classList.add(`toast-${this.variant}`);
     if(this._options.id) this._element.id = this._options.id;
+
     const close = this._element.querySelector("button");
-    this._register(listen(close, "click", this._options.onClose ?? (() => this.dispose())));
+    const onClose = this._options.onClose ?? (() => this.dispose());
+    this._register(listen(close, "click", onClose));
 
     // Appearing animation
     const show = setTimeout(() => {
       this._element.style.transform = "translateY(0)";
     }, 50);
     this._register({ dispose: () => clearTimeout(show) });
+  }
+
+  public get variant() {
+    return this._options.variant;
+  }
+
+  public set variant(variant: ToastVariant) {
+    this._element.classList.replace(`toast-${this.variant}`, `toast-${variant}`);
+    this._options.variant = variant;
   }
 
   public get text() {

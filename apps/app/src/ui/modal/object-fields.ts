@@ -2,6 +2,7 @@ import type { FormFields } from "@motive/ui";
 import type { ObjectSettings, ObjectType } from "@/simulator/object";
 
 import { $ } from "@/common/i18n";
+
 import { numberInputLabels } from "./form-messages";
 
 export function getObjectFields(type: ObjectType): FormFields<ObjectSettings> {
@@ -19,7 +20,12 @@ export function getObjectFields(type: ObjectType): FormFields<ObjectSettings> {
         // Body also requires a finite inverse mass.
         return Number.isFinite(1 / mass) ? null : $("form.mass-too-small");
       },
-      controlOptions: { ...numberInputLabels, type: "number", minValue: Number.MIN_VALUE, increment: .1 }
+      controlOptions: {
+        ...numberInputLabels,
+        type: "number",
+        minValue: Number.MIN_VALUE,
+        increment: .1
+      }
     }
   };
 }

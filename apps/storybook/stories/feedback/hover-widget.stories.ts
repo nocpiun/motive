@@ -13,12 +13,17 @@ interface Args {
 const meta = {
   title: "Feedback/HoverWidget",
   args: { title: "", text: "暂停模拟", position: "bottom-right" },
-  argTypes: { position: { control: "select", options: ["top-left", "top-right", "bottom-left", "bottom-right"] } },
+  argTypes: {
+    position: {
+      control: "select",
+      options: ["top-left", "top-right", "bottom-left", "bottom-right"]
+    }
+  },
   render: ({ title, text, position }) => usePreview((host) => {
     const button = new Button(host, { text: "悬停或聚焦" });
     let widget: ReturnType<typeof hoverProvider.createTextHoverWidget>;
     const show = () => {
-      if(widget) return;
+      if(widget?.element) return;
       const rect = button.element.getBoundingClientRect();
       const anchor = {
         x: rect.left + rect.width / 2,
@@ -34,13 +39,21 @@ const meta = {
       if(widget) hoverProvider.hide(widget);
       widget = null;
     };
-    button.onHover(show);
-    button.onUnhover(hide);
-    return [button, listen(button.element, "focus", show), listen(button.element, "blur", hide), { dispose: hide }];
+
+    return [
+      button.onHover(show),
+      button.onUnhover(hide),
+      listen(button.element, "focus", show),
+      listen(button.element, "blur", hide),
+      { dispose: hide },
+      button
+    ];
   })
 } satisfies Meta<Args>;
 
 export default meta;
 
 export const Text: StoryObj<Args> = {};
-export const WithTitle: StoryObj<Args> = { args: { title: "暂停模拟", text: "暂停后可以单步运行", position: "top-left" } };
+export const WithTitle: StoryObj<Args> = {
+  args: { title: "暂停模拟", text: "暂停后可以单步运行", position: "top-left" }
+};

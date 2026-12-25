@@ -3,6 +3,7 @@ import type { Anchor } from "../provider";
 import { ChevronRight, createElement as createLucide, type IconNode } from "lucide";
 
 import { Emitter, type Event, generateRandomID } from "@motive/core";
+
 import { Component, type ComponentLike, type IComponent, listen } from "../ui";
 
 import { contextMenuProvider } from "./context-menu-provider";
@@ -39,9 +40,11 @@ const defaultOptions: ContextMenuOptions = {
 };
 
 export interface IContextMenu extends IComponent {
-  setPosition(position: ContextMenuPosition): void
-
   id?: string
+  readonly width: number
+  readonly height: number
+
+  setPosition(position: ContextMenuPosition): void
 }
 
 export class ContextMenu extends Component<HTMLDivElement, ContextMenuOptions> implements IContextMenu {
@@ -61,9 +64,11 @@ export class ContextMenu extends Component<HTMLDivElement, ContextMenuOptions> i
     for(const info of this._options.items) {
       if(info.hidden) continue;
 
-      info.separator
-      ? this._createSeparator()
-      : this._createItem(info);
+      if(info.separator) {
+        this._createSeparator();
+      } else {
+        this._createItem(info);
+      }
     }
 
     this.setPosition(this._options.position);
@@ -74,7 +79,9 @@ export class ContextMenu extends Component<HTMLDivElement, ContextMenuOptions> i
       }));
       this._register(listen(window, "blur", () => contextMenuProvider.clearContextMenus()));
       this._register(listen(document.body, "keydown", (e) => {
-        if(e.key === "Escape") contextMenuProvider.clearContextMenus();
+        if(e.key !== "Escape" || e.isComposing) return;
+        e.stopPropagation();
+        contextMenuProvider.clearContextMenus();
       }));
     }
   }
@@ -105,27 +112,12 @@ export class ContextMenu extends Component<HTMLDivElement, ContextMenuOptions> i
   public setPosition(position: ContextMenuPosition) {
     this._options.position = position;
 
-    const width = this.width;
-    const height = this.height;
+    const { x, y } = this._options.anchor;
+    const left = position.endsWith("left") ? x - this.width : x;
+    const top = position.startsWith("top") ? y - this.height : y;
 
-    switch(position) {
-      case "top-left":
-        this._element.style.left = (this._options.anchor.x - width) +"px";
-        this._element.style.top = (this._options.anchor.y - height) +"px";
-        break;
-      case "top-right":
-        this._element.style.left = this._options.anchor.x +"px";
-        this._element.style.top = (this._options.anchor.y - height) +"px";
-        break;
-      case "bottom-left":
-        this._element.style.left = (this._options.anchor.x - width) +"px";
-        this._element.style.top = this._options.anchor.y +"px";
-        break;
-      case "bottom-right":
-        this._element.style.left = this._options.anchor.x +"px";
-        this._element.style.top = this._options.anchor.y +"px";
-        break;
-    }
+    this._element.style.left = left + "px";
+    this._element.style.top = top + "px";
   }
 
   public get width() {
@@ -160,8 +152,7 @@ interface IContextMenuItem extends IComponent {
 }
 
 class ContextMenuItem extends Component<HTMLDivElement, ContextMenuItemOptions> implements IContextMenuItem {
-  // events
-  private _onClick = new Emitter();
+  private readonly _onClick = this._register(new Emitter());
 
   private _subItems?: ContextMenuItemInfo[];
   private _subMenuContainer: HTMLDivElement;
@@ -196,11 +187,9 @@ class ContextMenuItem extends Component<HTMLDivElement, ContextMenuItemOptions> 
 
     this._subMenuContainer = this._element.querySelector(".sub-context-menu-container");
 
-    if(this._options.subItems && this._options.subItems.length > 0) this._subItems = this._options.subItems;
+    if(this._options.subItems?.length) this._subItems = this._options.subItems;
     if(this._options.separator) this._element.className = "separator";
     if(this._options.id) this._element.id = this._options.id;
-
-    this._register(this._onClick);
 
     if(this._subItems) {
       this._register({ dispose: () => this._closeSubContextMenu() });

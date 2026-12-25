@@ -1,58 +1,66 @@
-import { type ComponentLike, Modal } from "@motive/ui";
-
 import { BookMarked, HandCoins, Info, SquareArrowOutUpRight } from "lucide";
 
+import { type ComponentLike, type ContextMenuItemInfo, type IModal, Modal } from "@motive/ui";
 import { getVersionString, version } from "@/common/global";
 import { $ } from "@/common/i18n";
 
-export class AboutModal extends Modal {
+const repository = "https://github.com/nocpiun/motive";
+
+function linkItem(key: string, url: string): ContextMenuItemInfo {
+  return {
+    text: $("modal.about.ctx.donate.links."+ key),
+    icon: SquareArrowOutUpRight,
+    action: () => window.open(url, "_blank")
+  };
+}
+
+interface IAboutModal extends IModal {
+  show(): void
+}
+
+export class AboutModal extends Modal implements IAboutModal {
+  private readonly _list = <div className="info-list-container"/> as HTMLDivElement;
 
   public constructor(target: ComponentLike) {
-    super(target, { closeLabel: $("common.close"), id: "about", title: $("modal.about.title"), icon: Info });
+    super(target, {
+      closeLabel: $("common.close"),
+      id: "about",
+      title: $("modal.about.title"),
+      icon: Info
+    });
 
-    this._addFooterButton(
-      "donate",
-      {
-        text: $("modal.about.ctx.donate"),
-        color: "primary",
-        icon: HandCoins,
-        contextMenuItems: [
-          {
-            text: $("modal.about.ctx.donate"),
-            icon: HandCoins,
-            action: () => window.open("https://github.com/sponsors/nocpiun", "_blank")
-          },
-          { separator: true },
-          {
-            text: $("modal.about.ctx.donate.links"),
-            subItems: [
-              {
-                text: $("modal.about.ctx.donate.links.repo"),
-                icon: SquareArrowOutUpRight,
-                action: () => window.open("https://github.com/nocpiun/motive", "_blank")
-              },
-              {
-                text: $("modal.about.ctx.donate.links.homepage"),
-                icon: SquareArrowOutUpRight,
-                action: () => window.open("https://github.com/NriotHrreion", "_blank")
-              },
-              {
-                text: $("modal.about.ctx.donate.links.website"),
-                icon: SquareArrowOutUpRight,
-                action: () => window.open("https://nocp.space", "_blank")
-              }
-            ]
-          }
-        ]
-      },
-      "left",
-      () => {
-        window.open("https://nocp.space/donate", "_blank");
-      }
-    );
-    this._addFooterButton("changelog", { text: $("modal.about.changelog"), variant: "outline", icon: BookMarked });
+    // Footer Actions
 
-    // UI
+    const donate = $("modal.about.ctx.donate");
+    this._addFooterButton("donate", {
+      text: donate,
+      color: "primary",
+      icon: HandCoins,
+      contextMenuItems: [
+        {
+          text: donate,
+          icon: HandCoins,
+          action: () => window.open("https://github.com/sponsors/nocpiun", "_blank")
+        },
+        { separator: true },
+        {
+          text: $("modal.about.ctx.donate.links"),
+          subItems: [
+            linkItem("repo", repository),
+            linkItem("homepage", "https://github.com/NriotHrreion"),
+            linkItem("website", "https://nocp.space")
+          ]
+        }
+      ]
+    }, "left", () => window.open("https://nocp.space/donate", "_blank"));
+
+    this._addFooterButton("changelog", {
+      text: $("modal.about.changelog"),
+      variant: "outline",
+      icon: BookMarked
+    });
+
+    // Project Information
 
     this._container.appendChild(
       <div className="basic-info-container">
@@ -66,22 +74,36 @@ export class AboutModal extends Modal {
       </div>
     );
 
-    this._container.appendChild(<div className="info-list-container"/>);
-
+    this._container.appendChild(this._list);
     this._addInfoListItem($("modal.about.version"), getVersionString());
-    this._addInfoListItem($("modal.about.repo"), "nocpiun/motive", "https://github.com/nocpiun/motive");
-    this._addInfoListItem($("modal.about.license"), "GPL-3.0-only", "https://www.gnu.org/licenses/gpl-3.0.html");
+    this._addInfoListItem($("modal.about.repo"), "nocpiun/motive", repository);
+    this._addInfoListItem(
+      $("modal.about.license"),
+      "GPL-3.0-only",
+      "https://www.gnu.org/licenses/gpl-3.0.html"
+    );
   }
 
   private _addInfoListItem(name: string, content: string, link?: string): void {
-    this._container.querySelector(".info-list-container")?.appendChild(
+    const value = (
+      link
+      ? (
+        <a
+          className="info-list-item-content"
+          href={link}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {content}
+        </a>
+      )
+      : <span className="info-list-item-content">{content}</span>
+    );
+
+    this._list.appendChild(
       <div className="info-list-item">
         <span className="info-list-item-name">{name}</span>
-        {
-          link
-          ? <a className="info-list-item-content" href={link} target="_blank" rel="noreferrer">{content}</a>
-          : <span className="info-list-item-content">{content}</span>
-        }
+        {value}
       </div>
     );
   }

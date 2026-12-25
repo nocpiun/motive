@@ -2,7 +2,8 @@ import type { IFormControl } from "../form/control";
 import type { ComponentLike } from "../ui";
 
 import { Emitter } from "@motive/core";
-import { Button, type ButtonOptions } from "../button/button";
+
+import { Button, type ButtonOptions, type IButton } from "../button/button";
 
 import "./switcher.css";
 
@@ -11,7 +12,13 @@ export interface SwitcherOptions extends ButtonOptions {
   readOnly?: boolean
 }
 
-export class Switcher extends Button implements IFormControl<boolean> {
+interface ISwitcher extends IButton, IFormControl<boolean> {
+  readonly isActive: boolean
+
+  select(): void
+}
+
+export class Switcher extends Button implements ISwitcher {
   private readonly _onDidChange = this._register(new Emitter<boolean>());
   private readonly _defaultValue: boolean;
   private _value = false;

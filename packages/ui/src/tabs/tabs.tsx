@@ -1,6 +1,6 @@
-import { Emitter } from "@motive/core";
+import { Emitter, type Event } from "@motive/core";
 
-import { Component, type ComponentLike, listen } from "../ui";
+import { Component, type ComponentLike, type IComponent, listen } from "../ui";
 import { Tab, type TabOptions } from "./tab";
 
 import "./tabs.css";
@@ -9,8 +9,17 @@ export interface TabsOptions {
   ariaLabel: string
 }
 
+interface ITabs<T extends string> extends IComponent<HTMLDivElement> {
+  get value(): T | undefined
+  set value(value: T)
+
+  addTab(options: TabOptions<T>): Tab<T>
+
+  onDidChange: Event<T>
+}
+
 /** Horizontal tab list with automatic activation and a single keyboard tab stop. */
-export class Tabs<T extends string = string> extends Component<HTMLDivElement, TabsOptions> {
+export class Tabs<T extends string = string> extends Component<HTMLDivElement, TabsOptions> implements ITabs<T> {
   private readonly _tabs = new Map<T, Tab<T>>();
   private readonly _onDidChange = this._register(new Emitter<T>());
   private _current?: Tab<T>;
@@ -25,10 +34,14 @@ export class Tabs<T extends string = string> extends Component<HTMLDivElement, T
 
   public addTab(options: TabOptions<T>) {
     if(this._tabs.has(options.value)) throw new Error("Duplicate tab value "+ options.value);
+
     const tab = this._register(new Tab(this, options));
     this._tabs.set(tab.value, tab);
     this._register(listen(tab.element, "click", () => this._activate(tab)));
-    this._register(listen(tab.element, "keydown", (event) => this._navigate(event, tab)));
+    this._register(listen(tab.element, "keydown", (event) => {
+      this._navigate(event, tab);
+    }));
+
     if(!this._current) this.value = tab.value;
     return tab;
   }
@@ -61,6 +74,7 @@ export class Tabs<T extends string = string> extends Component<HTMLDivElement, T
     const enabled = [...this._tabs.values()].filter((item) => !item.element.disabled);
     const index = enabled.indexOf(tab);
     if(index < 0) return;
+
     let next: number;
     switch(event.key) {
       case "ArrowLeft":
@@ -78,6 +92,7 @@ export class Tabs<T extends string = string> extends Component<HTMLDivElement, T
       default:
         return;
     }
+
     event.preventDefault();
     enabled[next].element.focus();
     this._activate(enabled[next]);

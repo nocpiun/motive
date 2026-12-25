@@ -318,6 +318,22 @@ it("validates a required select and toggle while ignoring disabled and read-only
   form.dispose();
 });
 
+it("releases validation listeners when replacing a field", () => {
+  const form = new Form(document.body);
+  const validator = vi.fn(() => "Invalid");
+  form.registerList({ name: { name: "Name", validator } }, { name: "" });
+  const original = form.element.querySelector("input");
+  expect(form.validate()).toBe(false);
+
+  form.registerList({ name: { name: "New name" } }, { name: "B" });
+  original.value = "A";
+  original.dispatchEvent(new Event("input"));
+
+  expect(validator).toHaveBeenCalledTimes(1);
+  expect(form.getValues()).toEqual({ name: "B" });
+  form.dispose();
+});
+
 it("waits for composition to finish before validating an input", () => {
   const form = new Form(document.body);
   const validator = vi.fn(() => null);

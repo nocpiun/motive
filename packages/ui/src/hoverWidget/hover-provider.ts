@@ -1,8 +1,8 @@
 import type { Anchor } from "../provider";
+
 import { generateRandomID, type IDisposable } from "@motive/core";
 
 import { Provider, registerProvider } from "../provider";
-
 import { HoverWidget, type HoverWidgetPosition } from "./hover-widget";
 
 export interface IHoverProvider extends IDisposable {
@@ -13,7 +13,11 @@ export interface IHoverProvider extends IDisposable {
    * @param anchor The anchor point of the widget
    * @param position The position of the widget
    */
-  createTextHoverWidget(text: string, anchor: Anchor, position: HoverWidgetPosition): HoverWidget
+  createTextHoverWidget(
+    text: string,
+    anchor: Anchor,
+    position: HoverWidgetPosition
+  ): HoverWidget
   /**
    * Create a hover widget that contains a title and text, and display it
    *
@@ -22,7 +26,12 @@ export interface IHoverProvider extends IDisposable {
    * @param anchor The anchor point of the widget
    * @param position The position of the widget
    */
-  createTitleTextHoverWidget(title: string, text: string, anchor: Anchor, position: HoverWidgetPosition): HoverWidget
+  createTitleTextHoverWidget(
+    title: string,
+    text: string,
+    anchor: Anchor,
+    position: HoverWidgetPosition
+  ): HoverWidget
   /**
    * Clear and dispose all hover widgets
    */
@@ -35,7 +44,11 @@ class HoverProvider extends Provider<HoverWidget> implements IHoverProvider {
     super("hover-widget-provider");
   }
 
-  public createTextHoverWidget(text: string, anchor: Anchor, position: HoverWidgetPosition) {
+  public createTextHoverWidget(
+    text: string,
+    anchor: Anchor,
+    position: HoverWidgetPosition
+  ) {
     const id = `hover.${generateRandomID()}`;
     const widget = new HoverWidget(this._providerElement, { text, anchor, position, id });
 
@@ -43,7 +56,12 @@ class HoverProvider extends Provider<HoverWidget> implements IHoverProvider {
     return widget;
   }
 
-  public createTitleTextHoverWidget(title: string, text: string, anchor: Anchor, position: HoverWidgetPosition) {
+  public createTitleTextHoverWidget(
+    title: string,
+    text: string,
+    anchor: Anchor,
+    position: HoverWidgetPosition
+  ) {
     const id = `hover.${generateRandomID()}`;
     const widget = new HoverWidget(this._providerElement, {
       title,
@@ -66,4 +84,4 @@ class HoverProvider extends Provider<HoverWidget> implements IHoverProvider {
   }
 }
 
-export const hoverProvider = registerProvider<HoverProvider, HoverWidget>(HoverProvider);
+export const hoverProvider = registerProvider(HoverProvider);

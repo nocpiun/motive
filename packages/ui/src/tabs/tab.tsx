@@ -1,6 +1,6 @@
 import { createElement as createLucide, type IconNode } from "lucide";
 
-import { Component, type ComponentLike } from "../ui";
+import { Component, type ComponentLike, type IComponent } from "../ui";
 
 export interface TabOptions<T extends string = string> {
   value: T
@@ -11,9 +11,14 @@ export interface TabOptions<T extends string = string> {
   disabled?: boolean
 }
 
+interface ITab<T extends string> extends IComponent<HTMLButtonElement> {
+  readonly value: T
+  selected: boolean
+}
+
 let nextId = 0;
 
-export class Tab<T extends string = string> extends Component<HTMLButtonElement, TabOptions<T>> {
+export class Tab<T extends string = string> extends Component<HTMLButtonElement, TabOptions<T>> implements ITab<T> {
   public constructor(target: ComponentLike, options: TabOptions<T>) {
     const {
       panel,
@@ -23,14 +28,19 @@ export class Tab<T extends string = string> extends Component<HTMLButtonElement,
       disabled
     } = options;
     const id = "mt-tab-"+ ++nextId;
-    const button = <button type="button" className="tab" role="tab" id={id}/> as HTMLButtonElement;
+    const button = (
+      <button type="button" className="tab" role="tab" id={id}/>
+    ) as HTMLButtonElement;
+
     super(button, target, options);
+
     button.disabled = !!disabled;
     if(icon) {
       const svg = createLucide(icon);
       svg.setAttribute("aria-hidden", "true");
       button.append(svg);
     }
+
     if(iconOnly && icon) {
       button.setAttribute("aria-label", label);
       button.title = label;
@@ -38,14 +48,19 @@ export class Tab<T extends string = string> extends Component<HTMLButtonElement,
       button.append(label);
     }
 
+    this._connectPanel(panel, id);
+  }
+
+  private _connectPanel(panel: HTMLElement, id: string) {
     // The caller owns the panel. Keep it mounted and restore its attributes on disposal.
     const attributes = ["id", "role", "aria-labelledby", "hidden"] as const;
     const previous = attributes.map((name) => panel.getAttribute(name));
     panel.id ||= id + "-panel";
     panel.setAttribute("role", "tabpanel");
     panel.setAttribute("aria-labelledby", id);
-    button.setAttribute("aria-controls", panel.id);
+    this._element.setAttribute("aria-controls", panel.id);
     this.selected = false;
+
     this._register({
       dispose: () => {
         attributes.forEach((name, index) => {

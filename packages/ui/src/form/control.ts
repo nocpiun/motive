@@ -1,4 +1,5 @@
 import { Emitter, type Event } from "@motive/core";
+
 import { Component, type ComponentLike, type IComponent } from "../ui";
 
 import "./control.css";
@@ -47,19 +48,21 @@ export interface IFormControl<V> extends IComponent {
 }
 
 export abstract class FormControl<V, O, E extends HTMLElement = HTMLElement> extends Component<E, FormControlOptions & O> implements IFormControl<V> {
-  // events
-  protected _onDidChange = new Emitter<V>();
+  protected readonly _onDidChange = this._register(new Emitter<V>());
 
   public abstract value: V;
   public abstract disabled: boolean;
   public abstract readOnly: boolean;
 
-  protected constructor(element: E, target: ComponentLike, defaultOptions: O, _options: FormControlOptions & O) {
-    super(element, target, { ...controlDefaultOptions, ...defaultOptions }, _options);
+  protected constructor(
+    element: E,
+    target: ComponentLike,
+    defaultOptions: O,
+    options: FormControlOptions & O
+  ) {
+    super(element, target, { ...controlDefaultOptions, ...defaultOptions }, options);
 
     if(this._options.id) this._element.id = this._options.id;
-
-    this._register(this._onDidChange);
   }
 
   public get id() {

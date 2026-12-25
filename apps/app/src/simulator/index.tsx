@@ -26,17 +26,18 @@ export class Motive extends Disposable {
   }
 
   private _init(): void {
-    // Init metadata
-    document.title = $("app.name");
-    document.querySelector("html").lang = getLang();
-    document.head.appendChild(<link rel="icon" href={IconLight} media="(prefers-color-scheme: light)" type="image/png"/>);
-    document.head.appendChild(<link rel="icon" href={IconDark} media="(prefers-color-scheme: dark)" type="image/png"/>);
+    this._initMetadata();
 
     const workbench = new Workbench(this._root);
     this._canvas = new Canvas(workbench.canvasHost);
     this._render = new Render(this._canvas);
-    this._panel = new Panel(workbench.controlHost, { statusTarget: workbench.statusHost });
-    const showDimensions = () => workbench.showDimensions(this._canvas.width, this._canvas.height);
+    this._panel = new Panel(workbench.controlHost, {
+      statusTarget: workbench.statusHost
+    });
+
+    const showDimensions = () => {
+      workbench.showDimensions(this._canvas.width, this._canvas.height);
+    };
     this._register(this._canvas.onLoad(showDimensions));
     this._register(this._canvas.onResize(showDimensions));
 
@@ -58,6 +59,26 @@ export class Motive extends Disposable {
     this._register(this._render);
     this._register(this._canvas);
     this._register(workbench);
+  }
+
+  private _initMetadata() {
+    document.title = $("app.name");
+    document.documentElement.lang = getLang();
+
+    const icons = { light: IconLight, dark: IconDark };
+    for(const [scheme, href] of Object.entries(icons)) {
+      const icon = (
+        <link
+          rel="icon"
+          href={href}
+          media={`(prefers-color-scheme: ${scheme})`}
+          type="image/png"
+        />
+      ) as HTMLLinkElement;
+
+      document.head.appendChild(icon);
+      this._register({ dispose: () => icon.remove() });
+    }
   }
 
   private _initListeners(): void {

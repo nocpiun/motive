@@ -28,11 +28,19 @@ export default meta;
 
 export const Variants: StoryObj<Args> = {
   parameters: variantParameters,
-  render: ({ tooltip, onDidChange }) => useVariants(["off", "on"], controlStates, (host, value, state) => {
-    const toggle = new Toggle(host, { tooltip, defaultValue: value === "on", ...state });
-    toggle.onDidChange(onDidChange);
-    return toggle;
-  })
+  render: ({ tooltip, onDidChange }) => useVariants(
+    ["off", "on"],
+    controlStates,
+    (host, value, state) => {
+      const toggle = new Toggle(host, {
+        tooltip,
+        defaultValue: value === "on",
+        ...state
+      });
+      toggle.onDidChange(onDidChange);
+      return toggle;
+    }
+  )
 };
 
 export const Off: StoryObj<Args> = { args: { defaultValue: false } };

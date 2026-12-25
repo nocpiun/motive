@@ -113,12 +113,33 @@ describe("Button", () => {
     button = new Button(document.body, { icon: List, ariaLabel: "Open list" });
     button.setTooltip("Show all");
     button.element.dispatchEvent(new MouseEvent("mouseenter"));
-    expect(document.querySelector("#hover-widget-content").textContent).toBe("Show all");
+    expect(document.querySelector(".hover-widget-content").textContent).toBe("Show all");
     button.setTooltip("More");
-    expect(document.querySelector("#hover-widget-content").textContent).toBe("More");
+    expect(document.querySelector(".hover-widget-content").textContent).toBe("More");
     button.setTooltip("");
     expect(document.querySelector(".hover-widget")).toBeNull();
     expect(button.element.getAttribute("aria-label")).toBe("Open list");
+  });
+
+  it("dismisses the tooltip before opening a context menu", () => {
+    button = new Button(document.body, {
+      text: "View",
+      tooltip: "Preview",
+      contextMenuItems: [{ text: "Open" }]
+    });
+    const element = button.element;
+    element.dispatchEvent(new MouseEvent("mouseenter"));
+    expect(document.querySelector(".hover-widget")).not.toBeNull();
+
+    element.dispatchEvent(new MouseEvent("contextmenu"));
+    expect(document.querySelector(".hover-widget")).toBeNull();
+    expect(document.querySelector(".context-menu")).not.toBeNull();
+
+    element.dispatchEvent(new KeyboardEvent("keydown", {
+      key: "Escape",
+      bubbles: true
+    }));
+    expect(document.querySelector(".context-menu")).toBeNull();
   });
 
   it("dismisses the tooltip on pointer leave, Escape and disposal", () => {

@@ -24,11 +24,10 @@ interface ICanvas extends IComponent {
 }
 
 export class Canvas extends Component<HTMLDivElement, CanvasOptions> implements ICanvas {
-  // events
-  private _onLoad = new Emitter<PIXI.Application>();
-  private _onResize = new Emitter();
-  private _onClick = new Emitter<PIXI.FederatedPointerEvent>();
-  private _onRefresh = new Emitter();
+  private readonly _onLoad = this._register(new Emitter<PIXI.Application>());
+  private readonly _onResize = this._register(new Emitter());
+  private readonly _onClick = this._register(new Emitter<PIXI.FederatedPointerEvent>());
+  private readonly _onRefresh = this._register(new Emitter());
 
   private readonly _app = new PIXI.Application();
   public readonly ratio: number = window.devicePixelRatio || 1;
@@ -49,10 +48,7 @@ export class Canvas extends Component<HTMLDivElement, CanvasOptions> implements 
       _options
     );
 
-    this._register(this._onLoad);
-    this._register(this._onResize);
-    this._register(this._onClick);
-    this._register(this._onRefresh);
+    // Pixi Application
 
     if(import.meta.env.MODE !== "test") this._init();
 
@@ -85,8 +81,12 @@ export class Canvas extends Component<HTMLDivElement, CanvasOptions> implements 
   private async _init(): Promise<void> {
     const app = this._app;
     await app.init(this._pixiOptions);
+
+    // Application Lifecycle
+
     const onResize = () => this._onResize.fire();
     const onClick = (event: PIXI.FederatedPointerEvent) => this._onClick.fire(event);
+
     // Late registration destroys Pixi immediately if the canvas closed during init.
     this._register({
       dispose: () => {
@@ -97,20 +97,15 @@ export class Canvas extends Component<HTMLDivElement, CanvasOptions> implements 
     });
     if(this._isDisposed) return;
 
+    // Canvas Size
+
     this._element.appendChild(app.canvas);
     app.canvas.classList.add("motive-canvas");
     app.renderer.on("resize", onResize);
+    this._observeSize();
 
-    // Pixi's resizeTo handles window resizes, but split panes can resize independently.
-    const observer = new ResizeObserver(() => {
-      const { clientWidth, clientHeight } = this._element;
-      if(!clientWidth || !clientHeight) return;
-      if(clientWidth !== app.screen.width || clientHeight !== app.screen.height) app.queueResize();
-    });
-    observer.observe(this._element);
-    this._register({ dispose: () => observer.disconnect() });
+    // Fonts
 
-    // Load assets
     PIXI.Assets.addBundle("fonts", {
       katexRegular: { src: katexRegular.src, data: { family: katexRegular.family } },
       katexItalic: { src: katexItalic.src, data: { family: katexItalic.family } }
@@ -118,9 +113,28 @@ export class Canvas extends Component<HTMLDivElement, CanvasOptions> implements 
     await PIXI.Assets.loadBundle("fonts");
     if(this._isDisposed) return;
 
+    // Pointer Events
+
     app.stage.interactive = true;
     app.stage.on("click", onClick);
     this._onLoad.fire(app);
+  }
+
+  // Split panes can resize independently of the window.
+  private _observeSize() {
+    const observer = new ResizeObserver(() => {
+      if(this._isDisposed) return;
+      const { clientWidth, clientHeight } = this._element;
+      if(!clientWidth || !clientHeight) return;
+
+      const { width, height } = this._app.screen;
+      if(clientWidth !== width || clientHeight !== height) {
+        this._app.queueResize();
+      }
+    });
+
+    observer.observe(this._element);
+    this._register({ dispose: () => observer.disconnect() });
   }
 
   public get width() {

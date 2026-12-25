@@ -36,7 +36,11 @@ interface Example {
   resetDisabled?: boolean
 }
 
-function createGroup(host: HTMLElement, { onPause, onReset, ...options }: Args, example: Example = {}) {
+function createGroup(
+  host: HTMLElement,
+  { onPause, onReset, ...options }: Args,
+  example: Example = {}
+) {
   const { content = "icons", paused = false, resetDisabled = false } = example;
   const group = new ButtonGroup(host, options);
   const label = (text: string, icon: IconNode) => ({
@@ -71,7 +75,9 @@ export const Variants: StoryObj<Args> = {
     实心: "solid",
     描边: "outline",
     幽灵: "ghost"
-  } as const, (host, color, variant) => createGroup(host, { ...args, color, variant }, { content: "both" }))
+  } as const, (host, color, variant) => (
+    createGroup(host, { ...args, color, variant }, { content: "both" })
+  ))
 };
 
 export const Sizes: StoryObj<Args> = {
@@ -90,7 +96,9 @@ export const States: StoryObj<Args> = {
     已选中: { paused: true },
     部分禁用: { resetDisabled: true },
     全部禁用: { disabled: true }
-  }, (host, color, { disabled, ...example }) => createGroup(host, { ...args, color, disabled }, example))
+  }, (host, color, { disabled, ...example }) => (
+    createGroup(host, { ...args, color, disabled }, example)
+  ))
 };
 
 export const SecondaryComparison: StoryObj<Args> = {
@@ -130,11 +138,23 @@ export const PanelToolbar: StoryObj<Args> = {
     const group = new ButtonGroup(host, options);
     group.addButton({ icon: Settings, tooltip: "设置" }, () => onTool("settings"));
     group.addButton({ icon: Box, tooltip: "管理" }, () => onTool("manager"));
-    group.addSwitcher({ icon: MousePointer2, tooltip: "鼠标模式" }, (active) => onTool("mouse", active));
-    group.addSwitcher({ icon: BrickWall, tooltip: "边界墙", defaultValue: true }, (active) => onTool("wall", active));
+    group.addSwitcher({
+      icon: MousePointer2,
+      tooltip: "鼠标模式"
+    }, (active) => onTool("mouse", active));
+    group.addSwitcher({
+      icon: BrickWall,
+      tooltip: "边界墙",
+      defaultValue: true
+    }, (active) => onTool("wall", active));
     group.addButton({ icon: RotateCw, tooltip: "重置实验" }, onReset);
     const pause = group.addSwitcher({ icon: Pause, tooltip: "暂停" });
-    const step = group.addButton({ icon: StepForward, tooltip: "单步运行", disabled: true }, () => onTool("step"));
+    const step = group.addButton({
+      icon: StepForward,
+      tooltip: "单步运行",
+      disabled: true
+    }, () => onTool("step"));
+
     pause.onDidChange((paused) => {
       pause.setIcon(paused ? Play : Pause);
       pause.setTooltip(paused ? "继续" : "暂停");

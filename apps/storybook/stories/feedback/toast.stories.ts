@@ -53,4 +53,7 @@ export const Variants: StoryObj<Args> = {
 
 export const Secondary: StoryObj<Args> = { args: { ...examples.secondary, variant: "secondary" } };
 export const Default: StoryObj<Args> = { name: "Success" };
-export const ErrorMessage: StoryObj<Args> = { name: "Danger", args: { ...examples.danger, variant: "danger" } };
+export const ErrorMessage: StoryObj<Args> = {
+  name: "Danger",
+  args: { ...examples.danger, variant: "danger" }
+};

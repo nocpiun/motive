@@ -1,6 +1,7 @@
 import { createElement as createLucide, type IconNode, X } from "lucide";
 
 import { Emitter, type Event, type Listener } from "@motive/core";
+
 import { Component, type ComponentLike, type IComponent, listen } from "../ui";
 import { Button, type ButtonOptions } from "../button/button";
 
@@ -22,7 +23,7 @@ const defaultOptions: ModalOptions = {
   height: 400
 };
 
-export interface IModal<D = any> extends IComponent {
+export interface IModal<D = unknown> extends IComponent {
   id: string
 
   /**
@@ -38,35 +39,35 @@ export interface IModal<D = any> extends IComponent {
   onClose: Event<void>
 }
 
-export class Modal<D = any> extends Component<HTMLDialogElement, ModalOptions> implements IModal<D> {
-  // events
-  private _onShow = new Emitter<D>();
-  private _onClose = new Emitter();
+export class Modal<D = unknown> extends Component<HTMLDialogElement, ModalOptions> implements IModal<D> {
+  private readonly _onShow = this._register(new Emitter<D>());
+  private readonly _onClose = this._register(new Emitter());
 
   private readonly _backdrop = (
-    <div className="modal-dialog-backdrop"
-      onClick={() => this.close()}
-      onContextMenu={(e) => e.preventDefault()}/>
-  );
+    <div className="modal-dialog-backdrop"/>
+  ) as HTMLDivElement;
   protected readonly _container: HTMLDivElement;
 
-  public constructor(target: ComponentLike, _options: ModalOptions) {
+  public constructor(target: ComponentLike, options: ModalOptions) {
     super(
       (
-        <dialog className="modal-dialog" id={_options.id}>
+        <dialog className="modal-dialog" id={options.id}>
           <header className="modal-dialog-header">
             <div className="modal-dialog-title-container">
-              {_options.icon && <span className="modal-dialog-icon">
-                {createLucide(_options.icon)}
-              </span>}
-              <span className="modal-dialog-title">{_options.title}</span>
+              {options.icon && (
+                <span className="modal-dialog-icon">
+                  {createLucide(options.icon)}
+                </span>
+              )}
+              <span className="modal-dialog-title">{options.title}</span>
             </div>
 
-            <button type="button"
+            <button
+              type="button"
               className="modal-dialog-close-button"
-              aria-label={_options.closeLabel ?? "Close"}
-              id={`modal.${_options.id}.close`}
-              onClick={() => this.close()}>
+              aria-label={options.closeLabel ?? "Close"}
+              id={`modal.${options.id}.close`}
+            >
               {createLucide(X)}
             </button>
           </header>
@@ -81,7 +82,7 @@ export class Modal<D = any> extends Component<HTMLDialogElement, ModalOptions> i
       ) as HTMLDialogElement,
       target,
       defaultOptions,
-      _options
+      options
     );
 
     if(this._options.width) this._element.style.width = `${this._options.width}px`;
@@ -89,14 +90,23 @@ export class Modal<D = any> extends Component<HTMLDialogElement, ModalOptions> i
 
     this._container = this._element.querySelector(".modal-dialog-body");
 
-    this._register(this._onShow);
-    this._register(this._onClose);
-    this._register(listen(this._element, "keydown", (e) => {
-      if(
-        e.key === "Escape"
-        && !e.isComposing
-        && !document.querySelector(".context-menu")
-      ) this.close();
+    this._initListeners();
+  }
+
+  private _initListeners() {
+    const close = this._element.querySelector(".modal-dialog-close-button");
+    this._register(listen(close, "click", () => this.close()));
+    this._register(listen(this._backdrop, "click", () => this.close()));
+    this._register(listen(this._backdrop, "contextmenu", (event) => {
+      event.preventDefault();
+    }));
+
+    this._register(listen(this._element, "keydown", (event) => {
+      if(event.key !== "Escape" || event.isComposing) return;
+      if(document.querySelector(".context-menu")) return;
+
+      event.stopPropagation();
+      this.close();
     }));
     this._register(listen(this._element, "close", () => {
       if(!this._element.open) this.close();
@@ -128,13 +138,20 @@ export class Modal<D = any> extends Component<HTMLDialogElement, ModalOptions> i
     this._element.querySelector(".modal-dialog-title").textContent = title;
   }
 
-  protected _addFooterButton(id: string, options: ButtonOptions, dock: "left" | "right" = "right", onClick?: Listener<MouseEvent>) {
-    const button = new Button(this._element.querySelector(`.footer-${dock}-split`), { ...options, id: `modal.${this._options.id}.${id}` });
+  protected _addFooterButton(
+    id: string,
+    options: ButtonOptions,
+    dock: "left" | "right" = "right",
+    onClick?: Listener<MouseEvent>
+  ) {
+    const target = this._element.querySelector(`.footer-${dock}-split`);
+    const button = this._register(new Button(target, {
+      ...options,
+      id: `modal.${this._options.id}.${id}`
+    }));
+
     button.element.classList.add("modal-dialog-button");
-
-    if(onClick) button.onClick(onClick);
-
-    this._register(button);
+    if(onClick) this._register(button.onClick(onClick));
     return button;
   }
 

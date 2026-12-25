@@ -1,15 +1,19 @@
-import { type ComponentLike, Form, Modal } from "@motive/ui";
-
 import { Check, Settings as SettingsIcon } from "lucide";
 
+import { type ComponentLike, Form, type IModal, Modal } from "@motive/ui";
 import { type LocalSettings, Settings } from "@/common/settings";
 import { toastProvider } from "@/ui/toast";
 import { $ } from "@/common/i18n";
 import defaultLocalSettings from "@/assets/default-local-settings";
+
 import { formMessages } from "./form-messages";
 import { settingsFields } from "./settings-fields";
 
-export class SettingsModal extends Modal {
+interface ISettingsModal extends IModal {
+  show(): void
+}
+
+export class SettingsModal extends Modal implements ISettingsModal {
   private readonly _form: Form<LocalSettings>;
   private readonly _settings = Settings.get();
 
@@ -22,19 +26,41 @@ export class SettingsModal extends Modal {
       height: 524
     });
 
-    this._addFooterButton("save", { text: $("modal.settings.save"), color: "primary", icon: Check }, "right", () => this._save());
-    this._addFooterButton("cancel", { text: $("modal.settings.cancel"), variant: "outline" }, "right", () => this.close());
-    this._addFooterButton("recover", { text: $("modal.settings.recover"), variant: "ghost" }, "left", () => this._recoverDefault());
+    // Footer Actions
 
-    // UI
+    this._addFooterButton("save", {
+      text: $("modal.settings.save"),
+      color: "primary",
+      icon: Check
+    }, "right", () => this._save());
+
+    this._addFooterButton("cancel", {
+      text: $("modal.settings.cancel"),
+      variant: "outline"
+    }, "right", () => this.close());
+
+    this._addFooterButton("recover", {
+      text: $("modal.settings.recover"),
+      variant: "ghost"
+    }, "left", () => this._recoverDefault());
+
+    // Settings Form
 
     this._form = this._register(new Form<LocalSettings>(this._container, {
       messages: formMessages,
       groups: [
-        { title: $("settings.group.interface"), fields: ["language", "layout", "fps"] },
-        { title: $("settings.group.environment"), fields: ["wallMode", "gravity", "friction", "damping", "stableVelocity"] }
+        {
+          title: $("settings.group.interface"),
+          fields: ["language", "layout", "fps"]
+        },
+        {
+          title: $("settings.group.environment"),
+          fields: ["wallMode", "gravity", "friction", "damping", "stableVelocity"]
+        }
       ]
     }));
+
+    // Event Listeners
 
     this._register(this.onShow(() => {
       this._form.registerList(settingsFields, this._settings.getValues());
@@ -56,7 +82,12 @@ export class SettingsModal extends Modal {
     this._settings.setValues(values);
     this.close();
 
-    toastProvider.showTitleToast($("modal.settings.title"), $("modal.settings.saved"), 3000, "success");
+    toastProvider.showTitleToast(
+      $("modal.settings.title"),
+      $("modal.settings.saved"),
+      3000,
+      "success"
+    );
   }
 
   private _recoverDefault(): void {

@@ -12,7 +12,13 @@ type Args = NumberInputOptions & {
 };
 
 function createNumberInput(host: HTMLElement, { onInput, onDidChange, ...options }: Args) {
-  const input = new NumberInput(host, { ariaLabel: "数值", incrementLabel: "增加", decrementLabel: "减少", ...options });
+  const input = new NumberInput(host, {
+    ariaLabel: "数值",
+    incrementLabel: "增加",
+    decrementLabel: "减少",
+    ...options
+  });
+
   input.onInput(onInput);
   input.onDidChange(onDidChange);
   return input;
@@ -47,14 +53,29 @@ export default meta;
 
 export const Variants: StoryObj<Args> = {
   parameters: variantParameters,
-  render: (args) => useVariants(fieldArgTypes.size.options, controlStates,(host, size, state) => createNumberInput(host, { ...args, size, ...state }))
+  render: (args) => useVariants(
+    fieldArgTypes.size.options,
+    controlStates,
+    (host, size, state) => createNumberInput(host, { ...args, size, ...state })
+  )
 };
 export const Limits: StoryObj<Args> = {
   parameters: variantParameters,
-  render: (args) => useVariants(fieldArgTypes.size.options, { 最小值: 0, 范围内: .5, 最大值: 1 },(host, size, defaultValue) => createNumberInput(host, { ...args, size, defaultValue, maxValue: 1 }))
+  render: (args) => useVariants(
+    fieldArgTypes.size.options,
+    { 最小值: 0, 范围内: .5, 最大值: 1 },
+    (host, size, defaultValue) => createNumberInput(host, {
+      ...args,
+      size,
+      defaultValue,
+      maxValue: 1
+    })
+  )
 };
 export const Decimal: StoryObj<Args> = {};
-export const Integer: StoryObj<Args> = { args: { defaultValue: 3, step: 1, minValue: -10, maxValue: 10 } };
+export const Integer: StoryObj<Args> = {
+  args: { defaultValue: 3, step: 1, minValue: -10, maxValue: 10 }
+};
 export const Empty: StoryObj<Args> = { args: { defaultValue: null } };
 export const Step: StoryObj<Args> = {
   args: { defaultValue: .2, step: .1, maxValue: .3 },

@@ -36,9 +36,11 @@ export class Body {
 
   public constructor({ shape, position, velocity = Vector.Zero, mass = 1 }: BodyOptions) {
     this.shape = shape;
-    this.position = this._initialPosition = position;
-    this.velocity = this._initialVelocity = velocity;
+    this.position = position;
+    this.velocity = velocity;
+    this.saveInitialState();
     this.mass = mass;
+
     this.halfWidth = shape.type === "circle" ? shape.radius : shape.width / 2;
     this.halfHeight = shape.type === "circle" ? shape.radius : shape.height / 2;
     for(const extent of [this.halfWidth, this.halfHeight]) {
@@ -74,7 +76,8 @@ export class Body {
 
   public applyImpulse(impulse: Vector) {
     if(this.held) return;
-    this.velocity = Vector.add(this.velocity, Vector.multiplyScalar(impulse, this.inverseMass));
+    const delta = Vector.multiplyScalar(impulse, this.inverseMass);
+    this.velocity = Vector.add(this.velocity, delta);
   }
 
   public integrateVelocity(dt: number, gravity: number) {

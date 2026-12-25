@@ -1,0 +1,4 @@
+interface:
+  display_name: "Motive Code Style"
+  short_description: "读写和审查 Motive 代码时遵守项目范式、可读性和零警告要求"
+  default_prompt: "使用 $motive-code-style 读写或审查 Motive 代码，遵循仓库约定和原生 DOM 组件范式。"

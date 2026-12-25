@@ -8,6 +8,18 @@ export interface WorldOptions extends ContactSettings {
   bounds: Bounds | null
 }
 
+// Sort by the left edge for the sweep, using physical state to break ties.
+function compareBodies(a: Body, b: Body) {
+  const leftA = a.position.x - a.halfWidth;
+  const leftB = b.position.x - b.halfWidth;
+
+  return leftA - leftB
+    || a.position.y - b.position.y
+    || a.velocity.x - b.velocity.x
+    || a.velocity.y - b.velocity.y
+    || a.mass - b.mass;
+}
+
 export class World implements WorldOptions {
   public gravity = 9.81;
   public ground = false;
@@ -61,7 +73,10 @@ export class World implements WorldOptions {
   }
 
   public step(dt: number) {
-    if(!Number.isFinite(dt) || dt <= 0) throw new RangeError("Expected a positive step in seconds.");
+    if(!Number.isFinite(dt) || dt <= 0) {
+      throw new RangeError("Expected a positive step in seconds.");
+    }
+
     this._contacts.length = 0;
     const bodies = Array.from(this._bodies);
     let fastest = 0;
@@ -73,7 +88,8 @@ export class World implements WorldOptions {
     }
 
     // Limit travel between contact checks, but keep a bounded cost for extreme throws.
-    const substeps = Math.min(32, Math.max(1, Math.ceil(fastest * dt / smallest)));
+    const travel = fastest * dt;
+    const substeps = Math.min(32, Math.max(1, Math.ceil(travel / smallest)));
     for(let i = 0; i < substeps; i++) {
       this._moveAndCollide(bodies, dt / substeps);
     }
@@ -84,16 +100,18 @@ export class World implements WorldOptions {
     for(const body of bodies) {
       body.move(dt);
     }
+
     const contacts: Contact[] = [];
-    // A stable spatial order keeps the solver independent of the creation order.
-    bodies.sort((a, b) => a.position.x - a.halfWidth - (b.position.x - b.halfWidth)
-      || a.position.y - b.position.y || a.velocity.x - b.velocity.x || a.velocity.y - b.velocity.y || a.mass - b.mass);
+    bodies.sort(compareBodies);
     for(let i = 0; i < bodies.length; i++) {
       const a = bodies[i];
       detectBoundaries(a, this.ground, this.bounds, contacts);
+
+      const right = a.position.x + a.halfWidth;
       for(let j = i + 1; j < bodies.length; j++) {
         const b = bodies[j];
-        if(b.position.x - b.halfWidth > a.position.x + a.halfWidth + 1e-10) break;
+        if(b.position.x - b.halfWidth > right + 1e-10) break;
+
         const hit = detectContact(a, b, dt);
         if(hit) contacts.push(hit);
       }

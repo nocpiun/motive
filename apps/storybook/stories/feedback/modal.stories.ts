@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/html-vite";
 
-import { Button, Modal } from "@motive/ui";
+import { Button, type IModal, Modal } from "@motive/ui";
 import { Info, RotateCw, Save } from "lucide";
 import { fn } from "storybook/test";
 
@@ -16,7 +16,11 @@ interface Args {
   onDiscard?: () => void
 }
 
-class ExampleModal extends Modal {
+interface IExampleModal extends IModal {
+  show(): void
+}
+
+class ExampleModal extends Modal implements IExampleModal {
   public constructor(host: HTMLElement, {
     kind,
     title,
@@ -46,9 +50,16 @@ class ExampleModal extends Modal {
       onConfirm();
       this.close();
     });
-    if(kind !== "information") this._addFooterButton("cancel", { text: "取消" }, "right", () => this.close());
+
+    if(kind !== "information") {
+      this._addFooterButton("cancel", { text: "取消" }, "right", () => this.close());
+    }
     if(kind === "unsaved") {
-      this._addFooterButton("discard", { text: "放弃更改", color: "danger", variant: "outline" }, "left", () => {
+      this._addFooterButton("discard", {
+        text: "放弃更改",
+        color: "danger",
+        variant: "outline"
+      }, "left", () => {
         onDiscard?.();
         this.close();
       });

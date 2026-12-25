@@ -14,6 +14,7 @@ import {
 
 import { getLangList, getLocale } from "@/locales";
 import { $ } from "@/common/i18n";
+
 import { numberInputLabels } from "./form-messages";
 
 export const settingsFields = {

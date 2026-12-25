@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { hoverProvider } from "../hoverWidget/hover-provider";
 import { Toggle } from "./toggle";
 
 describe("toggle-component-tests", () => {
@@ -36,6 +37,31 @@ describe("toggle-component-tests", () => {
 
     toggle1.element.click();
     expect(counter).toBe(1);
+  });
+
+  it("supports a late tooltip and releases it even after an external clear", () => {
+    const toggle = new Toggle(document.body);
+    const hover = () => toggle.element.dispatchEvent(new MouseEvent("mouseenter"));
+    const tooltip = () => document.querySelector(".hover-widget");
+
+    try {
+      toggle.setTooltip("First");
+      hover();
+      expect(tooltip().textContent).toBe("First");
+
+      hoverProvider.clearHoverWidgets();
+      toggle.setTooltip("Second");
+      hover();
+      expect(tooltip().textContent).toBe("Second");
+
+      toggle.setTooltip("");
+      expect(tooltip()).toBeNull();
+      toggle.setTooltip("Third");
+      hover();
+    } finally {
+      toggle.dispose();
+    }
+    expect(tooltip()).toBeNull();
   });
 
   it("toggle-dispose", () => {

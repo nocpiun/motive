@@ -36,7 +36,11 @@ describe("narrow phase", () => {
 describe("impulse solver", () => {
   it("preserves tangential speed for a glancing hit at the start of a step", () => {
     const world = new World({ gravity: 0 });
-    const a = world.addBody({ shape: circle, position: Vector.Zero, velocity: new Vector(1, 2) });
+    const a = world.addBody({
+      shape: circle,
+      position: Vector.Zero,
+      velocity: new Vector(1, 2)
+    });
     const b = world.addBody({ shape: circle, position: new Vector(.5, 0) });
     world.step(dt);
     expect(a.velocity.x).toBeCloseTo(0, 10);
@@ -45,9 +49,19 @@ describe("impulse solver", () => {
     expect(b.velocity.y).toBeCloseTo(0, 10);
   });
 
-  it.each([[circle, circle], [circle, box], [box, circle], [box, box]])("conserves momentum and energy for unequal masses %j vs %j", (first, second) => {
+  it.each([
+    [circle, circle],
+    [circle, box],
+    [box, circle],
+    [box, box]
+  ])("conserves momentum and energy for unequal masses %j vs %j", (first, second) => {
     const world = new World({ gravity: 0 });
-    const a = world.addBody({ shape: first, mass: 3, position: Vector.Zero, velocity: new Vector(2, 0) });
+    const a = world.addBody({
+      shape: first,
+      mass: 3,
+      position: Vector.Zero,
+      velocity: new Vector(2, 0)
+    });
     const b = world.addBody({ shape: second, mass: 1, position: new Vector(.5, 0) });
     world.step(dt);
     expect(a.velocity.x).toBeCloseTo(1);
@@ -58,7 +72,11 @@ describe("impulse solver", () => {
   it("separates overlapping bodies by inverse mass without bouncing them back together", () => {
     const world = new World({ gravity: 0 });
     const a = world.addBody({ shape: box, position: Vector.Zero, mass: 3 });
-    const b = world.addBody({ shape: box, position: new Vector(.3, 0), velocity: new Vector(1, 0) });
+    const b = world.addBody({
+      shape: box,
+      position: new Vector(.3, 0),
+      velocity: new Vector(1, 0)
+    });
     world.step(dt);
     expect(a.position.x).toBeCloseTo(-(.2 - dt) / 4);
     expect(b.position.x - a.position.x).toBeCloseTo(.5);
@@ -69,8 +87,16 @@ describe("impulse solver", () => {
   it("handles simultaneous contacts without skipping an unrelated pair", () => {
     const world = new World({ gravity: 0 });
     const middle = world.addBody({ shape: circle, position: Vector.Zero });
-    const right = world.addBody({ shape: circle, position: new Vector(.5, 0), velocity: new Vector(-1, 0) });
-    const left = world.addBody({ shape: circle, position: new Vector(-.5, 0), velocity: new Vector(1, 0) });
+    const right = world.addBody({
+      shape: circle,
+      position: new Vector(.5, 0),
+      velocity: new Vector(-1, 0)
+    });
+    const left = world.addBody({
+      shape: circle,
+      position: new Vector(-.5, 0),
+      velocity: new Vector(1, 0)
+    });
     world.step(dt);
     expect(world.contacts).toHaveLength(2);
     expect(left.velocity.x).toBeCloseTo(-1, 5);
@@ -80,7 +106,11 @@ describe("impulse solver", () => {
 
   it("prevents a fast thrown ball from passing through a block", () => {
     const world = new World({ gravity: 0 });
-    const a = world.addBody({ shape: circle, position: Vector.Zero, velocity: new Vector(240, 0) });
+    const a = world.addBody({
+      shape: circle,
+      position: Vector.Zero,
+      velocity: new Vector(240, 0)
+    });
     const b = world.addBody({ shape: box, position: new Vector(1, 0) });
     world.step(dt);
     expect(a.velocity.x).toBeCloseTo(0);
@@ -103,7 +133,12 @@ describe("impulse solver", () => {
 
   it("does not discard the impulses of very light bodies", () => {
     const world = new World({ gravity: 0 });
-    const a = world.addBody({ shape: circle, position: Vector.Zero, velocity: new Vector(1, 0), mass: 1e-13 });
+    const a = world.addBody({
+      shape: circle,
+      position: Vector.Zero,
+      velocity: new Vector(1, 0),
+      mass: 1e-13
+    });
     const b = world.addBody({ shape: circle, position: new Vector(.5, 0), mass: 1e-13 });
     world.step(dt);
     expect(a.velocity.x).toBeCloseTo(0);
@@ -124,7 +159,11 @@ describe("impulse solver", () => {
 
   it("uses ground restitution only on approach and keeps the rebound when friction stops sliding", () => {
     const world = new World({ gravity: 0, ground: true, groundRestitution: .5 });
-    const a = world.addBody({ shape: circle, position: new Vector(0, .25), velocity: new Vector(.01, -2) });
+    const a = world.addBody({
+      shape: circle,
+      position: new Vector(0, .25),
+      velocity: new Vector(.01, -2)
+    });
     world.step(dt);
     expect(a.velocity.x).toBeCloseTo(0);
     expect(a.velocity.y).toBeCloseTo(1);
@@ -135,7 +174,11 @@ describe("impulse solver", () => {
 
   it("responds to two walls at a corner and allows motion away from them", () => {
     const world = new World({ gravity: 0, bounds: { width: 1, height: 1 } });
-    const a = world.addBody({ shape: circle, position: new Vector(.75, .75), velocity: new Vector(2, 2) });
+    const a = world.addBody({
+      shape: circle,
+      position: new Vector(.75, .75),
+      velocity: new Vector(2, 2)
+    });
     world.step(dt);
     expect(a.velocity).toEqual(new Vector(-2, -2));
     world.step(dt);

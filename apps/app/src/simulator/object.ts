@@ -9,8 +9,12 @@ import { colors } from "./render/colors";
 import { Viewport } from "./render/viewport";
 
 export type ObjectType = "ball" | "block";
-export type ObjectSettings = { name: string, mass: number };
 export type Tool = ObjectType | "board" | "slope" | "rope" | "pole" | "spring" | "arc" | "fixed";
+
+export interface ObjectSettings {
+  name: string
+  mass: number
+}
 
 /** A Pixi view and editable label for one physical body. Geometry is in metres. */
 export class CanvasObject {
@@ -31,7 +35,12 @@ export class CanvasObject {
       this.obj.circle(0, 0, shape.radius * scale).fill(colors.black);
     } else {
       this.type = "block";
-      this.obj.rect(-halfWidth * scale, -halfHeight * scale, shape.width * scale, shape.height * scale).fill(colors.wood);
+      this.obj.rect(
+        -halfWidth * scale,
+        -halfHeight * scale,
+        shape.width * scale,
+        shape.height * scale
+      ).fill(colors.wood);
     }
 
     this.obj.eventMode = "static";
@@ -57,7 +66,10 @@ export class CanvasObject {
   }
 
   public applySettings({ name, mass }: ObjectSettings) {
-    if(typeof name !== "string" || typeof mass !== "number") throw new TypeError("Invalid object settings.");
+    if(typeof name !== "string" || typeof mass !== "number") {
+      throw new TypeError("Invalid object settings.");
+    }
+
     this.body.mass = mass;
     this.setName(name);
   }

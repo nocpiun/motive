@@ -1,4 +1,5 @@
 import { Emitter, type Event } from "@motive/core";
+
 import { type ComponentLike, listen } from "../../ui";
 import { configureField, type FieldOptions, FormControl, type IFormControl } from "../control";
 
@@ -33,6 +34,7 @@ export class Input extends FormControl<string, InputOptions, HTMLInputElement> i
 
   public constructor(target: ComponentLike, options?: InputOptions) {
     super(<input className="input"/> as HTMLInputElement, target, defaultOptions, options);
+
     const input = this._element;
     const {
       type,
@@ -42,22 +44,31 @@ export class Input extends FormControl<string, InputOptions, HTMLInputElement> i
       maxValue,
       step
     } = this._options;
+
     configureField(input, this._options);
     input.dataset.type = type;
     input.type = type;
     input.placeholder = placeholder;
+
     if(type === "number") {
-      input.step = typeof step === "number" && Number.isFinite(step) && step > 0 ? String(step) : "any";
+      const hasStep = typeof step === "number" && Number.isFinite(step) && step > 0;
+      input.step = hasStep ? String(step) : "any";
       input.required = true;
       if(Number.isFinite(minValue)) input.min = String(minValue);
       if(Number.isFinite(maxValue)) input.max = String(maxValue);
     } else if(Number.isInteger(maxLength) && maxLength >= 0) {
       input.maxLength = maxLength;
     }
+
     this.disabled = this._options.disabled;
     this.readOnly = this._options.readOnly;
     this.reset();
 
+    this._initListeners();
+  }
+
+  private _initListeners() {
+    const input = this._element;
     this._register(listen(input, "compositionstart", () => {
       this._composing = true;
       this._compositionValue = this.value;

@@ -33,24 +33,35 @@ export class Select extends FormControl<string | null, SelectOptions, HTMLDivEle
 
   public constructor(target: ComponentLike, options: SelectOptions) {
     if(!options.selections.length) throw new Error("Cannot create an empty select component.");
+
     const id = `mt-select-${++nextSelectId}`;
     const label = <span className="select-button-label"/> as HTMLSpanElement;
     const trigger = (
-      <button type="button" className="select-button" role="combobox" id={id}
-        aria-expanded="false" aria-controls={`${id}-list`} aria-haspopup="listbox">
+      <button
+        type="button"
+        className="select-button"
+        role="combobox"
+        id={id}
+        aria-expanded="false"
+        aria-controls={`${id}-list`}
+        aria-haspopup="listbox"
+      >
         {label}
-        <span className="icon-wrapper" aria-hidden="true">{createLucide(ChevronDown)}</span>
+        <span className="icon-wrapper" aria-hidden="true">
+          {createLucide(ChevronDown)}
+        </span>
       </button>
     ) as HTMLButtonElement;
+
     const list = (
-      <div className="select-list" role="listbox" id={`${id}-list`} aria-labelledby={id}>
-        {options.selections.map(({ value, text }, index) => (
-          <div className="select-list-item" role="presentation" data-value={value} data-index={index}>
-            <button type="button" role="option" tabIndex={-1} id={`${id}-option-${index}`} aria-selected="false">{text}</button>
-          </div>
-        ))}
-      </div>
+      <div
+        className="select-list"
+        role="listbox"
+        id={`${id}-list`}
+        aria-labelledby={id}
+      />
     ) as HTMLDivElement;
+
     super(
       <div className="select">{trigger}{list}</div> as HTMLDivElement,
       target,
@@ -60,13 +71,47 @@ export class Select extends FormControl<string | null, SelectOptions, HTMLDivEle
 
     this._trigger = trigger;
     this._label = label;
-    this._items = Array.from(list.querySelectorAll("button"));
     this.selections = options.selections.map((selection) => ({ ...selection }));
+    this._items = this._createOptions(list);
+
     configureField(this._element, this._options, trigger);
     this.reset();
     this.disabled = this._options.disabled;
     this.readOnly = this._options.readOnly;
 
+    this._initListeners(list);
+  }
+
+  private _createOptions(list: HTMLDivElement) {
+    return this.selections.map(({ value, text }, index) => {
+      const option = (
+        <button
+          type="button"
+          role="option"
+          tabIndex={-1}
+          id={`${this._trigger.id}-option-${index}`}
+          aria-selected="false"
+        >
+          {text}
+        </button>
+      ) as HTMLButtonElement;
+
+      list.appendChild(
+        <div
+          className="select-list-item"
+          role="presentation"
+          data-value={value}
+          data-index={index}
+        >
+          {option}
+        </div>
+      );
+      return option;
+    });
+  }
+
+  private _initListeners(list: HTMLDivElement) {
+    const trigger = this._trigger;
     this._register(listen(trigger, "click", () => {
       if(this._isOpened) {
         this.closeList();
@@ -76,6 +121,7 @@ export class Select extends FormControl<string | null, SelectOptions, HTMLDivEle
     }));
     this._register(listen(trigger, "keydown", (event) => this._onKeyDown(event)));
     this._register(listen(trigger, "blur", () => this.closeList()));
+
     // The trigger keeps DOM focus while the active option changes.
     this._register(listen(list, "mousedown", (event) => event.preventDefault()));
     this._register(listen(list, "pointermove", (event) => {
@@ -93,7 +139,7 @@ export class Select extends FormControl<string | null, SelectOptions, HTMLDivEle
   }
 
   public set value(value: string | null) {
-    const index = value === null ? -1 : this.selections.findIndex((item) => item.value === value);
+    const index = this.selections.findIndex((item) => item.value === value);
     if(value !== null && index < 0) throw new Error(`Cannot find the selection "${value}".`);
 
     this._items[this._selectedIndex]?.setAttribute("aria-selected", "false");
@@ -135,7 +181,12 @@ export class Select extends FormControl<string | null, SelectOptions, HTMLDivEle
   public select(value: string | null) {
     if(this.disabled || this.readOnly) return;
     const previous = this.value;
-    this.value = value ?? (this._options.placeholder ? null : this._options.defaultValue ?? this.selections[0].value);
+    if(value === null && !this._options.placeholder) {
+      this.reset();
+    } else {
+      this.value = value;
+    }
+
     if(this.value !== previous) this._onDidChange.fire(this.value);
   }
 
@@ -215,6 +266,7 @@ export class Select extends FormControl<string | null, SelectOptions, HTMLDivEle
   }
 
   public reset() {
-    this.value = this._options.defaultValue ?? (this._options.placeholder ? null : this.selections[0].value);
+    const fallback = this._options.placeholder ? null : this.selections[0].value;
+    this.value = this._options.defaultValue ?? fallback;
   }
 }

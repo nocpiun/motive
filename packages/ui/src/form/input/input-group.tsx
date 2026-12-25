@@ -1,20 +1,43 @@
 import type { Listener } from "@motive/core";
 
 import { createElement as createLucide, type IconNode } from "lucide";
+
 import { Button, type ButtonOptions } from "../../button/button";
-import { Component, type ComponentLike, listen } from "../../ui";
+import { Component, type ComponentLike, type IComponent, listen } from "../../ui";
 import { configureField } from "../control";
 import { Input, type InputOptions } from "./input";
 
 import "./input-group.css";
 
 export type InputGroupPosition = "start" | "end";
-export type InputGroupButtonOptions = Pick<ButtonOptions,
-  "icon" | "text" | "color" | "ariaLabel" | "tooltip" | "tooltipPosition" | "disabled" | "loading" | "id"
+export type InputGroupButtonOptions = Pick<
+  ButtonOptions,
+  | "icon" | "text" | "color" | "ariaLabel" | "id"
+  | "tooltip" | "tooltipPosition" | "disabled" | "loading"
 > & { variant?: "ghost" };
 
+export type InputGroupButton = Omit<Button, "variant" | "dispose">;
+
+export interface IInputGroup extends IComponent {
+  readonly input: Input
+  id?: string
+  disabled: boolean
+  readOnly: boolean
+
+  addIcon(icon: IconNode, position?: InputGroupPosition): void
+  addButton(
+    options: InputGroupButtonOptions,
+    onClick?: Listener<MouseEvent>,
+    position?: InputGroupPosition
+  ): InputGroupButton
+
+  focus(): void
+  validate(): boolean
+  reset(): void
+}
+
 /** The input owns the field value, label and events. The group owns its inline actions. */
-export class InputGroup extends Component<HTMLDivElement, InputOptions> {
+export class InputGroup extends Component<HTMLDivElement, InputOptions> implements IInputGroup {
   public readonly input: Input;
   private readonly _buttons = new Map<Button, boolean | undefined>();
 
@@ -38,7 +61,11 @@ export class InputGroup extends Component<HTMLDivElement, InputOptions> {
   }
 
   public addIcon(icon: IconNode, position: InputGroupPosition = "start") {
-    const element = <span className="input-group-icon" aria-hidden="true">{createLucide(icon)}</span> as HTMLSpanElement;
+    const element = (
+      <span className="input-group-icon" aria-hidden="true">
+        {createLucide(icon)}
+      </span>
+    ) as HTMLSpanElement;
     this._element.insertBefore(element, position === "start" ? this.input.element : null);
   }
 
@@ -46,10 +73,16 @@ export class InputGroup extends Component<HTMLDivElement, InputOptions> {
     options: InputGroupButtonOptions,
     onClick?: Listener<MouseEvent>,
     position: InputGroupPosition = "end"
-  ): Omit<Button, "variant" | "dispose"> {
-    const button = this._register(new Button(this, { ...options, size: this._options.size ?? "medium", variant: "ghost" }));
+  ): InputGroupButton {
+    const button = this._register(new Button(this, {
+      ...options,
+      size: this._options.size ?? "medium",
+      variant: "ghost"
+    }));
+
     if(position === "start") this._element.insertBefore(button.element, this.input.element);
-    if(onClick) button.onClick(onClick);
+    if(onClick) this._register(button.onClick(onClick));
+
     this._buttons.set(button, undefined);
     this._syncButton(button);
     return button;

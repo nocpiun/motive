@@ -1,12 +1,15 @@
 import { Emitter, type Event, type Listener } from "@motive/core";
+
 import { Component, type ComponentLike, type IComponent } from "../ui";
 import { Switcher, type SwitcherOptions } from "../switcher/switcher";
-
 import { Button, type ButtonOptions } from "./button";
 
 import "./button.css";
 
-export type ButtonGroupOptions = Pick<ButtonOptions, "color" | "variant" | "size" | "width" | "height" | "disabled">;
+export type ButtonGroupOptions = Pick<
+  ButtonOptions,
+  "color" | "variant" | "size" | "width" | "height" | "disabled"
+>;
 
 interface IButtonGroup extends IComponent {
   /**
@@ -28,29 +31,30 @@ interface IButtonGroup extends IComponent {
 }
 
 export class ButtonGroup extends Component<HTMLDivElement, ButtonGroupOptions> implements IButtonGroup {
-  // events
-  private _onDidAdd = new Emitter<Button>();
+  private readonly _onDidAdd = this._register(new Emitter<Button>());
 
   public constructor(target: ComponentLike, _options?: ButtonGroupOptions) {
     super(
-      <div class="button-group"/> as HTMLDivElement,
+      <div className="button-group"/> as HTMLDivElement,
       target,
       {},
       _options
     );
-
-    this._register(this._onDidAdd);
   }
 
   private _memberOptions<T extends ButtonOptions>(options: T) {
-    return { ...options, ...this._options, disabled: this._options.disabled || options.disabled || false };
+    return {
+      ...options,
+      ...this._options,
+      disabled: this._options.disabled || options.disabled || false
+    };
   }
 
   public addButton(options: ButtonOptions, onClick?: Listener<MouseEvent>) {
     const button = new Button(this, this._memberOptions(options));
     button.element.classList.add("grouped");
 
-    if(onClick) button.onClick(onClick);
+    if(onClick) this._register(button.onClick(onClick));
 
     this._register(button);
     this._onDidAdd.fire(button);
@@ -61,7 +65,7 @@ export class ButtonGroup extends Component<HTMLDivElement, ButtonGroupOptions> i
     const switcher = new Switcher(this, this._memberOptions(options));
     switcher.element.classList.add("grouped");
 
-    if(onDidChange) switcher.onDidChange(onDidChange);
+    if(onDidChange) this._register(switcher.onDidChange(onDidChange));
 
     this._register(switcher);
     this._onDidAdd.fire(switcher);

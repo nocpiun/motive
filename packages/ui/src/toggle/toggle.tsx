@@ -1,7 +1,7 @@
 import type { HoverWidget, HoverWidgetPosition } from "../hoverWidget/hover-widget";
 
 import { type ComponentLike, listen } from "../ui";
-import { FormControl, type FormControlOptions } from "../form/control";
+import { FormControl, type FormControlOptions, type IFormControl } from "../form/control";
 import { hoverProvider } from "../hoverWidget/hover-provider";
 
 import "./toggle.css";
@@ -17,7 +17,13 @@ const defaultOptions: ToggleOptions = {
   tooltipPosition: "bottom-right"
 };
 
-export class Toggle extends FormControl<boolean, ToggleOptions, HTMLButtonElement> {
+interface IToggle extends IFormControl<boolean> {
+  readonly isActive: boolean
+
+  setTooltip(text: string): void
+}
+
+export class Toggle extends FormControl<boolean, ToggleOptions, HTMLButtonElement> implements IToggle {
   private _tooltipWidget: HoverWidget | null = null;
   private _value = false;
 
@@ -43,21 +49,26 @@ export class Toggle extends FormControl<boolean, ToggleOptions, HTMLButtonElemen
       this._onDidChange.fire(this.value);
     }));
 
-    if(this._options.tooltip) {
-      this._element.setAttribute("aria-label", this._options.tooltip);
-      this._register(this.onHover(() => {
-        const rect = this._element.getBoundingClientRect();
+    if(this._options.tooltip) this.setTooltip(this._options.tooltip);
+    this._register(this.onHover(() => this._showTooltip()));
+    this._register(this.onUnhover(() => this._hideTooltip()));
+    this._register({ dispose: () => this._hideTooltip() });
+  }
 
-        this._tooltipWidget = hoverProvider.createTextHoverWidget(this._options.tooltip, {
-          x: rect.left,
-          y: rect.top + rect.height,
-        }, this._options.tooltipPosition);
-      }));
-      this._register(this.onUnhover(() => {
-        if(this._tooltipWidget) hoverProvider.hide(this._tooltipWidget);
-        this._tooltipWidget = null;
-      }));
-    }
+  private _showTooltip() {
+    const { tooltip, tooltipPosition } = this._options;
+    if(!tooltip || this._tooltipWidget?.element) return;
+
+    const rect = this._element.getBoundingClientRect();
+    this._tooltipWidget = hoverProvider.createTextHoverWidget(tooltip, {
+      x: rect.left,
+      y: tooltipPosition.startsWith("top") ? rect.top : rect.bottom
+    }, tooltipPosition);
+  }
+
+  private _hideTooltip() {
+    if(this._tooltipWidget) hoverProvider.hide(this._tooltipWidget);
+    this._tooltipWidget = null;
   }
 
   public get value() {
@@ -98,14 +109,13 @@ export class Toggle extends FormControl<boolean, ToggleOptions, HTMLButtonElemen
 
   public setTooltip(text: string) {
     this._options.tooltip = text;
+    if(!text) {
+      this._element.removeAttribute("aria-label");
+      this._hideTooltip();
+      return;
+    }
+
     this._element.setAttribute("aria-label", text);
-    if(this._tooltipWidget) this._tooltipWidget.text = text;
-  }
-
-  public override dispose() {
-    super.dispose();
-
-    if(this._tooltipWidget) hoverProvider.hide(this._tooltipWidget);
-    this._tooltipWidget = null;
+    if(this._tooltipWidget?.element) this._tooltipWidget.text = text;
   }
 }

@@ -27,54 +27,89 @@ export class Interaction extends Disposable {
     isPaused: () => boolean
   ) {
     super();
-    const down = (e: PIXI.FederatedPointerEvent) => {
-      const obj = objects.get(e.target);
-      if(!obj || !this.enabled || e.button !== 0 || this._drag) return;
-      const position = viewport.toWorld(e.global);
-      obj.body.held = true;
-      obj.body.velocity = Vector.Zero;
-      obj.body.position = position;
-      this._drag = {
-        obj,
-        pointerId: e.pointerId,
-        lastPosition: position,
-        lastTime: e.timeStamp,
-        velocity: Vector.Zero
-      };
+
+    const down = (event: PIXI.FederatedPointerEvent) => {
+      const obj = objects.get(event.target);
+      if(!obj || !this.enabled || event.button !== 0 || this._drag) return;
+      this._startDrag(obj, viewport.toWorld(event.global), event);
     };
-    const move = (e: PIXI.FederatedPointerEvent) => {
-      const drag = this._drag;
-      if(!drag || drag.pointerId !== e.pointerId) return;
-      const position = viewport.toWorld(e.global);
-      drag.obj.body.position = position;
-      const elapsed = (e.timeStamp - drag.lastTime) / 1000;
-      if(elapsed <= 0) return;
-      drag.velocity = Vector.multiplyScalar(Vector.sub(position, drag.lastPosition), 1 / elapsed);
-      drag.lastTime = e.timeStamp;
-      drag.lastPosition = position;
+    const move = (event: PIXI.FederatedPointerEvent) => {
+      if(!this._drag || this._drag.pointerId !== event.pointerId) return;
+      this._moveDrag(viewport.toWorld(event.global), event.timeStamp);
     };
-    const up = (e: PIXI.FederatedPointerEvent) => {
-      const drag = this._drag;
-      if(!drag || drag.pointerId !== e.pointerId) return;
-      const body = drag.obj.body;
-      if(!isPaused() && e.timeStamp - drag.lastTime < 100) body.velocity = drag.velocity;
-      if(isPaused()) body.saveInitialState();
-      this.cancel();
+    const up = (event: PIXI.FederatedPointerEvent) => {
+      if(!this._drag || this._drag.pointerId !== event.pointerId) return;
+      this._endDrag(event.timeStamp, isPaused());
     };
-    const open = (e: PIXI.FederatedPointerEvent) => {
-      const obj = objects.get(e.target);
+    const cancel = () => this.cancel();
+
+    const open = (event: PIXI.FederatedPointerEvent) => {
+      const obj = objects.get(event.target);
       if(!obj) return;
+
       this.cancel();
       modalProvider.open("object-settings", { obj, remove });
     };
-    const cancel = () => this.cancel();
-    stage.on("pointerdown", down).on("pointermove", move).on("pointerup", up).on("pointerupoutside", up).on("pointercancel", cancel).on("rightclick", open);
+
+    stage.on("pointerdown", down);
+    stage.on("pointermove", move);
+    stage.on("pointerup", up);
+    stage.on("pointerupoutside", up);
+    stage.on("pointercancel", cancel);
+    stage.on("rightclick", open);
+
     this._register({
       dispose: () => {
         this.cancel();
-        stage.off("pointerdown", down).off("pointermove", move).off("pointerup", up).off("pointerupoutside", up).off("pointercancel", cancel).off("rightclick", open);
+        stage.off("pointerdown", down);
+        stage.off("pointermove", move);
+        stage.off("pointerup", up);
+        stage.off("pointerupoutside", up);
+        stage.off("pointercancel", cancel);
+        stage.off("rightclick", open);
       }
     });
+  }
+
+  private _startDrag(
+    obj: CanvasObject,
+    position: Vector,
+    event: PIXI.FederatedPointerEvent
+  ) {
+    obj.body.held = true;
+    obj.body.velocity = Vector.Zero;
+    obj.body.position = position;
+
+    this._drag = {
+      obj,
+      pointerId: event.pointerId,
+      lastPosition: position,
+      lastTime: event.timeStamp,
+      velocity: Vector.Zero
+    };
+  }
+
+  private _moveDrag(position: Vector, time: number) {
+    const drag = this._drag;
+    drag.obj.body.position = position;
+
+    const seconds = (time - drag.lastTime) / 1000;
+    if(seconds <= 0) return;
+
+    const displacement = Vector.sub(position, drag.lastPosition);
+    drag.velocity = Vector.multiplyScalar(displacement, 1 / seconds);
+    drag.lastTime = time;
+    drag.lastPosition = position;
+  }
+
+  private _endDrag(time: number, paused: boolean) {
+    const { obj, lastTime, velocity } = this._drag;
+    if(paused) {
+      obj.body.saveInitialState();
+    } else if(time - lastTime < 100) {
+      obj.body.velocity = velocity;
+    }
+    this.cancel();
   }
 
   public cancel(obj?: CanvasObject) {

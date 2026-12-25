@@ -1,5 +1,7 @@
 import type { FormFields, FormValidationMessages, FormValues } from "./form-field";
+
 import { Emitter, type Event } from "@motive/core";
+
 import { Component, type ComponentLike, type IComponent, listen } from "../ui";
 import { FormItem } from "./form-item";
 import { createFormGroup, type FormGroupOptions } from "./form-group";
@@ -68,12 +70,14 @@ export class Form<T extends FormValues<keyof T> = FormValues> extends Component<
 
     // Register in visual order so the first invalid field is also the first one on screen.
     const remaining = new Set(Object.keys(fields));
+    const messages = this._options.messages ?? {};
     const addItem = (key: string) => {
       remaining.delete(key);
-      const item = new FormItem(key, fields[key], values[key], this._options.messages ?? {});
+      const item = new FormItem(key, fields[key], values[key], messages);
       this._items.set(key, item);
       return item.element;
     };
+
     for(const group of this._options.groups ?? []) {
       const items: HTMLElement[] = [];
       for(const key of group.fields) {
@@ -81,6 +85,7 @@ export class Form<T extends FormValues<keyof T> = FormValues> extends Component<
       }
       if(items.length) this._element.appendChild(createFormGroup(group.title, items));
     }
+
     for(const key of remaining) {
       this._element.appendChild(addItem(key));
     }
@@ -89,7 +94,7 @@ export class Form<T extends FormValues<keyof T> = FormValues> extends Component<
 
   public unregisterList() {
     for(const item of this._items.values()) {
-      item.control.dispose();
+      item.dispose();
     }
     this._registered = false;
     this._items.clear();
@@ -106,7 +111,8 @@ export class Form<T extends FormValues<keyof T> = FormValues> extends Component<
 
   /** Read unvalidated values. An empty or unfinished number is represented by null. */
   public getValues(): RawValues<T> {
-    return Object.fromEntries(Array.from(this._items, ([key, item]) => [key, item.value])) as RawValues<T>;
+    const entries = Array.from(this._items, ([key, item]) => [key, item.value]);
+    return Object.fromEntries(entries) as RawValues<T>;
   }
 
   /** Patch registered fields silently without changing the reset baseline. */
@@ -141,9 +147,12 @@ export class Form<T extends FormValues<keyof T> = FormValues> extends Component<
   /** Return a validated snapshot without announcing a submission. */
   public readValues(): T | null {
     if(!this.validate()) return null;
-    return Object.fromEntries(Array.from(this._items, ([key, item]) => [
-      key, item.control.disabled ? item.initialValue : item.value
-    ])) as T;
+
+    const entries = Array.from(this._items, ([key, item]) => {
+      const value = item.control.disabled ? item.initialValue : item.value;
+      return [key, value];
+    });
+    return Object.fromEntries(entries) as T;
   }
 
   public submit(): T | null {

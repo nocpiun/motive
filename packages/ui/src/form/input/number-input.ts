@@ -3,13 +3,15 @@ import type { InputOptions } from "./input";
 
 import { Minus, Plus } from "lucide";
 
-import { Emitter } from "@motive/core";
+import { Emitter, type Event as ComponentEvent } from "@motive/core";
+
 import { type ComponentLike, listen } from "../../ui";
-import { InputGroup } from "./input-group";
+import { type IInputGroup, InputGroup, type InputGroupButton } from "./input-group";
 
 import "./number-input.css";
 
-export interface NumberInputOptions extends Omit<InputOptions, "type" | "maxLength" | "defaultValue"> {
+export interface NumberInputOptions
+  extends Omit<InputOptions, "type" | "maxLength" | "defaultValue"> {
   defaultValue?: number | null
   /** Increment for free-form decimals (step="any"). A numeric step also constrains manual input. */
   increment?: number
@@ -17,16 +19,24 @@ export interface NumberInputOptions extends Omit<InputOptions, "type" | "maxLeng
   decrementLabel?: string
 }
 
+interface INumberInput extends IInputGroup, IFormControl<number | null> {
+  stepUp(): void
+  stepDown(): void
+
+  onInput: ComponentEvent<number | null>
+  onDidChange: ComponentEvent<number>
+}
+
 function decimalPlaces(value: number) {
   const [coefficient, exponent = "0"] = String(value).split("e");
   return Math.max(0, (coefficient.split(".")[1]?.length ?? 0) - Number(exponent));
 }
 
-export class NumberInput extends InputGroup implements IFormControl<number | null> {
+export class NumberInput extends InputGroup implements INumberInput {
   private readonly _onInput = this._register(new Emitter<number | null>());
   private readonly _onDidChange = this._register(new Emitter<number>());
-  private readonly _decrease: ReturnType<InputGroup["addButton"]>;
-  private readonly _increase: ReturnType<InputGroup["addButton"]>;
+  private readonly _decrease: InputGroupButton;
+  private readonly _increase: InputGroupButton;
   private readonly _increment: number;
   private _committed: number | null;
 
@@ -38,12 +48,26 @@ export class NumberInput extends InputGroup implements IFormControl<number | nul
       decrementLabel,
       ...field
     } = options;
-    super(target, { ...field, type: "number", defaultValue: String(defaultValue ?? "") });
+
+    super(target, {
+      ...field,
+      type: "number",
+      defaultValue: String(defaultValue ?? "")
+    });
+
     this._element.classList.add("number-input");
     this._increment = Number.isFinite(increment) && increment > 0 ? increment : 1;
+
     const label = (action: string) => [action, field.ariaLabel].filter(Boolean).join(" ");
-    this._decrease = this.addButton({ icon: Minus, ariaLabel: label(decrementLabel ?? "−") }, () => this.stepDown());
-    this._increase = this.addButton({ icon: Plus, ariaLabel: label(incrementLabel ?? "+") }, () => this.stepUp());
+    this._decrease = this.addButton({
+      icon: Minus,
+      ariaLabel: label(decrementLabel ?? "−")
+    }, () => this.stepDown());
+    this._increase = this.addButton({
+      icon: Plus,
+      ariaLabel: label(incrementLabel ?? "+")
+    }, () => this.stepUp());
+
     this._committed = this.value;
     this._syncButtons();
 
@@ -119,13 +143,18 @@ export class NumberInput extends InputGroup implements IFormControl<number | nul
     // Native stepping throws for step="any". Retain the precision of both operands.
     const min = input.min ? Number(input.min) : -Infinity;
     const max = input.max ? Number(input.max) : Infinity;
+    if(min > max) return null;
+
     const current = this.value ?? 0;
     const places = Math.max(decimalPlaces(current), decimalPlaces(this._increment));
     const sum = current + direction * this._increment;
     const next = places <= 100 ? Number(sum.toFixed(places)) : sum;
-    if(min > max) return null;
-    if(current < min) return direction === 1 ? Math.min(max, Math.max(min, next)) : null;
-    if(current > max) return direction === -1 ? Math.max(min, Math.min(max, next)) : null;
+
+    if(current < min || current > max) {
+      if(current < min && direction < 0) return null;
+      if(current > max && direction > 0) return null;
+      return Math.min(max, Math.max(min, next));
+    }
     if(!Number.isFinite(next) || next < min || next > max || next === current) return null;
     return next;
   }

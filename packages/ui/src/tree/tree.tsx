@@ -1,6 +1,6 @@
-import { ChevronDown, createElement as createIcon, type IconNode } from "lucide";
+import { ChevronDown, createElement as createLucide, type IconNode } from "lucide";
 
-import { Component, type ComponentLike } from "../ui";
+import { Component, type ComponentLike, type IComponent } from "../ui";
 
 import "./tree.css";
 
@@ -20,35 +20,52 @@ export interface TreeOptions {
   items: readonly TreeItem[]
 }
 
+interface ITree extends IComponent {
+  readonly element: HTMLUListElement
+}
+
 function icon(node: IconNode) {
-  const svg = createIcon(node);
+  const svg = createLucide(node);
   svg.setAttribute("aria-hidden", "true");
   return svg;
 }
 
 function renderItem(item: TreeItem): HTMLLIElement {
-  const current = item.current ? "true" : undefined;
-  const label = <>{item.icon && icon(item.icon)}{item.label}</>;
-  const children = item.children?.length ? <ul>{item.children.map(renderItem)}</ul> : null;
-  if(children && item.collapsible !== false) {
-    return <li>
+  const collapsible = item.children?.length && item.collapsible !== false;
+  const element = document.createElement(collapsible ? "summary" : "div");
+  element.className = "tree-row";
+  if(item.current) element.setAttribute("aria-current", "true");
+  if(collapsible) element.append(icon(ChevronDown));
+  if(item.icon) element.append(icon(item.icon));
+  element.append(item.label);
+
+  const entry = document.createElement("li");
+  if(!item.children?.length) {
+    entry.append(element);
+    return entry;
+  }
+
+  const children = <ul>{item.children.map(renderItem)}</ul>;
+  if(collapsible) {
+    entry.append(
       <details open={item.expanded}>
-        <summary className="tree-row" aria-current={current}>{icon(ChevronDown)}{label}</summary>
+        {element}
         {children}
       </details>
-    </li> as HTMLLIElement;
+    );
+  } else {
+    entry.append(element, children);
   }
-  return <li>
-    <div className="tree-row" aria-current={current}>{label}</div>
-    {children}
-  </li> as HTMLLIElement;
+  return entry;
 }
 
 /** Nested lists with native disclosures, so closing a branch preserves its descendants. */
-export class Tree extends Component<HTMLUListElement, TreeOptions> {
+export class Tree extends Component<HTMLUListElement, TreeOptions> implements ITree {
   public constructor(target: ComponentLike, options: TreeOptions) {
     super(
-      <ul className="tree" aria-label={options.ariaLabel}>{options.items.map(renderItem)}</ul> as HTMLUListElement,
+      <ul className="tree" aria-label={options.ariaLabel}>
+        {options.items.map(renderItem)}
+      </ul> as HTMLUListElement,
       target,
       options
     );

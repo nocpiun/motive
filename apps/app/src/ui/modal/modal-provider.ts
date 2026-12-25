@@ -17,7 +17,7 @@ export interface IModalProvider extends IDisposable {
    * @param id Modal ID
    * @param data Modal data
    */
-  open(id: string, data?: any): void
+  open(id: string, data?: unknown): void
   /**
    * Close all modals
    */
@@ -34,28 +34,24 @@ export interface IModalProvider extends IDisposable {
 }
 
 class ModalProvider extends Provider<Modal> implements IModalProvider {
-  // events
-  private _onModalOpen = new Emitter<string>();
-  private _onModalClose = new Emitter();
+  private readonly _onModalOpen = this._register(new Emitter<string>());
+  private readonly _onModalClose = this._register(new Emitter());
 
   private _currentModalId: string | null = null;
 
   public constructor() {
     super("modal-provider");
 
-    import.meta.env.MODE === "test" && this._registerModal(TestModal);
+    if(import.meta.env.MODE === "test") this._registerModal(TestModal);
     this._registerModal(SettingsModal);
     this._registerModal(ManagerModal);
     this._registerModal(AboutModal);
     this._registerModal(ObjectModal);
     this._registerModal(ImportModal);
-
-    this._register(this._onModalOpen);
-    this._register(this._onModalClose);
   }
 
-  private _registerModal(modal: new (target: HTMLElement) => Modal<any>): void {
-    const instance = new modal(this._providerElement);
+  private _registerModal(ModalClass: new (target: HTMLElement) => Modal): void {
+    const instance = new ModalClass(this._providerElement);
 
     this._registerComponent(instance.id, instance);
 
@@ -65,7 +61,7 @@ class ModalProvider extends Provider<Modal> implements IModalProvider {
     }));
   }
 
-  public open(id: string, data?: any) {
+  public open(id: string, data?: unknown) {
     const next = this._getComponent(id);
     const previous = this.getCurrentModal();
     if(previous === next) return;
