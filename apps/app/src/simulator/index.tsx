@@ -31,15 +31,15 @@ export class Motive extends Disposable {
     const workbench = new Workbench(this._root);
     this._canvas = new Canvas(workbench.canvasHost);
     this._render = new Render(this._canvas);
-    this._panel = new Panel(workbench.controlHost, {
-      statusTarget: workbench.statusHost
-    });
+    this._panel = new Panel(workbench.controlHost);
 
+    const { statusBar } = workbench;
     const showDimensions = () => {
-      workbench.showDimensions(this._canvas.width, this._canvas.height);
+      statusBar.showDimensions(this._canvas.width, this._canvas.height);
     };
     this._register(this._canvas.onLoad(showDimensions));
     this._register(this._canvas.onResize(showDimensions));
+    this._register(this._render.onRender(({ fps }) => statusBar.showFPS(fps)));
 
     // Register object switchers
     for(const { id, icon, disabled } of objectTools) {

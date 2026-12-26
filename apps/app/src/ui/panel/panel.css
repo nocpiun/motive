@@ -28,12 +28,6 @@
     &-right-split {
       display: flex;
       align-items: center;
-      gap: 13px;
-      > span {
-        color: var(--mt-foreground-secondary);
-        font-size: var(--mt-panel-info-font-size);
-        font-family: var(--mt-fonts-mono);
-      }
     }
   }
 

@@ -1,0 +1,49 @@
+.status-bar {
+  display: flex;
+  background-color: var(--mt-panel-bg);
+  border-top: 1px solid var(--mt-panel-border);
+  padding-inline: 10px;
+  color: var(--mt-foreground-secondary);
+  gap: 20px;
+  font-size: var(--mt-panel-info-font-size);
+  white-space: nowrap;
+
+  > div {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  kbd:last-child { margin-left: 5px; }
+
+  .status-bar-metrics {
+    margin-left: auto;
+    gap: 13px;
+    font-family: var(--mt-fonts-mono);
+
+    span:empty { display: none; }
+  }
+
+  .status-bar-resolution {
+    flex: 1;
+    container-type: inline-size;
+
+    span:last-child { font-family: var(--mt-fonts-mono); }
+
+    @container (width < 125px) {
+      span:first-child { display: none; }
+    }
+
+    @container (width < 80px) {
+      span:last-child { display: none; }
+    }
+  }
+
+  @media (width < 520px) {
+    .status-bar-shortcuts { display: none; }
+  }
+
+  @media (width < 375px) {
+    gap: 10px;
+  }
+}

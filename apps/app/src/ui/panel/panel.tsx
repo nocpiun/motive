@@ -16,7 +16,7 @@ import {
   StepForward
 } from "lucide";
 
-import { Emitter, type Event, type IDisposable } from "@motive/core";
+import { Emitter, type Event } from "@motive/core";
 import {
   type Button,
   ButtonGroup,
@@ -29,17 +29,10 @@ import {
   Switcher
 } from "@motive/ui";
 import { modalProvider } from "@/ui/modal/modal-provider";
-import { getVersionString } from "@/common/global";
 import { Settings } from "@/common/settings";
 import { $ } from "@/common/i18n";
 
 import "./panel.css";
-
-export interface PanelOptions {
-  statusTarget?: HTMLElement
-}
-
-const defaultOptions: PanelOptions = { };
 
 interface IPanel extends IComponent {
   /**
@@ -59,9 +52,8 @@ interface IPanel extends IComponent {
   onSelectedObjectChange: Event<Tool>
 }
 
-export class Panel extends Component<HTMLDivElement, PanelOptions> implements IPanel {
+export class Panel extends Component<HTMLDivElement, Record<string, never>> implements IPanel {
   private _renderer: Render | null = null;
-  private _frames?: IDisposable;
 
   private readonly _onSelectedObjectChange = this._register(new Emitter<Tool>());
 
@@ -69,19 +61,13 @@ export class Panel extends Component<HTMLDivElement, PanelOptions> implements IP
   private _wallModeSwitcher: Switcher;
   private _stepButton: Button;
   private _pauseSwitcher: Switcher;
-  private readonly _fpsLabel: HTMLSpanElement;
   private readonly _switchers: Switcher[] = [];
   private readonly _switcherContainer: HTMLElement;
   private _selected: Switcher;
   private _modalAutoPause = false;
 
-  public constructor(target: ComponentLike, _options?: PanelOptions) {
-    super(
-      <div className="panel"/> as HTMLDivElement,
-      target,
-      defaultOptions,
-      _options
-    );
+  public constructor(target: ComponentLike) {
+    super(<div className="panel"/> as HTMLDivElement, target, {});
 
     // UI
 
@@ -94,7 +80,6 @@ export class Panel extends Component<HTMLDivElement, PanelOptions> implements IP
 
     const right = createElement("div", toolbar);
     right.className = "panel-toolbar-right-split";
-    this._fpsLabel = this._createStatus(this._options.statusTarget ?? right);
     this._createActions(right);
 
     this._switcherContainer = createElement("div", this);
@@ -106,7 +91,6 @@ export class Panel extends Component<HTMLDivElement, PanelOptions> implements IP
 
     // Event Listeners
 
-    this._register({ dispose: () => this._frames?.dispose() });
     this._initListeners();
   }
 
@@ -153,21 +137,6 @@ export class Panel extends Component<HTMLDivElement, PanelOptions> implements IP
       tooltip: $("panel.tooltip.step"),
       disabled: true
     }, () => this._renderer.step());
-  }
-
-  private _createStatus(target: HTMLElement) {
-    const fps = createElement("span", target);
-    const version = createElement("span", target);
-    version.textContent = getVersionString();
-
-    // The status bar can live outside the panel.
-    this._register({
-      dispose: () => {
-        fps.remove();
-        version.remove();
-      }
-    });
-    return fps;
   }
 
   private _createActions(target: HTMLElement) {
@@ -288,15 +257,8 @@ export class Panel extends Component<HTMLDivElement, PanelOptions> implements IP
   public linkRenderer(renderer: Render) {
     if(this._renderer === renderer) return;
 
-    this._frames?.dispose();
     this._renderer = renderer;
     this._syncPause();
-
-    const settings = Settings.get();
-    this._frames = renderer.onRender(({ fps }) => {
-      const text = settings.getValue("fps") ? `FPS: ${fps.toFixed(2)}` : "";
-      if(this._fpsLabel.textContent !== text) this._fpsLabel.textContent = text;
-    });
   }
 
   public addObjectSwitcher(

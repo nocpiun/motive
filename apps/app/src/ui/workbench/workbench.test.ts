@@ -48,7 +48,9 @@ afterEach(() => {
 it("keeps the canvas and legacy controls mounted through view changes, resizing and folding", () => {
   resize(1440);
   view = new Workbench(document.body);
-  const { element, canvasHost, controlHost } = view;
+  const { element, canvasHost, controlHost, statusBar } = view;
+  const footer = statusBar.element;
+  expect(footer.parentElement).toBe(element);
   expect(element.querySelector(".wb-menu").textContent).not.toContain("Motive");
   expect(element.querySelectorAll("[role=separator]")).toHaveLength(5);
   expect(canvasHost.closest(".wb-middle")).toBe(controlHost.closest(".wb-middle"));
@@ -83,8 +85,10 @@ it("keeps the canvas and legacy controls mounted through view changes, resizing 
   expect(library.getAttribute("aria-selected")).toBe("false");
   expect(left.getAttribute("aria-expanded")).toBe("true");
   expect(canvasHost.isConnected && controlHost.isConnected).toBe(true);
+  expect(statusBar.element).toBe(footer);
   view.dispose();
   expect(canvasHost.isConnected || controlHost.isConnected).toBe(false);
+  expect(statusBar.element).toBeNull();
 });
 
 it("moves a live form into a tab and restores its placement on reload and reset", () => {

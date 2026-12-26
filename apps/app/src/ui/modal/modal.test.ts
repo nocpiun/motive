@@ -10,6 +10,7 @@ import {
 import { Settings } from "@/common/settings";
 import { settingsStorageKey } from "@/common/global";
 import { Panel } from "@/ui/panel/panel";
+import { StatusBar } from "@/ui/statusBar/status-bar";
 
 import { TestModal } from "./test-modal";
 import { modalProvider } from "./modal-provider";
@@ -137,6 +138,22 @@ describe("modal-provider-tests", () => {
 });
 
 describe("modal state and drafts", () => {
+  it("opens About from the version button until the status bar is disposed", () => {
+    const statusBar = new StatusBar(document.body);
+    const version = statusBar.element.querySelector("button");
+    try {
+      version.click();
+      expect(modalProvider.getCurrentModal().id).toBe("about");
+      expect(modalProvider.getCurrentModal().element.open).toBe(true);
+    } finally {
+      modalProvider.closeAll();
+      statusBar.dispose();
+    }
+
+    version.click();
+    expect(modalProvider.getCurrentModal()).toBeNull();
+  });
+
   it("closes once, clears the current modal and ignores redundant closes", () => {
     const closed = vi.fn();
     const listener = modalProvider.onModalClose(closed);
@@ -170,8 +187,7 @@ describe("modal state and drafts", () => {
     const renderer = {
       isPaused: paused,
       pause: vi.fn(() => renderer.isPaused = true),
-      unpause: vi.fn(() => renderer.isPaused = false),
-      onRender: () => ({ dispose: vi.fn() })
+      unpause: vi.fn(() => renderer.isPaused = false)
     };
     panel.linkRenderer(renderer as unknown as Render);
     modalProvider.open("test");

@@ -21,6 +21,7 @@ import iconLight from "@/assets/icons/icon-light.png";
 import { $ } from "@/common/i18n";
 import { Settings } from "@/common/settings";
 import { modalProvider } from "@/ui/modal/modal-provider";
+import { StatusBar } from "@/ui/statusBar/status-bar";
 
 import {
   defaultLayout,
@@ -44,17 +45,14 @@ function iconOptions(icon: IconNode, label: string) {
 interface IWorkbench extends IComponent<HTMLDivElement> {
   readonly canvasHost: HTMLDivElement
   readonly controlHost: HTMLDivElement
-  readonly statusHost: HTMLDivElement
-
-  showDimensions(width: number, height: number): void
+  readonly statusBar: StatusBar
 }
 
 export class Workbench extends Component<HTMLDivElement, Record<string, never>> implements IWorkbench {
   public readonly canvasHost = <div className="wb-canvas"/> as HTMLDivElement;
   public readonly controlHost = <div className="wb-controls"/> as HTMLDivElement;
-  public readonly statusHost = <div className="wb-metrics"/> as HTMLDivElement;
+  public readonly statusBar: StatusBar;
 
-  private readonly _dimensions = <span/> as HTMLSpanElement;
   private readonly _backdrop = <div className="wb-backdrop"/> as HTMLDivElement;
   private readonly _columns: SplitView;
   private readonly _center: SplitView;
@@ -106,19 +104,7 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
 
     // Status Bar
 
-    this._element.append(
-      <footer className="wb-status">
-        <div className="wb-shortcuts">
-          <kbd>1</kbd>{$("obj.ball")}
-          <kbd>2</kbd>{$("obj.block")}
-        </div>
-        <div className="wb-resolution">
-          <span>{$("workbench.canvas")}</span>
-          {this._dimensions}
-        </div>
-        {this.statusHost}
-      </footer>
-    );
+    this.statusBar = this._register(new StatusBar(this));
 
     // Layout Preferences
 
@@ -231,10 +217,6 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
       if(this._element.querySelector(".is-dragging")) return;
       this._closeDrawer();
     }));
-  }
-
-  public showDimensions(width: number, height: number) {
-    this._dimensions.textContent = Math.round(width) + " × " + Math.round(height);
   }
 
   private _sidebarButton(host: HTMLElement, glyph: IconNode, side: Sidebar) {

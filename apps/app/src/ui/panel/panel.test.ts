@@ -3,8 +3,6 @@ import type { Render } from "@/simulator/render/render";
 import { Box, Circle } from "lucide";
 import { describe, expect, it, vi } from "vitest";
 
-import { Emitter } from "@motive/core";
-
 import { Panel } from "./panel";
 
 describe("panel-component-tests", () => {
@@ -12,6 +10,7 @@ describe("panel-component-tests", () => {
 
   it("panel-properties", () => {
     expect(panel.element.classList.contains("panel")).toBeTruthy();
+    expect(panel.element.querySelectorAll(".panel-toolbar button")).toHaveLength(10);
   });
 
   it("panel-dispose", () => {
@@ -22,9 +21,8 @@ describe("panel-component-tests", () => {
 });
 
 it("keeps placement and dragging exclusive and detaches shortcuts on disposal", () => {
-  const frames = new Emitter<{ fps: number }>();
   const setMouseMode = vi.fn();
-  const renderer = { isPaused: false, onRender: frames.event, setMouseMode } as unknown as Render;
+  const renderer = { isPaused: false, setMouseMode } as unknown as Render;
   const panel = new Panel(document.body);
   const ball = panel.addObjectSwitcher(
     "ball",
@@ -53,22 +51,11 @@ it("keeps placement and dragging exclusive and detaches shortcuts on disposal", 
   expect(block.value).toBe(true);
   expect(selected.mock.calls).toEqual([["block"]]);
 
-  const newFrames = new Emitter<{ fps: number }>();
-  panel.linkRenderer({ ...renderer, onRender: newFrames.event } as Render);
-  frames.fire({ fps: 12 });
-  expect(panel.element.textContent).not.toContain("12.00");
-  newFrames.fire({ fps: 30 });
-  expect(panel.element.textContent).toContain("30.00");
-
   panel.dispose();
-  newFrames.fire({ fps: 60 });
-  newFrames.dispose();
   document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "1" }));
-  frames.fire({ fps: 60 });
   expect(selected).toHaveBeenCalledTimes(1);
   expect(ball.element).toBeNull();
   expect(block.element).toBeNull();
-  frames.dispose();
 });
 
 it("releases global shortcuts on disposal", () => {
@@ -86,18 +73,4 @@ it("releases global shortcuts on disposal", () => {
     add.mockRestore();
     remove.mockRestore();
   }
-});
-
-it("can display FPS and version in the workbench without moving any controls", () => {
-  const statusTarget = document.createElement("div");
-  const frames = new Emitter<{ fps: number }>();
-  const panel = new Panel(document.body, { statusTarget });
-  panel.linkRenderer({ isPaused: false, onRender: frames.event } as Render);
-  frames.fire({ fps: 48 });
-  expect(statusTarget.textContent).toContain("FPS: 48.00");
-  expect(statusTarget.children).toHaveLength(2);
-  expect(panel.element.querySelectorAll(".panel-toolbar button")).toHaveLength(10);
-  panel.dispose();
-  expect(statusTarget.children).toHaveLength(0);
-  frames.dispose();
 });
