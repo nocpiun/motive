@@ -1,0 +1,70 @@
+.drawer {
+  --mt-drawer-duration: 150ms;
+
+  font-size: var(--mt-control-font-size);
+  line-height: 20px;
+
+  > summary {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    gap: 4px;
+    min-height: var(--mt-control-height-small);
+    padding: 3px 6px;
+    border-top: 1px solid;
+    border-bottom: 1px solid;
+    border-color: var(--mt-drawer-border, var(--tw-color-gray-200));
+    font-weight: 600;
+    font-size: 12.5px;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+
+    > svg {
+      flex: none;
+      width: 14px;
+      height: 14px;
+      color: var(--mt-foreground-secondary);
+    }
+
+    &::-webkit-details-marker { display: none; }
+    &:hover { background-color: var(--tw-color-gray-200); }
+    &:active { background-color: var(--tw-color-gray-300); }
+    &:focus-visible { outline: var(--mt-focus-ring); }
+  }
+
+  &:not([open]) > summary > svg { transform: rotate(-90deg); }
+  &:not([open]) + .drawer > summary { border-top-color: transparent; }
+
+  > .drawer-content {
+    padding: 8px 15px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    > summary {
+      transition: border-top-color var(--mt-drawer-duration) ease;
+
+      > svg { transition: transform var(--mt-drawer-duration) ease; }
+    }
+
+    @supports selector(::details-content) and (transition-behavior: allow-discrete) {
+      &::details-content {
+        display: grid;
+        grid-template-rows: minmax(0, 0fr);
+        align-items: start;
+        overflow: clip;
+        transition:
+          grid-template-rows var(--mt-drawer-duration) ease,
+          content-visibility var(--mt-drawer-duration) allow-discrete,
+          overflow 0s allow-discrete;
+      }
+
+      &[open]::details-content {
+        grid-template-rows: minmax(0, 1fr);
+        /* Let menus extend beyond the drawer once it is fully open. */
+        overflow: visible;
+        transition-delay: 0s, 0s, var(--mt-drawer-duration);
+      }
+    }
+  }
+}

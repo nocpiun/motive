@@ -1,6 +1,10 @@
-import { ChevronDown, createElement as createLucide } from "lucide";
-
-import { Component, type ComponentLike, Form, type IComponent } from "@motive/ui";
+import {
+  Component,
+  type ComponentLike,
+  Drawer,
+  Form,
+  type IComponent
+} from "@motive/ui";
 import { $ } from "@/common/i18n";
 import { Settings } from "@/common/settings";
 import { formMessages } from "@/ui/modal/form-messages";
@@ -55,16 +59,7 @@ export class PropertiesPanel extends Component<HTMLElement, Record<string, never
   }
 
   private _createGroup(target: HTMLElement, title: string) {
-    const section = (
-      <details open>
-        <summary className="wb-row">
-          {createLucide(ChevronDown)}
-          {title}
-        </summary>
-      </details>
-    ) as HTMLDetailsElement;
-
-    target.append(section);
-    return this._register(new Form(section, { messages: formMessages }));
+    const drawer = this._register(new Drawer(target, { title }));
+    return this._register(new Form(drawer.content, { messages: formMessages }));
   }
 }

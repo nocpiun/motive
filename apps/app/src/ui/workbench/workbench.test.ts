@@ -96,6 +96,30 @@ it("preserves the current panel position setting without replacing the canvas", 
   }
 });
 
+it("keeps property groups independent when folding an edited form", () => {
+  resize(1440);
+  view = new Workbench(document.body);
+  const panel = view.element.querySelector(".wb-properties");
+  const [environment, ground] = panel.querySelectorAll("details");
+  const summary = environment.querySelector("summary");
+  const input = environment.querySelector<HTMLInputElement>("[data-field=gravity] input");
+
+  expect(summary.textContent).toBe($("settings.group.environment"));
+  expect(ground.querySelector("summary").textContent).toBe($("workbench.ground"));
+  expect(environment.open).toBe(true);
+  expect(ground.open).toBe(true);
+
+  input.value = "3.5";
+  summary.click();
+  expect(environment.open).toBe(false);
+  expect(ground.open).toBe(true);
+
+  summary.click();
+  expect(environment.open).toBe(true);
+  expect(environment.querySelector("[data-field=gravity] input")).toBe(input);
+  expect(input.valueAsNumber).toBe(3.5);
+});
+
 it("keeps property edits local and syncs only the settings that change", () => {
   resize(1440);
   const settings = Settings.get();

@@ -6,6 +6,7 @@ export {
   listen
 } from "./ui";
 export { SplitView, type SplitPane, type SplitViewOptions } from "./layout/split-view";
+export { Drawer, type DrawerOptions } from "./drawer/drawer";
 export { Tab, type TabOptions } from "./tabs/tab";
 export { Tabs, type TabsOptions } from "./tabs/tabs";
 export { Tree, type TreeItem, type TreeOptions } from "./tree/tree";

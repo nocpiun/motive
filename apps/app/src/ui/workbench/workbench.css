@@ -1,6 +1,7 @@
 .workbench {
   --mt-split-border: var(--mt-panel-border);
   --mt-tree-border: var(--mt-panel-border);
+  --mt-drawer-border: var(--mt-panel-border);
 
   display: grid;
   grid-template-rows: var(--mt-menu-height) minmax(0, 1fr) 24px;
@@ -71,6 +72,14 @@
   justify-content: space-between;
 
   .tabs { align-self: stretch; }
+}
+
+.wb-properties .wb-content {
+  padding: 0 !important;
+
+  .drawer:first-child summary {
+    border-top: none;
+  }
 }
 
 .wb-canvas {
@@ -158,28 +167,6 @@
   align-content: start;
 
   [aria-disabled="true"] { color: var(--mt-foreground-disabled); }
-}
-
-.wb-properties {
-  summary {
-    font-weight: 600;
-    cursor: pointer;
-    list-style: none;
-
-    &::-webkit-details-marker { display: none; }
-    &:hover { background-color: var(--tw-color-gray-200); }
-    &:active { background-color: var(--tw-color-gray-300); }
-    &:focus-visible { outline: var(--mt-focus-ring); }
-  }
-
-  details:not([open]) > summary > svg { transform: rotate(-90deg); }
-  details + details { margin-top: 15px; }
-
-  .form {
-    margin: 5px 7px 0;
-    padding-top: var(--mt-form-row-gap);
-    border-top: 1px solid var(--mt-panel-border);
-  }
 }
 
 .wb-observation dl.wb-content {
