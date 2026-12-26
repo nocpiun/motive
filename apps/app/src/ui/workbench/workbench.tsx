@@ -1,14 +1,10 @@
 import {
-  Boxes,
-  ChevronsLeft,
-  ChevronsRight,
   type IconNode,
   Layers,
   PanelLeft,
   PanelRight,
   RotateCcw,
-  Settings as SettingsIcon,
-  Shapes
+  Settings as SettingsIcon
 } from "lucide";
 
 import {
@@ -32,14 +28,11 @@ import {
   saveLayout,
   type Sidebar,
   sidebars,
-  sizes,
-  type View
+  sizes
 } from "./layout";
-import { libraryPanel } from "./panels/library-panel";
-import { observationPanel } from "./panels/observation-panel";
-import { PropertiesPanel } from "./panels/properties-panel";
-import { ScenePanel } from "./panels/scene-panel";
-import { snapshotPanel } from "./panels/snapshot-panel";
+import { PanelDrag } from "./panel-drag";
+import { movePanel, type PanelSource, type PanelTarget } from "./panel-move";
+import { SidebarPanels } from "./sidebar-panels";
 
 import "./workbench.css";
 
@@ -65,10 +58,8 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
   private readonly _backdrop = <div className="wb-backdrop"/> as HTMLDivElement;
   private readonly _columns: SplitView;
   private readonly _center: SplitView;
-  private readonly _scene: SplitView;
-  private readonly _inspector: SplitView;
+  private readonly _panels: SidebarPanels;
   private readonly _sidebarButtons: Record<Sidebar, Switcher>;
-  private readonly _views: Tabs<View>;
   private _layout = loadLayout();
   private _temporary?: Sidebar | null;
   private _width = window.innerWidth;
@@ -105,12 +96,13 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
     }));
     this._columns.element.append(this._backdrop);
 
-    const activity = <div className="wb-activity"/> as HTMLDivElement;
-    primary.append(activity);
-    this._scene = this._createSceneView(primary);
-    this._views = this._createViewTabs(primary, activity);
     this._center = this._createCenter(middle);
-    this._inspector = this._createInspector(secondary);
+    this._panels = this._register(new SidebarPanels(primary, secondary, (side) => {
+      this._toggle(side);
+    }));
+    this._register(new PanelDrag(this._element, (source, target) => {
+      this._movePanel(source, target);
+    }));
 
     // Status Bar
 
@@ -167,50 +159,6 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
     return { left, right };
   }
 
-  private _createSceneView(primary: HTMLElement) {
-    const scene = this._register(new ScenePanel(primary));
-
-    return this._register(new SplitView(primary, {
-      axis: "y",
-      main: scene.element,
-      min: 128,
-      end: {
-        element: snapshotPanel(),
-        label: $("workbench.snapshots"),
-        size: sizes.snapshots,
-        min: 96
-      }
-    }));
-  }
-
-  private _createViewTabs(primary: HTMLElement, activity: HTMLElement) {
-    const library = libraryPanel();
-    primary.append(library);
-
-    const views = this._register(new Tabs<View>(activity, {
-      ariaLabel: $("workbench.left")
-    }));
-    views.addTab({
-      value: "scene",
-      label: $("workbench.scene"),
-      icon: Boxes,
-      iconOnly: true,
-      panel: this._scene.element
-    });
-    views.addTab({
-      value: "library",
-      label: $("workbench.library"),
-      icon: Shapes,
-      iconOnly: true,
-      panel: library
-    });
-
-    this._button(activity, ChevronsLeft, "common.close", () => {
-      this._toggle("left");
-    });
-    return views;
-  }
-
   private _createCenter(middle: HTMLElement) {
     const scene = <div className="wb-scene"/> as HTMLDivElement;
     const tabs = this._register(new Tabs(scene, {
@@ -237,33 +185,22 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
     }));
   }
 
-  private _createInspector(secondary: HTMLElement) {
-    const properties = this._register(new PropertiesPanel(secondary));
-    this._button(properties.header, ChevronsRight, "common.close", () => {
-      this._toggle("right");
-    });
+  private _movePanel(source: PanelSource, target: PanelTarget) {
+    const side = target.side === "right" ? "right" : "left";
+    const visible = sidebars(this._width, this._layout, this._temporary);
+    if(!visible[side]) this._setSidebar(side, true);
 
-    return this._register(new SplitView(secondary, {
-      axis: "y",
-      main: properties.element,
-      min: 160,
-      end: {
-        element: observationPanel(),
-        label: $("workbench.observation"),
-        size: sizes.observation,
-        min: 104
-      }
-    }));
+    const groups = movePanel(this._layout, source, target);
+    this._layout = { ...this._layout, ...groups };
+    this._panels.update(this._layout);
+    this._panels.reveal(source.id);
+    saveLayout(this._layout);
   }
 
   private _initListeners() {
 
     // View Preferences
 
-    this._register(this._views.onDidChange((view) => {
-      this._layout.view = view;
-      saveLayout(this._layout);
-    }));
     this._register(Settings.get().onDidChange(({ key, value }) => {
       if(key === "layout") this._center.setReversed(value === "top");
     }));
@@ -273,14 +210,8 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
     this._register(this._columns.onResize(({ side, size }) => {
       this._saveSize(side === "start" ? "left" : "right", size);
     }));
-    this._register(this._scene.onResize(({ size }) => {
-      this._saveSize("snapshots", size);
-    }));
     this._register(this._center.onResize(({ size }) => {
       this._saveSize("controls", size);
-    }));
-    this._register(this._inspector.onResize(({ size }) => {
-      this._saveSize("observation", size);
     }));
 
     // Responsive Sidebars
@@ -295,7 +226,8 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
     }));
     this._register(listen(this._backdrop, "click", () => this._closeDrawer()));
     this._register(listen(window, "keydown", (event) => {
-      if(event.key !== "Escape" || this._backdrop.hidden) return;
+      if(event.defaultPrevented || event.key !== "Escape") return;
+      if(this._backdrop.hidden) return;
       if(this._element.querySelector(".is-dragging")) return;
       this._closeDrawer();
     }));
@@ -313,6 +245,7 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
       tooltipPosition: "bottom-left"
     }));
 
+    button.element.dataset.sidebar = side;
     this._register(button.onDidChange(() => this._toggle(side)));
     return button;
   }
@@ -335,14 +268,18 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
 
   private _toggle(side: Sidebar) {
     const visible = sidebars(this._width, this._layout, this._temporary);
+    this._setSidebar(side, !visible[side]);
+    if(this._width >= 1024) saveLayout(this._layout);
+    if(visible[side]) this._sidebarButtons[side].focus();
+  }
+
+  private _setSidebar(side: Sidebar, visible: boolean) {
     if(this._width < 1024) {
-      this._temporary = visible[side] ? null : side;
+      this._temporary = visible ? side : null;
     } else {
-      this._layout[side] = !visible[side];
-      saveLayout(this._layout);
+      this._layout[side] = visible;
     }
     this._syncColumns();
-    if(visible[side]) this._sidebarButtons[side].focus();
   }
 
   private _closeDrawer() {
@@ -371,21 +308,12 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
   }
 
   private _restore() {
-    const {
-      left,
-      right,
-      snapshots,
-      controls,
-      observation
-    } = this._layout.sizes;
+    const { left, right, controls } = this._layout.sizes;
 
     this._columns.setSize("start", left);
     this._columns.setSize("end", right);
-    this._scene.setSize("end", snapshots);
     this._center.setSize("end", controls);
-    this._inspector.setSize("end", observation);
-
-    this._views.value = this._layout.view;
+    this._panels.update(this._layout);
     this._syncColumns();
   }
 

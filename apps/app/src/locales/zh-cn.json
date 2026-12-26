@@ -11,6 +11,7 @@
   "workbench.left": "左侧栏",
   "workbench.right": "右侧栏",
   "workbench.reset": "恢复默认布局",
+  "workbench.drop-panel": "将面板拖到这里",
   "workbench.scene": "场景",
   "workbench.library": "物体库",
   "workbench.objects": "物体",

@@ -8,6 +8,7 @@ import { loadLayout, sidebars } from "./layout";
 import { Workbench } from "./workbench";
 
 const key = "motive:workbench-layout:v1";
+const hitTest = document.elementFromPoint;
 let view: Workbench;
 
 function resize(width: number) {
@@ -15,8 +16,31 @@ function resize(width: number) {
   window.dispatchEvent(new Event("resize"));
 }
 
+function startDrag(source: string, destination: string) {
+  const { element } = view;
+  element.setPointerCapture = vi.fn();
+  element.hasPointerCapture = () => true;
+  element.releasePointerCapture = vi.fn();
+  document.elementFromPoint = () => element.querySelector(destination);
+
+  element.querySelector(source).dispatchEvent(new PointerEvent("pointerdown", {
+    bubbles: true,
+    pointerId: 1
+  }));
+  pointer("pointermove");
+}
+
+function pointer(type: string, clientY = 50) {
+  window.dispatchEvent(new PointerEvent(type, {
+    pointerId: 1,
+    clientX: 50,
+    clientY
+  }));
+}
+
 afterEach(() => {
   view?.dispose();
+  document.elementFromPoint = hitTest;
   vi.unstubAllGlobals();
   localStorage.removeItem(key);
 });
@@ -61,6 +85,90 @@ it("keeps the canvas and legacy controls mounted through view changes, resizing 
   expect(canvasHost.isConnected && controlHost.isConnected).toBe(true);
   view.dispose();
   expect(canvasHost.isConnected || controlHost.isConnected).toBe(false);
+});
+
+it("moves a live form into a tab and restores its placement on reload and reset", () => {
+  resize(1440);
+  view = new Workbench(document.body);
+  const { element, controlHost, canvasHost } = view;
+  const form = element.querySelector(".wb-properties");
+  const input = form.querySelector("input");
+  input.value = "3.5";
+
+  startDrag(".wb-properties h2", ".wb-activity");
+  pointer("pointerup");
+  const tab = element.querySelector<HTMLButtonElement>(".tab[data-panel=properties]");
+  expect(tab.getAttribute("aria-selected")).toBe("true");
+  expect(document.getElementById(tab.getAttribute("aria-controls")).contains(form)).toBe(true);
+  expect(element.querySelector(".wb-secondary .wb-observation h2 button")).toBeTruthy();
+  expect(form.querySelector("h2 button")).toBeNull();
+
+  element.querySelector<HTMLButtonElement>(".tab[data-panel=scene]").click();
+  tab.click();
+  expect(element.querySelector(".wb-properties input")).toBe(input);
+  expect(input.value).toBe("3.5");
+  expect(element.querySelector(".wb-middle .wb-canvas")).toBe(canvasHost);
+  expect(element.querySelector(".wb-middle .wb-controls")).toBe(controlHost);
+
+  view.dispose();
+  view = new Workbench(document.body);
+  const restored = view.element.querySelector(".wb-primary .wb-properties");
+  expect(restored.closest<HTMLElement>("[role=tabpanel]").hidden).toBe(false);
+  view.element.querySelector<HTMLButtonElement>(".wb-actions button:nth-child(3)").click();
+  expect(view.element.querySelector(".wb-secondary .wb-properties")).toBe(restored);
+  expect(view.element.querySelectorAll("[role=separator]")).toHaveLength(5);
+});
+
+it("previews each half of the visible panel and drops at the highlighted position", () => {
+  resize(1440);
+  view = new Workbench(document.body);
+  const { element } = view;
+  const stack = element.querySelector(".wb-secondary .wb-stack");
+  const panel = stack.querySelector(".wb-properties");
+  const marker = element.querySelector<HTMLElement>(".wb-drop-marker");
+  stack.getBoundingClientRect = () => new DOMRect(20, 30, 300, 420);
+  panel.getBoundingClientRect = () => new DOMRect(20, -10, 300, 240);
+
+  startDrag(".wb-panel[data-panel=snapshots] h2", ".wb-properties");
+  expect(marker.hidden).toBe(false);
+  expect(marker.style.left).toBe("20px");
+  expect(marker.style.top).toBe("30px");
+  expect(marker.style.width).toBe("300px");
+  expect(marker.style.height).toBe("100px");
+
+  pointer("pointermove", 160);
+  expect(marker.style.top).toBe("130px");
+  expect(marker.style.height).toBe("100px");
+
+  pointer("pointerup", 160);
+  expect(marker.hidden).toBe(true);
+  expect(loadLayout().rightPanels).toEqual(["properties", "snapshots", "observation"]);
+});
+
+it("keeps the controls fixed and cancels pending moves without saving them", () => {
+  resize(1440);
+  view = new Workbench(document.body);
+  const { element } = view;
+  const marker = element.querySelector<HTMLElement>(".wb-drop-marker");
+
+  startDrag(".wb-properties h2", ".wb-activity");
+  expect(marker.hidden).toBe(false);
+  window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+  expect(marker.hidden).toBe(true);
+  expect(element.releasePointerCapture).toHaveBeenCalledWith(1);
+  pointer("pointerup");
+
+  startDrag(".wb-properties h2", ".wb-primary");
+  pointer("pointercancel");
+  expect(marker.hidden).toBe(true);
+
+  startDrag(".wb-controls", ".wb-primary");
+  expect(element.setPointerCapture).not.toHaveBeenCalled();
+  pointer("pointerup");
+  startDrag(".wb-properties h2", ".wb-controls");
+  expect(marker.hidden).toBe(true);
+  pointer("pointerup");
+  expect(localStorage.getItem(key)).toBeNull();
 });
 
 it("keeps the scene tree expanded or collapsed when switching sidebar tabs", () => {

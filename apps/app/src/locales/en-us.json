@@ -11,6 +11,7 @@
   "workbench.left": "Left sidebar",
   "workbench.right": "Right sidebar",
   "workbench.reset": "Reset layout",
+  "workbench.drop-panel": "Drag a panel here",
   "workbench.scene": "Scene",
   "workbench.library": "Object library",
   "workbench.objects": "Objects",

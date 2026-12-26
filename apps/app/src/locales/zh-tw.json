@@ -11,6 +11,7 @@
   "workbench.left": "左側欄",
   "workbench.right": "右側欄",
   "workbench.reset": "還原預設佈局",
+  "workbench.drop-panel": "將面板拖到這裡",
   "workbench.scene": "場景",
   "workbench.library": "物體庫",
   "workbench.objects": "物體",

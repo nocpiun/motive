@@ -71,7 +71,73 @@
   padding-inline: 7px;
   justify-content: space-between;
 
-  .tabs { align-self: stretch; }
+  .tabs {
+    align-self: stretch;
+    scrollbar-width: none;
+  }
+}
+
+.wb-stack {
+  min-height: 0;
+  height: 100%;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+
+  /* Enlarge the resize target vertically without widening the scroll area. */
+  .split-view-y > .split-handle::before { inset-inline: 0; }
+}
+
+.wb-pane, .wb-pane > .wb-panel {
+  height: 100%;
+}
+
+.wb-panel > h2, .wb-activity .tab {
+  cursor: pointer;
+  touch-action: none;
+}
+
+.wb-dragging {
+  cursor: default;
+}
+
+.wb-drag-label, .wb-drop-marker {
+  position: fixed;
+  pointer-events: none;
+}
+
+.wb-drag-label {
+  top: 0;
+  left: 0;
+  z-index: 7;
+  padding: 4px 7px;
+  border: 1px solid var(--mt-panel-border);
+  border-radius: var(--mt-control-radius);
+  color: var(--mt-foreground);
+  background-color: var(--mt-panel-bg);
+  box-shadow: var(--mt-panel-shadow);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.wb-drop-marker {
+  z-index: 6;
+  background-color: color-mix(in srgb, var(--mt-foreground-secondary) 10%, transparent);
+}
+
+.wb-drop-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  height: 100%;
+  font-size: var(--mt-panel-info-font-size);
+  color: var(--mt-foreground-secondary);
+
+  .button {
+    position: absolute;
+    top: 2px;
+    right: 10px;
+  }
 }
 
 .wb-properties .wb-content {

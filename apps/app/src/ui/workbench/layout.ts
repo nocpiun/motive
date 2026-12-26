@@ -3,29 +3,58 @@ const storageKey = "motive:workbench-layout:v1";
 export const sizes = {
   left: 240,
   right: 300,
+  scene: 260,
+  library: 220,
   snapshots: 160,
+  properties: 320,
   observation: 180,
   controls: 100
 };
 
+export const panelIds = ["scene", "library", "snapshots", "properties", "observation"] as const;
+export type PanelId = typeof panelIds[number];
 export type Sidebar = "left" | "right";
-export type View = "scene" | "library";
-export interface Layout {
+
+export interface PanelGroups {
+  /** The first panel supplies its tab's icon and label. */
+  tabs: PanelId[][]
+  view: PanelId | null
+  rightPanels: PanelId[]
+}
+
+export interface Layout extends PanelGroups {
   sizes: typeof sizes
-  view: View
   left?: boolean
   right?: boolean
 }
 
 export function defaultLayout(): Layout {
-  return { sizes: { ...sizes }, view: "scene" };
+  return {
+    sizes: { ...sizes },
+    tabs: [["scene", "snapshots"], ["library"]],
+    view: "scene",
+    rightPanels: ["properties", "observation"]
+  };
+}
+
+function validGroups(tabs: unknown, right: unknown) {
+  if(!Array.isArray(tabs) || !Array.isArray(right)) return false;
+  if(tabs.some((group) => !Array.isArray(group) || !group.length)) return false;
+
+  const all = tabs.flat().concat(right);
+  return all.length === panelIds.length && panelIds.every((id) => all.includes(id));
 }
 
 export function loadLayout(): Layout {
   const layout = defaultLayout();
   try {
     const stored = JSON.parse(localStorage.getItem(storageKey));
-    if(stored?.view === "library") layout.view = "library";
+    if(validGroups(stored?.tabs, stored?.rightPanels)) {
+      layout.tabs = stored.tabs;
+      layout.rightPanels = stored.rightPanels;
+    }
+    const active = layout.tabs.find(([id]) => id === stored?.view);
+    layout.view = (active ?? layout.tabs[0])?.[0] ?? null;
     if(typeof stored?.left === "boolean") layout.left = stored.left;
     if(typeof stored?.right === "boolean") layout.right = stored.right;
     for(const key of Object.keys(sizes)) {
