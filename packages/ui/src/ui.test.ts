@@ -7,7 +7,7 @@ import {
 } from "vitest";
 
 import { Button } from "./button/button";
-import { contextMenuProvider } from "./contextMenu/context-menu-provider";
+import { contextMenuProvider } from "./context-menu/context-menu-provider";
 import { Form } from "./form/form";
 import { Input } from "./form/input/input";
 import { Select } from "./form/select/select";

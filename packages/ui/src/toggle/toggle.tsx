@@ -1,8 +1,8 @@
-import type { HoverWidget, HoverWidgetPosition } from "../hoverWidget/hover-widget";
+import type { HoverWidget, HoverWidgetPosition } from "../hover-widget/hover-widget";
 
 import { type ComponentLike, listen } from "../ui";
 import { FormControl, type FormControlOptions, type IFormControl } from "../form/control";
-import { hoverProvider } from "../hoverWidget/hover-provider";
+import { hoverProvider } from "../hover-widget/hover-provider";
 
 import "./toggle.css";
 

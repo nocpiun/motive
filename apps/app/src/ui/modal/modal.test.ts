@@ -10,7 +10,7 @@ import {
 import { Settings } from "@/common/settings";
 import { settingsStorageKey } from "@/common/global";
 import { Panel } from "@/ui/panel/panel";
-import { StatusBar } from "@/ui/statusBar/status-bar";
+import { StatusBar } from "@/ui/status-bar/status-bar";
 
 import { TestModal } from "./test-modal";
 import { modalProvider } from "./modal-provider";

@@ -21,7 +21,7 @@ import iconLight from "@/assets/icons/icon-light.png";
 import { $ } from "@/common/i18n";
 import { Settings } from "@/common/settings";
 import { modalProvider } from "@/ui/modal/modal-provider";
-import { StatusBar } from "@/ui/statusBar/status-bar";
+import { StatusBar } from "@/ui/status-bar/status-bar";
 
 import {
   defaultLayout,

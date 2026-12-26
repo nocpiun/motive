@@ -1,6 +1,6 @@
 import { generateRandomID, type IDisposable } from "@motive/core";
 
-import { hoverProvider } from "../hoverWidget/hover-provider";
+import { hoverProvider } from "../hover-widget/hover-provider";
 import { type Anchor, Provider, registerProvider } from "../provider";
 import { type ComponentLike, listen } from "../ui";
 

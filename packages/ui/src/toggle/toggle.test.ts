@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { hoverProvider } from "../hoverWidget/hover-provider";
+import { hoverProvider } from "../hover-widget/hover-provider";
 import { Toggle } from "./toggle";
 
 describe("toggle-component-tests", () => {

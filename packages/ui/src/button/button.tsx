@@ -1,13 +1,13 @@
-import type { HoverWidget, HoverWidgetPosition } from "../hoverWidget/hover-widget";
-import type { ContextMenuItemInfo } from "../contextMenu/context-menu";
+import type { HoverWidget, HoverWidgetPosition } from "../hover-widget/hover-widget";
+import type { ContextMenuItemInfo } from "../context-menu/context-menu";
 
 import { createElement as createLucide, type IconNode } from "lucide";
 
 import { Emitter, type Event } from "@motive/core";
 
 import { Component, type ComponentLike, type IComponent, listen } from "../ui";
-import { hoverProvider } from "../hoverWidget/hover-provider";
-import { contextMenuProvider } from "../contextMenu/context-menu-provider";
+import { hoverProvider } from "../hover-widget/hover-provider";
+import { contextMenuProvider } from "../context-menu/context-menu-provider";
 
 import "./button.css";
 

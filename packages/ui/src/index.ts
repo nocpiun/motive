@@ -47,10 +47,10 @@ export {
 } from "./form/input/input-group";
 export { NumberInput, type NumberInputOptions } from "./form/input/number-input";
 export { Select, type Selection, type SelectOptions } from "./form/select/select";
-export { contextMenuProvider } from "./contextMenu/context-menu-provider";
-export type { ContextMenuItemInfo, ContextMenuPosition } from "./contextMenu/context-menu";
-export { hoverProvider } from "./hoverWidget/hover-provider";
-export type { HoverWidgetPosition } from "./hoverWidget/hover-widget";
+export { contextMenuProvider } from "./context-menu/context-menu-provider";
+export type { ContextMenuItemInfo, ContextMenuPosition } from "./context-menu/context-menu";
+export { hoverProvider } from "./hover-widget/hover-provider";
+export type { HoverWidgetPosition } from "./hover-widget/hover-widget";
 export { type IModal, Modal, type ModalOptions } from "./modal/modal";
 export { Toast, type ToastOptions, type ToastVariant } from "./toast/toast";
 export { ToastProvider } from "./toast/toast-provider";
