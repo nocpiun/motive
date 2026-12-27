@@ -28,9 +28,15 @@ export class Toggle extends FormControl<boolean, ToggleOptions, HTMLButtonElemen
   private _value = false;
 
   public constructor(target: ComponentLike, _options?: ToggleOptions) {
+    const checked = _options?.defaultValue ?? defaultOptions.defaultValue;
+
     super(
       (
-        <button type="button" className="toggle" role="switch">
+        <button
+          type="button"
+          className="toggle"
+          role="switch"
+          aria-checked={checked ? "true" : "false"}>
           <span className="toggle-bar"/>
           <span className="toggle-knob"/>
         </button>

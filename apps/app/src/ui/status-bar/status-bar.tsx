@@ -14,8 +14,8 @@ interface IStatusBar extends IComponent {
 }
 
 export class StatusBar extends Component<HTMLElement, Record<string, never>> implements IStatusBar {
-  private readonly _dimensions = <span/> as HTMLSpanElement;
-  private readonly _fpsLabel = <span/> as HTMLSpanElement;
+  private readonly _dimensions = <span /> as HTMLSpanElement;
+  private readonly _fpsLabel = <span /> as HTMLSpanElement;
 
   public constructor(target: ComponentLike) {
     super(<footer className="status-bar"/> as HTMLElement, target, {});

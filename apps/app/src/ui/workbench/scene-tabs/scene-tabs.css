@@ -1,0 +1,88 @@
+.scene-tabs {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: var(--mt-control-height-medium);
+  background-color: var(--mt-panel-bg);
+  box-shadow: inset 0 -1px var(--mt-panel-border);
+
+  > .button {
+    flex: none;
+    margin-inline: 4px 6px;
+  }
+}
+
+.scene-tab-list {
+  display: flex;
+  align-self: stretch;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.scene-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+  border-right: 1px solid var(--mt-panel-border);
+  color: var(--mt-foreground-secondary);
+
+  > [role="tab"] {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    gap: 6px;
+    padding: 0 10px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: var(--mt-control-font-size);
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: none;
+
+    svg { width: 16px; height: 16px; }
+
+    &:focus-visible {
+      outline: var(--mt-focus-ring);
+      outline-offset: -2px;
+    }
+  }
+
+  > .button {
+    --mt-button-height: 20px;
+    --mt-button-icon-size: 14px;
+    margin: 0 6px 0 0;
+
+    &:focus-visible { outline-offset: -2px; }
+  }
+
+  &:hover, &:focus-within { color: var(--mt-foreground); }
+
+  &:has([aria-selected="true"]) {
+    background-color: var(--tw-color-white);
+    color: var(--mt-foreground);
+    box-shadow: inset 0 2px var(--mt-control-primary);
+  }
+
+  @media (hover: hover) {
+    &:not(:hover, :focus-within, :has([aria-selected="true"])) > .button {
+      visibility: hidden;
+    }
+  }
+
+  &.is-dragging { opacity: .5; }
+
+  &[data-drop]::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    width: 2px;
+    background-color: var(--mt-control-primary);
+    pointer-events: none;
+  }
+
+  &[data-drop="before"]::after { left: 0; }
+  &[data-drop="after"]::after { right: 0; }
+}

@@ -22,14 +22,14 @@ export class Interaction extends Disposable {
   public constructor(
     stage: PIXI.Container,
     viewport: Viewport,
-    objects: Map<PIXI.Container, CanvasObject>,
+    findObject: (target: PIXI.Container) => CanvasObject | undefined,
     remove: (obj: CanvasObject) => void,
     isPaused: () => boolean
   ) {
     super();
 
     const down = (event: PIXI.FederatedPointerEvent) => {
-      const obj = objects.get(event.target);
+      const obj = findObject(event.target);
       if(!obj || !this.enabled || event.button !== 0 || this._drag) return;
       this._startDrag(obj, viewport.toWorld(event.global), event);
     };
@@ -44,7 +44,7 @@ export class Interaction extends Disposable {
     const cancel = () => this.cancel();
 
     const open = (event: PIXI.FederatedPointerEvent) => {
-      const obj = objects.get(event.target);
+      const obj = findObject(event.target);
       if(!obj) return;
 
       this.cancel();

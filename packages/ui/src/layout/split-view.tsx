@@ -117,8 +117,7 @@ export class SplitView extends Component<HTMLDivElement, SplitViewOptions> imple
         tabIndex={0}
         aria-label={label}
         aria-controls={element.id}
-        aria-orientation={this._options.axis === "x" ? "vertical" : "horizontal"}
-      />
+        aria-orientation={this._options.axis === "x" ? "vertical" : "horizontal"}/>
     ) as HTMLDivElement;
     const pane = {
       ...options,

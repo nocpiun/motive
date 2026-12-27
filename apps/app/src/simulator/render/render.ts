@@ -4,20 +4,20 @@ import * as PIXI from "pixi.js";
 
 import { Disposable, Emitter } from "@motive/core";
 import { katexRegular } from "@motive/fonts";
-import { Vector, World } from "@motive/physics";
+import { Vector } from "@motive/physics";
 import { Settings } from "@/common/settings";
 import { Interaction } from "@/simulator/interaction";
 import { CanvasObject, type ObjectType } from "@/simulator/object";
-import { Simulation } from "@/simulator/simulation";
 
 import { colors } from "./colors";
+import { RenderScene } from "./scene";
 import { Viewport } from "./viewport";
 
 /** Connect the Pixi frame clock and UI to the simulation. Drawing never advances physics. */
 export class Render extends Disposable {
-  public readonly simulation = new Simulation(new World({ ground: true }));
   public readonly container = new PIXI.Container();
-  private readonly _objects = new Map<PIXI.Container, CanvasObject>();
+  private readonly _scenes = new Map<number, RenderScene>();
+  private _scene: RenderScene;
   private readonly _onRender = this._register(new Emitter<{ fps: number }>());
   private readonly _ground = new PIXI.Graphics();
   private _debug?: PIXI.Text;
@@ -25,9 +25,34 @@ export class Render extends Disposable {
   private _interaction: Interaction;
   private _mouseMode = false;
 
-  public constructor(public readonly canvas: Canvas) {
+  public constructor(public readonly canvas: Canvas, initialScene = 1) {
     super();
+    this.showScene(initialScene);
     this._register(canvas.onLoad((app) => this._init(app)));
+  }
+
+  public get simulation() {
+    return this._scene.simulation;
+  }
+
+  public showScene(id: number | null) {
+    this._interaction?.cancel();
+    this.container.visible = id !== null;
+    if(id === null) return;
+
+    let scene = this._scenes.get(id);
+    if(!scene) {
+      scene = new RenderScene();
+      this._scenes.set(id, scene);
+    }
+    this._scene?.layer.removeFromParent();
+    this._scene = scene;
+
+    // The user can switch tabs before Pixi has finished loading.
+    if(!this._viewport) return;
+    this.container.addChild(scene.layer);
+    this._applySettings();
+    this.draw();
   }
 
   private _init(app: PIXI.Application) {
@@ -49,10 +74,11 @@ export class Render extends Disposable {
       this.container.addChild(this._debug);
     }
 
+    this.container.addChild(this._scene.layer);
     this._interaction = this._register(new Interaction(
       app.stage,
       this._viewport,
-      this._objects,
+      (target) => this._scene.objects.get(target),
       (obj) => this.deleteObject(obj),
       () => this.isPaused
     ));
@@ -78,7 +104,7 @@ export class Render extends Disposable {
 
     const tick = () => {
       // Pixi's deltaTime is scaled to 60 FPS. The simulation uses real seconds.
-      if(!suspended && !document.hidden) {
+      if(!suspended && !document.hidden && this.container.visible) {
         this.simulation.advance(ticker.elapsedMS / 1000);
       }
 
@@ -156,24 +182,19 @@ export class Render extends Disposable {
       )
     });
     const obj = new CanvasObject(body);
-    this._objects.set(obj.obj, obj);
-    this.container.addChild(obj.obj);
+    this._scene.add(obj);
     obj.draw(x, y, this._viewport.scale);
     return obj;
   }
 
   public deleteObject(obj: CanvasObject) {
-    if(!this._objects.delete(obj.obj)) return;
     this._interaction.cancel(obj);
-    this.simulation.world.removeBody(obj.body);
-    obj.dispose();
+    this._scene.remove(obj);
   }
 
   public clearObjects() {
-    for(const obj of this._objects.values()) {
-      this.deleteObject(obj);
-    }
-    this.simulation.reset();
+    this._interaction?.cancel();
+    this._scene.clear();
   }
 
   public refresh() {
@@ -205,16 +226,17 @@ export class Render extends Disposable {
   }
 
   public getObjects() {
-    return Array.from(this._objects.values());
+    return Array.from(this._scene.objects.values());
   }
 
   public draw() {
-    for(const obj of this._objects.values()) {
+    if(!this.container.visible) return;
+    for(const obj of this._scene.objects.values()) {
       const { x, y } = this._viewport.toScreen(obj.body.position);
       obj.draw(x, y, this._viewport.scale);
     }
     if(this._debug) {
-      const info = ["Objects: "+ this._objects.size];
+      const info = ["Objects: "+ this._scene.objects.size];
       if(this.isMouseMode) info.push("MouseMode");
       if(this.simulation.world.bounds) info.push("WallMode");
       this._debug.text = info.join("\n");
@@ -227,8 +249,11 @@ export class Render extends Disposable {
 
   public override dispose() {
     if(this._isDisposed) return;
-    this.clearObjects();
     super.dispose();
+    for(const scene of this._scenes.values()) {
+      scene.dispose();
+    }
+    this._scenes.clear();
     this.container.destroy({ children: true });
   }
 }

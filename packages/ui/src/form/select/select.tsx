@@ -44,8 +44,7 @@ export class Select extends FormControl<string | null, SelectOptions, HTMLDivEle
         id={id}
         aria-expanded="false"
         aria-controls={`${id}-list`}
-        aria-haspopup="listbox"
-      >
+        aria-haspopup="listbox">
         {label}
         <span className="icon-wrapper" aria-hidden="true">
           {createLucide(ChevronDown)}
@@ -58,8 +57,7 @@ export class Select extends FormControl<string | null, SelectOptions, HTMLDivEle
         className="select-list"
         role="listbox"
         id={`${id}-list`}
-        aria-labelledby={id}
-      />
+        aria-labelledby={id}/>
     ) as HTMLDivElement;
 
     super(
@@ -90,8 +88,7 @@ export class Select extends FormControl<string | null, SelectOptions, HTMLDivEle
           role="option"
           tabIndex={-1}
           id={`${this._trigger.id}-option-${index}`}
-          aria-selected="false"
-        >
+          aria-selected="false">
           {text}
         </button>
       ) as HTMLButtonElement;
@@ -101,8 +98,7 @@ export class Select extends FormControl<string | null, SelectOptions, HTMLDivEle
           className="select-list-item"
           role="presentation"
           data-value={value}
-          data-index={index}
-        >
+          data-index={index}>
           {option}
         </div>
       );

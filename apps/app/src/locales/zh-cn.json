@@ -13,6 +13,8 @@
   "workbench.reset": "恢复默认布局",
   "workbench.drop-panel": "将面板拖到这里",
   "workbench.scene": "场景",
+  "workbench.new-scene": "新建场景",
+  "workbench.reopen-scene": "重新打开上一个场景",
   "workbench.library": "物体库",
   "workbench.objects": "物体",
   "workbench.gravity-field": "重力场",

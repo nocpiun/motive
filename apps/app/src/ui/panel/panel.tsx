@@ -41,6 +41,7 @@ interface IPanel extends IComponent {
    * which will then be rendered into the canvas by the renderer linked.
    */
   linkRenderer(renderer: Render): void
+  syncPause(): void
   addObjectSwitcher(
     id: Tool,
     displayName: string,
@@ -211,6 +212,7 @@ export class Panel extends Component<HTMLDivElement, Record<string, never>> impl
         || e.ctrlKey
         || e.metaKey
         || e.altKey
+        || this._element.closest("[inert]")
         || modalProvider.getCurrentModal()
       ) return;
       if(
@@ -242,10 +244,10 @@ export class Panel extends Component<HTMLDivElement, Record<string, never>> impl
     } else {
       this._renderer.unpause();
     }
-    this._syncPause();
+    this.syncPause();
   }
 
-  private _syncPause() {
+  public syncPause() {
     const paused = this._renderer.isPaused;
     this._pauseSwitcher.value = paused;
     this._pauseSwitcher.setIcon(paused ? Play : Pause);
@@ -258,7 +260,7 @@ export class Panel extends Component<HTMLDivElement, Record<string, never>> impl
     if(this._renderer === renderer) return;
 
     this._renderer = renderer;
-    this._syncPause();
+    this.syncPause();
   }
 
   public addObjectSwitcher(

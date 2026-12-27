@@ -66,8 +66,7 @@ export class Modal<D = unknown> extends Component<HTMLDialogElement, ModalOption
               type="button"
               className="modal-dialog-close-button"
               aria-label={options.closeLabel ?? "Close"}
-              id={`modal.${options.id}.close`}
-            >
+              id={`modal.${options.id}.close`}>
               {createLucide(X)}
             </button>
           </header>

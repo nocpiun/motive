@@ -9,7 +9,7 @@ import { Settings } from "@/common/settings";
 
 import { Render } from "./render";
 
-function setup() {
+function setup(loadImmediately = true) {
   const load = new Emitter<PIXI.Application>();
   const resize = new Emitter<void>();
   const canvas = { width: 800, height: 800, onLoad: load.event, onResize: resize.event };
@@ -17,7 +17,12 @@ function setup() {
   const ticker = new PIXI.Ticker();
   ticker.lastTime = 0;
   const render = new Render(canvas as Canvas);
-  load.fire({ stage, ticker, screen: new PIXI.Rectangle(0, 0, 800, 800) } as PIXI.Application);
+  const init = () => load.fire({
+    stage,
+    ticker,
+    screen: new PIXI.Rectangle(0, 0, 800, 800)
+  } as PIXI.Application);
+  if(loadImmediately) init();
   const cleanup = () => {
     render.dispose();
     ticker.destroy();
@@ -25,6 +30,7 @@ function setup() {
   };
   cleanups.push(cleanup);
   return {
+    init,
     render,
     stage,
     ticker,
@@ -42,6 +48,99 @@ afterEach(() => {
 });
 
 describe("Pixi simulation adapter", () => {
+  it("keeps objects, time and pause state in their own scenes", () => {
+    const { render, ticker, world } = setup();
+    const ball = render.addObject("ball", 100, 100);
+    ball.setName("A");
+    render.pause();
+    render.step();
+    const position = ball.body.position;
+    const layer = ball.obj.parent;
+
+    render.showScene(2);
+    expect(layer.parent).toBeNull();
+    expect(render.getObjects()).toHaveLength(0);
+    expect(render.isPaused).toBe(false);
+    const second = render.simulation.world;
+    const block = render.addObject("block", 200, 100);
+    ticker.update(100);
+    expect(second.time).toBeCloseTo(.1);
+    expect(world.time).toBeCloseTo(1 / 120);
+
+    render.showScene(1);
+    ticker.update(300);
+    expect(render.simulation.world).toBe(world);
+    expect(render.isPaused).toBe(true);
+    expect(render.getObjects()).toHaveLength(1);
+    expect(render.getObjects()[0]).toBe(ball);
+    expect(layer.parent).toBe(render.container);
+    expect(ball.name).toBe("A");
+    expect(ball.body.position).toBe(position);
+    expect(second.time).toBeCloseTo(.1);
+
+    render.clearObjects();
+    render.showScene(2);
+    expect(render.getObjects()[0]).toBe(block);
+    expect(render.isPaused).toBe(false);
+    ticker.update(400);
+    expect(second.time).toBeCloseTo(.2);
+  });
+
+  it("can change scenes before load and suspend the last closed scene", () => {
+    const { render, init, ticker, world } = setup(false);
+    render.pause();
+    render.showScene(2);
+    const second = render.simulation.world;
+    render.showScene(null);
+    init();
+    ticker.update(500);
+    expect(render.container.visible).toBe(false);
+    expect(second.time).toBe(0);
+
+    render.showScene(2);
+    ticker.update(600);
+    expect(render.container.visible).toBe(true);
+    expect(second.time).toBeCloseTo(.1);
+    render.showScene(1);
+    expect(render.simulation.world).toBe(world);
+    expect(render.isPaused).toBe(true);
+  });
+
+  it("cancels dragging on switch and releases all scenes on disposal", () => {
+    const { render, stage, ticker } = setup();
+    render.setMouseMode(true);
+    const boundary = new PIXI.EventBoundary(stage);
+    const down = (target: PIXI.Container) => {
+      const event = new PIXI.FederatedPointerEvent(boundary);
+      event.target = target;
+      event.global.set(120, 100);
+      event.pointerId = 1;
+      event.button = 0;
+      stage.emit("pointerdown", event);
+    };
+
+    const ball = render.addObject("ball", 120, 100);
+    down(ball.obj);
+    expect(ball.body.held).toBe(true);
+    render.showScene(2);
+    expect(ball.body.held).toBe(false);
+    down(ball.obj);
+    expect(ball.body.held).toBe(false);
+
+    const block = render.addObject("block", 120, 100);
+    down(block.obj);
+    expect(block.body.held).toBe(true);
+    expect(ticker.count).toBe(1);
+    expect(stage.listenerCount("pointerdown")).toBe(1);
+
+    render.dispose();
+    expect(block.body.held).toBe(false);
+    expect(block.obj.destroyed).toBe(true);
+    expect(ball.obj.destroyed).toBe(true);
+    expect(stage.listenerCount("pointerdown")).toBe(0);
+    expect(ticker.count).toBe(0);
+  });
+
   it.each([30, 60, 120, 144])("uses elapsed seconds from a real %i Hz ticker", (fps) => {
     const { render, ticker, world } = setup();
     world.gravity = 10;

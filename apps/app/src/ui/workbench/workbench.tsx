@@ -14,8 +14,7 @@ import {
   type IComponent,
   listen,
   SplitView,
-  Switcher,
-  Tabs
+  Switcher
 } from "@motive/ui";
 import iconLight from "@/assets/icons/icon-light.png";
 import { $ } from "@/common/i18n";
@@ -33,6 +32,7 @@ import {
 } from "./layout";
 import { PanelDrag } from "./panel-drag";
 import { movePanel, type PanelSource, type PanelTarget } from "./panel-move";
+import { SceneTabs } from "./scene-tabs/scene-tabs";
 import { SidebarPanels } from "./sidebar-panels";
 
 import "./workbench.css";
@@ -45,12 +45,14 @@ function iconOptions(icon: IconNode, label: string) {
 interface IWorkbench extends IComponent<HTMLDivElement> {
   readonly canvasHost: HTMLDivElement
   readonly controlHost: HTMLDivElement
+  readonly sceneTabs: SceneTabs
   readonly statusBar: StatusBar
 }
 
 export class Workbench extends Component<HTMLDivElement, Record<string, never>> implements IWorkbench {
   public readonly canvasHost = <div className="wb-canvas"/> as HTMLDivElement;
   public readonly controlHost = <div className="wb-controls"/> as HTMLDivElement;
+  public readonly sceneTabs: SceneTabs;
   public readonly statusBar: StatusBar;
 
   private readonly _backdrop = <div className="wb-backdrop"/> as HTMLDivElement;
@@ -94,13 +96,19 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
     }));
     this._columns.element.append(this._backdrop);
 
-    this._center = this._createCenter(middle);
     this._panels = this._register(new SidebarPanels(primary, secondary, (side) => {
       this._toggle(side);
     }));
     this._register(new PanelDrag(this._element, (source, target) => {
       this._movePanel(source, target);
     }));
+
+    // Scene Editor
+
+    const scene = <div className="wb-scene"/> as HTMLDivElement;
+    this.sceneTabs = this._register(new SceneTabs(scene, this.canvasHost));
+    this._initScenes(scene);
+    this._center = this._createCenter(middle, scene);
 
     // Status Bar
 
@@ -114,7 +122,7 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
   }
 
   private _createMenu() {
-    const menu = <nav/> as HTMLElement;
+    const menu = <nav /> as HTMLElement;
     const actions = <div className="wb-actions"/> as HTMLDivElement;
 
     this._element.append(
@@ -145,19 +153,47 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
     return { left, right };
   }
 
-  private _createCenter(middle: HTMLElement) {
-    const scene = <div className="wb-scene"/> as HTMLDivElement;
-    const tabs = this._register(new Tabs(scene, {
-      ariaLabel: $("workbench.scene")
-    }));
-    tabs.addTab({
-      value: "scene",
-      label: $("workbench.scene") + " 1",
-      icon: Layers,
-      panel: this.canvasHost
-    });
-    scene.append(this.canvasHost);
+  private _initScenes(scene: HTMLElement) {
 
+    // Empty State
+
+    const empty = <div className="wb-no-scene"/> as HTMLDivElement;
+    scene.append(this.canvasHost, empty);
+    const reopen = this._register(new Button(empty, {
+      text: $("workbench.reopen-scene"),
+      icon: Layers,
+      variant: "ghost"
+    }));
+    this._register(reopen.onClick(() => this.sceneTabs.reopen()));
+
+    // Scene Selection
+
+    this._register(this._panels.scene.onDidOpen((id) => {
+      if(this._width < 768) this._closeDrawer();
+      this.sceneTabs.open(id);
+    }));
+    this._register(this.sceneTabs.onDidChange((id) => {
+      this._panels.scene.select(id);
+      this.controlHost.toggleAttribute("inert", id === null);
+      this.canvasHost.setAttribute("aria-hidden", String(id === null));
+      empty.hidden = id !== null;
+      if(!empty.hidden) reopen.element.focus();
+    }));
+    this.sceneTabs.open();
+
+    // Modal Auto-Pause
+
+    // Keep keyboard navigation in the same scene until the modal releases it.
+    const syncNavigation = () => {
+      const blocked = !!modalProvider.getCurrentModal();
+      scene.toggleAttribute("inert", blocked);
+      this._panels.scene.element.toggleAttribute("inert", blocked);
+    };
+    this._register(modalProvider.onModalOpen(syncNavigation));
+    this._register(modalProvider.onModalClose(syncNavigation));
+  }
+
+  private _createCenter(middle: HTMLElement, scene: HTMLElement) {
     return this._register(new SplitView(middle, {
       axis: "y",
       main: scene,

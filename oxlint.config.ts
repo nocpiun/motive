@@ -32,6 +32,7 @@ const domTypes = [
 ];
 
 export default nocpiun({
+  react: true,
   env: { browser: true },
   plugins: ["vitest"],
   settings: {
@@ -44,7 +45,10 @@ export default nocpiun({
     "import-js/no-relative-packages": "error",
     "no-restricted-imports": ["error", { patterns: workspace }],
     "eslint-js/no-restricted-syntax": ["error", ...staticImports],
-    "eqeqeq": "error"
+    "eqeqeq": "error",
+    "nocpiun/prefer-function-component": "off",
+    "react-hooks/rules-of-hooks": "off",
+    "react/jsx-key": "off"
   },
   overrides: [
     {

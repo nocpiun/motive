@@ -37,11 +37,15 @@ const panels: Record<PanelId, { icon: IconNode, min: number }> = {
 };
 
 interface ISidebarPanels extends IDisposable {
+  readonly scene: ScenePanel
+
   update(layout: Layout): void
   reveal(id: PanelId): void
 }
 
 export class SidebarPanels extends Disposable implements ISidebarPanels {
+  public readonly scene: ScenePanel;
+
   private readonly _activity = <div className="wb-activity"/> as HTMLDivElement;
   private readonly _elements: Record<PanelId, HTMLElement>;
   private readonly _closeRight: Button;
@@ -58,8 +62,9 @@ export class SidebarPanels extends Disposable implements ISidebarPanels {
 
     // Panel Instances
 
+    this.scene = this._register(new ScenePanel(_primary));
     this._elements = {
-      scene: this._register(new ScenePanel(_primary)).element,
+      scene: this.scene.element,
       library: libraryPanel(),
       snapshots: snapshotPanel(),
       properties: this._register(new PropertiesPanel(_secondary)).element,

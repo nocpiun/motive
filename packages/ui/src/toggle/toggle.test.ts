@@ -10,17 +10,21 @@ describe("toggle-component-tests", () => {
 
   it("toggle-properties", () => {
     expect(toggle1.element.classList.contains("toggle")).toBeTruthy();
+    expect(toggle1.element.getAttribute("aria-checked")).toBe("false");
     expect(toggle2.element.classList.contains("toggle-active")).toBeTruthy();
+    expect(toggle2.element.getAttribute("aria-checked")).toBe("true");
     expect(disabledToggle.element.classList.contains("toggle-disabled")).toBeTruthy();
   });
 
   it("toggle-click", () => {
     toggle1.element.click();
     expect(toggle1.isActive).toBeTruthy();
+    expect(toggle1.element.getAttribute("aria-checked")).toBe("true");
     expect(toggle1.element.classList.contains("toggle-active")).toBeTruthy();
 
     toggle1.element.click();
     expect(toggle1.isActive).toBeFalsy();
+    expect(toggle1.element.getAttribute("aria-checked")).toBe("false");
     expect(toggle1.element.classList.contains("toggle-active")).toBeFalsy();
 
     disabledToggle.element.click();

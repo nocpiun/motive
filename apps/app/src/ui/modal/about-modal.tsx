@@ -92,8 +92,7 @@ export class AboutModal extends Modal implements IAboutModal {
           className="info-list-item-content"
           href={link}
           target="_blank"
-          rel="noreferrer"
-        >
+          rel="noreferrer">
           {content}
         </a>
       )

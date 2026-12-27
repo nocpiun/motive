@@ -13,6 +13,8 @@
   "workbench.reset": "Reset layout",
   "workbench.drop-panel": "Drag a panel here",
   "workbench.scene": "Scene",
+  "workbench.new-scene": "New scene",
+  "workbench.reopen-scene": "Reopen last scene",
   "workbench.library": "Object library",
   "workbench.objects": "Objects",
   "workbench.gravity-field": "Gravity",

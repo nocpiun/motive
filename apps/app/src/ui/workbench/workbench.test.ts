@@ -45,6 +45,47 @@ afterEach(() => {
   localStorage.removeItem(key);
 });
 
+it("reopens scenes from the tree and keeps the canvas and controls mounted", () => {
+  resize(1440);
+  view = new Workbench(document.body);
+  const { element, canvasHost, controlHost, sceneTabs } = view;
+  const empty = element.querySelector<HTMLElement>(".wb-no-scene");
+  const close = () => {
+    sceneTabs.element.querySelector<HTMLButtonElement>(".scene-tab .button").click();
+  };
+  const firstBranch = element.querySelector<HTMLDetailsElement>(".wb-scenes details");
+  firstBranch.open = false;
+
+  sceneTabs.open();
+  const [first, second] = element.querySelectorAll<HTMLButtonElement>(
+    ".wb-scenes button.tree-row"
+  );
+  expect(second.getAttribute("aria-current")).toBe("true");
+  expect(firstBranch.closest("ul").hidden).toBe(true);
+  close();
+  close();
+  expect(sceneTabs.current).toBeNull();
+  expect(element.querySelector(".wb-scenes [aria-current]")).toBeNull();
+  expect(empty.hidden).toBe(false);
+  expect(canvasHost.getAttribute("aria-hidden")).toBe("true");
+  expect(controlHost.hasAttribute("inert")).toBe(true);
+
+  empty.querySelector("button").click();
+  expect(sceneTabs.current).toBe(2);
+  expect(empty.hidden).toBe(true);
+  expect(controlHost.hasAttribute("inert")).toBe(false);
+  expect(canvasHost.getAttribute("aria-hidden")).toBe("false");
+  expect(element.querySelector(".wb-canvas")).toBe(canvasHost);
+  expect(element.querySelector(".wb-controls")).toBe(controlHost);
+
+  first.click();
+  expect(sceneTabs.current).toBe(1);
+  expect(first.getAttribute("aria-current")).toBe("true");
+  expect(firstBranch.closest("ul").hidden).toBe(false);
+  expect(firstBranch.open).toBe(false);
+  expect(element.querySelectorAll(".wb-scenes button.tree-row")).toHaveLength(2);
+});
+
 it("keeps the canvas and legacy controls mounted through view changes, resizing and folding", () => {
   resize(1440);
   view = new Workbench(document.body);

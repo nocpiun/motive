@@ -30,7 +30,7 @@ export class Motive extends Disposable {
 
     const workbench = new Workbench(this._root);
     this._canvas = new Canvas(workbench.canvasHost);
-    this._render = new Render(this._canvas);
+    this._render = new Render(this._canvas, workbench.sceneTabs.current);
     this._panel = new Panel(workbench.controlHost);
 
     const { statusBar } = workbench;
@@ -54,6 +54,10 @@ export class Motive extends Disposable {
 
     // Initialize the control panel
     this._panel.linkRenderer(this._render);
+    this._register(workbench.sceneTabs.onDidChange((id) => {
+      this._render.showScene(id);
+      this._panel.syncPause();
+    }));
 
     this._register(this._panel);
     this._register(this._render);
@@ -72,8 +76,7 @@ export class Motive extends Disposable {
           rel="icon"
           href={href}
           media={`(prefers-color-scheme: ${scheme})`}
-          type="image/png"
-        />
+          type="image/png"/>
       ) as HTMLLinkElement;
 
       document.head.appendChild(icon);

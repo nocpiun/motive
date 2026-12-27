@@ -11,6 +11,7 @@ import { Settings } from "@/common/settings";
 import { settingsStorageKey } from "@/common/global";
 import { Panel } from "@/ui/panel/panel";
 import { StatusBar } from "@/ui/status-bar/status-bar";
+import { Workbench } from "@/ui/workbench/workbench";
 
 import { TestModal } from "./test-modal";
 import { modalProvider } from "./modal-provider";
@@ -138,6 +139,26 @@ describe("modal-provider-tests", () => {
 });
 
 describe("modal state and drafts", () => {
+  it("blocks scene navigation until the last modal releases auto-pause", () => {
+    const view = new Workbench(document.body);
+    const tree = view.element.querySelector(".wb-scenes");
+    const tabs = view.sceneTabs.element;
+    try {
+      modalProvider.open("test");
+      expect(tabs.closest("[inert]")).toBeTruthy();
+      expect(tree.closest("[inert]")).toBeTruthy();
+      modalProvider.open("about");
+      expect(tabs.closest("[inert]")).toBeTruthy();
+      expect(tree.closest("[inert]")).toBeTruthy();
+      modalProvider.closeAll();
+      expect(tabs.closest("[inert]")).toBeNull();
+      expect(tree.closest("[inert]")).toBeNull();
+    } finally {
+      modalProvider.closeAll();
+      view.dispose();
+    }
+  });
+
   it("opens About from the version button until the status bar is disposed", () => {
     const statusBar = new StatusBar(document.body);
     const version = statusBar.element.querySelector("button");

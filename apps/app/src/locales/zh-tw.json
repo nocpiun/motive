@@ -13,6 +13,8 @@
   "workbench.reset": "還原預設佈局",
   "workbench.drop-panel": "將面板拖到這裡",
   "workbench.scene": "場景",
+  "workbench.new-scene": "新增場景",
+  "workbench.reopen-scene": "重新開啟上一個場景",
   "workbench.library": "物體庫",
   "workbench.objects": "物體",
   "workbench.gravity-field": "重力場",
