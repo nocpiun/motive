@@ -6,10 +6,11 @@ import { Disposable, Emitter } from "@motive/core";
 import { katexRegular } from "@motive/fonts";
 import { Vector } from "@motive/physics";
 import { Settings } from "@/common/settings";
+import { isDarkMode, onDidChangeTheme } from "@/common/theme";
 import { Interaction } from "@/simulator/interaction";
 import { CanvasObject, type ObjectType } from "@/simulator/object";
 
-import { colors } from "./colors";
+import { type CanvasColors, darkColors, lightColors } from "./colors";
 import { RenderScene } from "./scene";
 import { Viewport } from "./viewport";
 
@@ -20,6 +21,7 @@ export class Render extends Disposable {
   private _scene: RenderScene;
   private readonly _onRender = this._register(new Emitter<{ fps: number }>());
   private readonly _ground = new PIXI.Graphics();
+  private _colors: CanvasColors;
   private _debug?: PIXI.Text;
   private _viewport: Viewport;
   private _interaction: Interaction;
@@ -57,6 +59,7 @@ export class Render extends Disposable {
 
   private _init(app: PIXI.Application) {
     const { canvas } = this;
+    this._colors = isDarkMode() ? darkColors : lightColors;
     this._viewport = new Viewport(canvas.width, canvas.height);
     app.stage.hitArea = app.screen;
     app.stage.addChild(this.container);
@@ -67,7 +70,7 @@ export class Render extends Disposable {
         style: {
           fontFamily: katexRegular.family,
           fontSize: 18,
-          fill: colors.black
+          fill: this._colors.ink
         }
       });
       this._debug.position.set(10, 10);
@@ -85,7 +88,12 @@ export class Render extends Disposable {
     this._interaction.enabled = this._mouseMode;
 
     this._applySettings();
-    this._register(Settings.get().onDidChange(() => this._applySettings()));
+    this._register(Settings.get().onDidChange(({ key }) => {
+      if(key !== "darkMode") this._applySettings();
+    }));
+    this._register(onDidChangeTheme((dark) => {
+      this._setColors(dark ? darkColors : lightColors);
+    }));
     this._register(canvas.onResize(() => {
       this._viewport.resize(canvas.width, canvas.height);
       this._drawGround();
@@ -134,15 +142,28 @@ export class Render extends Disposable {
     this._drawGround();
   }
 
+  private _setColors(colors: CanvasColors) {
+    this._colors = colors;
+    if(this._debug) this._debug.style.fill = colors.ink;
+    this._drawGround();
+
+    for(const scene of this._scenes.values()) {
+      for(const obj of scene.objects.values()) {
+        obj.setColors(colors);
+      }
+    }
+  }
+
   private _drawGround() {
     const { bottom, left, scale, bounds } = this._viewport;
+    const { ink, wall } = this._colors;
     const width = this.canvas.width;
     const ground = this._ground.clear();
-    ground.moveTo(0, bottom).lineTo(width, bottom).stroke({ width: 4, color: colors.black });
+    ground.moveTo(0, bottom).lineTo(width, bottom).stroke({ width: 4, color: ink });
     for(let x = 0; x <= width; x += 10) {
       ground.moveTo(x, bottom).lineTo(x - 9, bottom + 9);
     }
-    ground.stroke({ width: 2, color: colors.black });
+    ground.stroke({ width: 2, color: ink });
 
     // After a resize the experiment can occupy only part of the screen.
     const top = bottom - bounds.height * scale;
@@ -151,7 +172,7 @@ export class Render extends Disposable {
         .lineTo(left, top)
         .lineTo(width - left, top)
         .lineTo(width - left, bottom)
-        .stroke({ width: 1, color: colors.gray });
+        .stroke({ width: 1, color: wall });
     }
   }
 
@@ -181,7 +202,7 @@ export class Render extends Disposable {
         : { type: "box", width: .5, height: .5 }
       )
     });
-    const obj = new CanvasObject(body);
+    const obj = new CanvasObject(body, this._colors);
     this._scene.add(obj);
     obj.draw(x, y, this._viewport.scale);
     return obj;

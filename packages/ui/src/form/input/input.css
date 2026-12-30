@@ -3,6 +3,10 @@
   --mt-input-text-selection-bg: var(--tw-color-blue-200);
 }
 
+:root[data-theme="dark"] {
+  --mt-input-text-selection-bg: var(--mt-dark-blue-800);
+}
+
 .input::selection {
   background-color: var(--mt-input-text-selection-bg);
 }

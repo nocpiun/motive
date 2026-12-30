@@ -1,12 +1,20 @@
-export type Color = number;
+export interface CanvasColors {
+  ink: number
+  wall: number
+  wood: number
+  label: number
+}
 
-const _colors = {
-  "transparent": 0xffffff,
-  "white": 0xffffff,
-  "black": 0x222222,
-  "gray": 0xb3b3b3,
-  "wood": 0xbd6f1c,
-  "skyBlue": 0x7dd3fc,
+export const lightColors: CanvasColors = {
+  ink: 0x222222,
+  wall: 0xb3b3b3,
+  wood: 0xbd6f1c,
+  label: 0xffffff
 };
 
-export const colors = _colors as Record<keyof typeof _colors, Color>;
+export const darkColors: CanvasColors = {
+  ink: 0xd5d5d8,
+  wall: 0x62626b,
+  wood: 0xf59e0b,
+  label: 0x09090c
+};

@@ -20,8 +20,8 @@ function pane(text: string, main = false) {
     place-items: center;
     overflow: hidden;
     font-size: 14px;
-    color: var(--tw-color-slate-700);
-    background: ${main ? "white" : "var(--tw-color-gray-50)"};
+    color: var(--mt-foreground-secondary);
+    background: ${main ? "var(--mt-background)" : "var(--mt-surface-raised)"};
   `;
   return element;
 }
@@ -34,7 +34,7 @@ const meta = {
     host.style.cssText = `
       width: min(840px, 90vw);
       height: min(440px, 80vh);
-      border: 1px solid var(--tw-color-gray-200);
+      border: 1px solid var(--mt-border);
     `;
 
     const main = nested ? document.createElement("div") : pane("主区域", true);

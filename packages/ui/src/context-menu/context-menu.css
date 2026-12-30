@@ -1,5 +1,5 @@
 :root {
-  --mt-context-menu-separator-color: var(--tw-color-gray-300);
+  --mt-context-menu-separator-color: var(--mt-control-border);
   --mt-context-menu-separator-margin: 2px;
 }
 

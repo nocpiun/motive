@@ -145,7 +145,7 @@
 .wb-canvas {
   grid-area: 2 / 1;
   min-height: 0;
-  background-color: var(--tw-color-white);
+  background-color: var(--mt-background);
 
   /* Keep the Pixi viewport measurable while the last scene is closed. */
   &[aria-hidden="true"] { visibility: hidden; }
@@ -165,7 +165,7 @@
   font: inherit;
   cursor: pointer;
 
-  &:hover, &[aria-current="true"] { background-color: var(--tw-color-gray-200); }
+  &:hover, &[aria-current="true"] { background-color: var(--mt-surface-hover); }
   &:focus-visible { outline: var(--mt-focus-ring); }
 }
 
@@ -333,7 +333,7 @@
       position: absolute;
       inset: 0;
       z-index: 4;
-      background-color: rgb(0 0 0 / .1);
+      background-color: var(--mt-backdrop);
     }
   }
 }

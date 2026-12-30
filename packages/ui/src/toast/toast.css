@@ -1,7 +1,7 @@
 :root {
   /* Toast Colors */
-  --mt-toast-secondary-bg: var(--tw-color-gray-100);
-  --mt-toast-secondary-border: var(--tw-color-gray-200);
+  --mt-toast-secondary-bg: var(--mt-surface);
+  --mt-toast-secondary-border: var(--mt-border);
 
   --mt-toast-success-bg: var(--tw-color-green-700);
   --mt-toast-success-border: var(--tw-color-green-700);
@@ -16,6 +16,7 @@
 }
 
 .toast {
+  color: var(--mt-foreground);
   position: absolute;
   top: 15px;
   right: 15px;
@@ -34,6 +35,7 @@
     top: 15px;
     right: 15px;
     button {
+      color: inherit;
       background-color: transparent;
       border: none;
       outline: none;
@@ -66,18 +68,14 @@
   }
 
   &.toast-success {
+    color: var(--mt-foreground-white);
     background-color: var(--mt-toast-success-bg);
     border-color: var(--mt-toast-success-border);
-    .toast-main {
-      color: var(--mt-foreground-white);
-    }
   }
 
   &.toast-danger {
+    color: var(--mt-foreground-white);
     background-color: var(--mt-toast-danger-bg);
     border-color: var(--mt-toast-danger-border);
-    .toast-main {
-      color: var(--mt-foreground-white);
-    }
   }
 }

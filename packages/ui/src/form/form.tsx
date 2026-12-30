@@ -1,4 +1,9 @@
-import type { FormFields, FormValidationMessages, FormValues } from "./form-field";
+import type {
+  FormFields,
+  FormValidationMessages,
+  FormValue,
+  FormValues
+} from "./form-field";
 
 import { Emitter, type Event } from "@motive/core";
 
@@ -27,6 +32,11 @@ export interface FormOptions {
 
 type RawValues<T> = { [K in keyof T]?: T[K] | null };
 
+export interface FormChange {
+  key: string
+  value: FormValue
+}
+
 export interface IForm<T extends FormValues<keyof T> = FormValues> extends IComponent {
   id?: string
   readonly dirty: boolean
@@ -41,10 +51,13 @@ export interface IForm<T extends FormValues<keyof T> = FormValues> extends IComp
   readValues(): T | null
   submit(): T | null
 
+  /** User changes only. Registering, resetting and assigning values are silent. */
+  onDidChange: Event<FormChange>
   onSubmit: Event<T>
 }
 
 export class Form<T extends FormValues<keyof T> = FormValues> extends Component<HTMLFormElement, FormOptions> implements IForm<T> {
+  private readonly _onDidChange = this._register(new Emitter<FormChange>());
   private readonly _onSubmit = this._register(new Emitter<T>());
   private _registered = false;
   private readonly _items = new Map<string, FormItem>();
@@ -74,6 +87,12 @@ export class Form<T extends FormValues<keyof T> = FormValues> extends Component<
     const addItem = (key: string) => {
       remaining.delete(key);
       const item = new FormItem(key, fields[key], values[key], messages);
+
+      // The control releases this subscription when its item is unregistered.
+      item.control.onDidChange((value: FormValue) => {
+        this._onDidChange.fire({ key, value });
+      });
+
       this._items.set(key, item);
       return item.element;
     };
@@ -159,6 +178,10 @@ export class Form<T extends FormValues<keyof T> = FormValues> extends Component<
     const values = this.readValues();
     if(values) this._onSubmit.fire(values);
     return values;
+  }
+
+  public get onDidChange() {
+    return this._onDidChange.event;
   }
 
   public get onSubmit() {

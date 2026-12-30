@@ -5,6 +5,7 @@ import { Emitter, type Event } from "@motive/core";
 import { katexItalic, katexRegular } from "@motive/fonts";
 import { Component, type ComponentLike, contextMenuProvider, type IComponent } from "@motive/ui";
 import { $ } from "@/common/i18n";
+import { onDidChangeTheme } from "@/common/theme";
 
 import "./canvas.css";
 
@@ -33,7 +34,6 @@ export class Canvas extends Component<HTMLDivElement, CanvasOptions> implements 
   public readonly ratio: number = window.devicePixelRatio || 1;
 
   private readonly _pixiOptions: Partial<PIXI.ApplicationOptions> = {
-    backgroundColor: 0xffffff,
     antialias: true,
     resolution: this.ratio,
     autoDensity: true,
@@ -96,6 +96,15 @@ export class Canvas extends Component<HTMLDivElement, CanvasOptions> implements 
       }
     });
     if(this._isDisposed) return;
+
+    // Canvas Background
+
+    const syncBackground = () => {
+      const { backgroundColor } = getComputedStyle(this._element);
+      app.renderer.background.color = backgroundColor;
+    };
+    syncBackground();
+    this._register(onDidChangeTheme(syncBackground));
 
     // Canvas Size
 

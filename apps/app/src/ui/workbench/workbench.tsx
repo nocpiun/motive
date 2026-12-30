@@ -16,9 +16,11 @@ import {
   SplitView,
   Switcher
 } from "@motive/ui";
+import iconDark from "@/assets/icons/icon-dark.png";
 import iconLight from "@/assets/icons/icon-light.png";
 import { $ } from "@/common/i18n";
 import { Settings } from "@/common/settings";
+import { isDarkMode, onDidChangeTheme } from "@/common/theme";
 import { modalProvider } from "@/ui/modal/modal-provider";
 import { StatusBar } from "@/ui/status-bar/status-bar";
 
@@ -122,12 +124,26 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
   }
 
   private _createMenu() {
+
+    // Logo
+
+    const logo = (
+      <img alt={$("app.name")} width={22} height={22}/>
+    ) as HTMLImageElement;
+    const updateLogo = (dark: boolean) => {
+      logo.src = dark ? iconDark : iconLight;
+    };
+    updateLogo(isDarkMode());
+    this._register(onDidChangeTheme(updateLogo));
+
+    // Menu Items
+
     const menu = <nav /> as HTMLElement;
     const actions = <div className="wb-actions"/> as HTMLDivElement;
 
     this._element.append(
       <header className="wb-menu">
-        <img src={iconLight} alt={$("app.name")} width={22} height={22}/>
+        {logo}
         {menu}
         {actions}
       </header>
@@ -141,6 +157,8 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
         disabled: true
       }));
     }
+
+    // Workbench Actions
 
     const left = this._sidebarButton(actions, PanelLeft, "left");
     const right = this._sidebarButton(actions, PanelRight, "right");

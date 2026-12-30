@@ -1,11 +1,12 @@
 :root {
   /* Modal Dialog Colors */
-  --mt-modal-dialog-bg: var(--tw-color-gray-50);
-  --mt-modal-dialog-border: var(--tw-color-gray-300);
-  --mt-modal-dialog-header-border: var(--tw-color-gray-200);
-  --mt-modal-dialog-close-icon-color: var(--tw-color-gray-500);
-  --mt-modal-dialog-close-icon-hover-color: var(--tw-color-gray-600);
+  --mt-modal-dialog-bg: var(--mt-surface-raised);
+  --mt-modal-dialog-border: var(--mt-control-border);
+  --mt-modal-dialog-header-border: var(--mt-border);
+  --mt-modal-dialog-close-icon-color: var(--mt-foreground-muted);
+  --mt-modal-dialog-close-icon-hover-color: var(--mt-foreground-secondary);
   --mt-modal-dialog-close-icon-active-color: var(--tw-color-gray-700);
+  --mt-modal-scrollbar: var(--tw-color-gray-400);
 
   /* Modal Dialog Properties */
   --mt-modal-dialog-border-width: 1px;
@@ -19,10 +20,15 @@
   --mt-modal-dialog-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
 }
 
+:root[data-theme="dark"] {
+  --mt-modal-dialog-close-icon-active-color: var(--mt-foreground);
+  --mt-modal-scrollbar: var(--mt-dark-zinc-500);
+}
+
 .modal-dialog-backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgba(0, 0, 0, .1);
+  background-color: var(--mt-backdrop);
   z-index: 1000;
 }
 
@@ -182,11 +188,11 @@ dialog.modal-dialog {
   }
 
   ::-webkit-scrollbar-thumb {
-    background-color: var(--tw-color-gray-400);
+    background-color: var(--mt-modal-scrollbar);
     border-radius: 2px;
 
     &:hover {
-      background-color: var(--tw-color-gray-500);
+      background-color: var(--mt-foreground-muted);
     }
   }
 

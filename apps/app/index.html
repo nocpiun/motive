@@ -5,6 +5,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Motive</title>
+  <script>
+    // Match the saved theme before the main bundle loads.
+    try {
+      const settings = JSON.parse(localStorage.getItem("motive:settings"));
+      if(settings?.darkMode === true) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    } catch {
+      // Missing or malformed preferences use the default light theme.
+    }
+  </script>
 </head>
 <body>
   <main id="root"></main>

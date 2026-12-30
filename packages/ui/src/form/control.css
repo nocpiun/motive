@@ -1,9 +1,13 @@
 :root {
-  --mt-form-control-bg: var(--tw-color-gray-100);
-  --mt-form-control-disabled-bg: var(--tw-color-gray-200);
+  --mt-form-control-bg: var(--mt-surface);
+  --mt-form-control-disabled-bg: var(--mt-surface-hover);
   --mt-form-control-border: var(--mt-control-border);
   --mt-form-control-active-border: var(--mt-control-primary);
   --mt-form-control-border-radius: var(--mt-control-radius);
+}
+
+:root[data-theme="dark"] {
+  --mt-form-control-bg: var(--mt-background);
 }
 
 .input,
@@ -54,7 +58,7 @@
 
 .input::placeholder,
 .select-button[data-placeholder] {
-  color: var(--tw-color-gray-500);
+  color: var(--mt-foreground-muted);
 }
 
 .input:disabled::placeholder,

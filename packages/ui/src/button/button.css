@@ -66,11 +66,11 @@
   }
 
   &-secondary {
-    --mt-button-fill: var(--tw-color-gray-200);
+    --mt-button-fill: var(--mt-surface-hover);
     --mt-button-ink: var(--tw-color-gray-700);
-    --mt-button-pressed: var(--tw-color-gray-300);
-    --mt-button-tint: var(--tw-color-gray-100);
-    --mt-button-tint-pressed: var(--tw-color-gray-200);
+    --mt-button-pressed: var(--mt-surface-active);
+    --mt-button-tint: var(--mt-surface);
+    --mt-button-tint-pressed: var(--mt-surface-hover);
     --mt-button-stroke: var(--mt-control-border);
   }
 
@@ -104,7 +104,7 @@
 
     &.button-secondary {
       --mt-button-fg: var(--mt-button-ink);
-      --mt-button-hover-bg: var(--tw-color-gray-300);
+      --mt-button-hover-bg: var(--mt-button-pressed);
       --mt-button-active-bg: var(--tw-color-gray-400);
     }
   }
@@ -117,12 +117,12 @@
   }
 
   &-outline {
-    --mt-button-bg: white;
+    --mt-button-bg: var(--mt-background);
     border-color: var(--mt-button-stroke);
   }
 
   &-small.button-secondary.button-ghost {
-    --mt-button-hover-bg: var(--mt-button-tint-pressed);
+    --mt-button-hover-bg: var(--mt-button-fill);
     --mt-button-active-bg: var(--mt-button-pressed);
   }
 
@@ -177,6 +177,46 @@
   @media (prefers-reduced-motion: reduce) {
     &[aria-busy="true"]::before {
       animation: none;
+    }
+  }
+}
+
+:root[data-theme="dark"] {
+  .button-primary {
+    --mt-button-fill: var(--mt-dark-blue-600);
+    --mt-button-ink: var(--mt-dark-blue-700);
+    --mt-button-pressed: var(--mt-dark-blue-800);
+    --mt-button-stroke: var(--mt-dark-blue-500);
+  }
+
+  .button-secondary {
+    --mt-button-ink: var(--mt-dark-zinc-200);
+    --mt-button-tint: var(--mt-surface-hover);
+    --mt-button-tint-pressed: var(--mt-surface-active);
+  }
+
+  .button-solid {
+    &.button-danger { --mt-button-fill: var(--tw-color-red-600); }
+    &.button-secondary { --mt-button-active-bg: var(--mt-dark-zinc-500); }
+  }
+
+  .button-outline, .button-ghost {
+    &.button-primary {
+      --mt-button-ink: var(--mt-control-primary-text);
+      --mt-button-tint: var(--mt-dark-blue-950);
+      --mt-button-tint-pressed: var(--mt-dark-blue-900);
+    }
+
+    &.button-success {
+      --mt-button-ink: var(--tw-color-green-300);
+      --mt-button-tint: var(--tw-color-green-950);
+      --mt-button-tint-pressed: var(--tw-color-green-900);
+    }
+
+    &.button-danger {
+      --mt-button-ink: var(--tw-color-red-300);
+      --mt-button-tint: var(--tw-color-red-950);
+      --mt-button-tint-pressed: var(--tw-color-red-900);
     }
   }
 }

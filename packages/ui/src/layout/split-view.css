@@ -30,7 +30,7 @@
   position: relative;
   /* A border keeps a consistent stroke at fractional zoom as the pane moves. */
   box-sizing: border-box;
-  border: 0 solid var(--mt-split-border, var(--tw-color-gray-200));
+  border: 0 solid var(--mt-split-border, var(--mt-border));
   touch-action: none;
   user-select: none;
   outline: none;

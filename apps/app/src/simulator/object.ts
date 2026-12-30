@@ -1,11 +1,11 @@
 import type { Body } from "@motive/physics";
+import type { CanvasColors } from "./render/colors";
 
 import * as PIXI from "pixi.js";
 
 import { generateRandomID } from "@motive/core";
 import { katexItalic } from "@motive/fonts";
 
-import { colors } from "./render/colors";
 import { Viewport } from "./render/viewport";
 
 export type ObjectType = "ball" | "block";
@@ -24,17 +24,25 @@ export class CanvasObject {
   private readonly _label = new PIXI.Text({
     text: "",
     anchor: .5,
-    style: { fontFamily: katexItalic.family, fontSize: 20, fill: colors.white }
+    style: { fontFamily: katexItalic.family, fontSize: 20 }
   });
 
-  public constructor(public readonly body: Body) {
-    const { shape, halfWidth, halfHeight } = body;
+  public constructor(public readonly body: Body, colors: CanvasColors) {
+    this.type = body.shape.type === "circle" ? "ball" : "block";
+    this.obj.eventMode = "static";
+    this.obj.interactiveChildren = false;
+    this.obj.addChild(this._label);
+    this.setColors(colors);
+  }
+
+  public setColors(colors: CanvasColors) {
+    const { shape, halfWidth, halfHeight } = this.body;
     const scale = Viewport.pixelsPerMeter;
+    this._label.style.fill = colors.label;
+    this.obj.clear();
     if(shape.type === "circle") {
-      this.type = "ball";
-      this.obj.circle(0, 0, shape.radius * scale).fill(colors.black);
+      this.obj.circle(0, 0, shape.radius * scale).fill(colors.ink);
     } else {
-      this.type = "block";
       this.obj.rect(
         -halfWidth * scale,
         -halfHeight * scale,
@@ -42,10 +50,6 @@ export class CanvasObject {
         shape.height * scale
       ).fill(colors.wood);
     }
-
-    this.obj.eventMode = "static";
-    this.obj.interactiveChildren = false;
-    this.obj.addChild(this._label);
   }
 
   public draw(x: number, y: number, pixelsPerMeter: number) {

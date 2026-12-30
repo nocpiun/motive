@@ -119,6 +119,7 @@
   "settings.layout": "Panel Layout",
   "settings.layout.top": "Top",
   "settings.layout.bottom": "Bottom",
+  "settings.dark-mode": "Dark mode",
   "settings.fps": "Display FPS",
   "settings.border-wall": "Border Wall",
   "settings.gravity": "Gravity",

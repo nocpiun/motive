@@ -9,8 +9,10 @@ import {
 
 import { Settings } from "@/common/settings";
 import { settingsStorageKey } from "@/common/global";
+import { bindTheme, isDarkMode } from "@/common/theme";
 import { Panel } from "@/ui/panel/panel";
 import { StatusBar } from "@/ui/status-bar/status-bar";
+import { toastProvider } from "@/ui/toast";
 import { Workbench } from "@/ui/workbench/workbench";
 
 import { TestModal } from "./test-modal";
@@ -139,6 +141,47 @@ describe("modal-provider-tests", () => {
 });
 
 describe("modal state and drafts", () => {
+  it("previews dark mode and only persists it on save", () => {
+    const settings = Settings.get();
+    const original = settings.getValues();
+    const binding = bindTheme();
+    const toggle = () => document.querySelector<HTMLButtonElement>(
+      '#settings [data-field="darkMode"] [role="switch"]'
+    );
+
+    try {
+      settings.setValue("darkMode", false);
+      const stored = localStorage.getItem(settingsStorageKey);
+      modalProvider.open("settings");
+      toggle().click();
+      expect(isDarkMode()).toBe(true);
+      expect(localStorage.getItem(settingsStorageKey)).toBe(stored);
+      document.getElementById("modal.settings.cancel").click();
+      expect(isDarkMode()).toBe(false);
+
+      modalProvider.open("settings");
+      expect(toggle().getAttribute("aria-checked")).toBe("false");
+      toggle().click();
+      document.getElementById("modal.settings.save").click();
+      const saved = JSON.parse(localStorage.getItem(settingsStorageKey));
+      expect(isDarkMode()).toBe(true);
+      expect(saved.darkMode).toBe(true);
+
+      modalProvider.open("settings");
+      expect(toggle().getAttribute("aria-checked")).toBe("true");
+      document.getElementById("modal.settings.recover").click();
+      expect(isDarkMode()).toBe(false);
+      modalProvider.closeAll();
+      expect(isDarkMode()).toBe(true);
+      expect(settings.getValue("darkMode")).toBe(true);
+    } finally {
+      modalProvider.closeAll();
+      toastProvider.closeToast();
+      settings.setValues(original);
+      binding.dispose();
+    }
+  });
+
   it("blocks scene navigation until the last modal releases auto-pause", () => {
     const view = new Workbench(document.body);
     const tree = view.element.querySelector(".wb-scenes");

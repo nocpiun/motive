@@ -8,6 +8,7 @@ import {
   BrickWall,
   Languages,
   MonitorCog,
+  Moon,
   MoveDown,
   PanelBottom
 } from "lucide";
@@ -40,6 +41,11 @@ export const settingsFields = {
         { value: "bottom", text: $("settings.layout.bottom") }
       ]
     }
+  },
+  darkMode: {
+    name: $("settings.dark-mode"),
+    icon: Moon,
+    type: "toggle"
   },
   fps: {
     name: $("settings.fps"),

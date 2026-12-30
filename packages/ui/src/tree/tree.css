@@ -11,7 +11,7 @@
   ul {
     margin-inline-start: 15px;
     padding-inline-start: 5px;
-    border-inline-start: 1px solid var(--mt-tree-border, var(--tw-color-gray-200));
+    border-inline-start: 1px solid var(--mt-tree-border, var(--mt-border));
   }
 
   .tree-row {
@@ -31,7 +31,7 @@
   }
 
   [aria-current="true"], summary:hover {
-    background-color: var(--tw-color-gray-200);
+    background-color: var(--mt-surface-hover);
   }
 
   summary {
@@ -39,7 +39,7 @@
     list-style: none;
 
     &::-webkit-details-marker { display: none; }
-    &:active { background-color: var(--tw-color-gray-300); }
+    &:active { background-color: var(--mt-surface-active); }
     &:focus-visible { outline: var(--mt-focus-ring); }
   }
 

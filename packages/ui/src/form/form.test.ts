@@ -8,6 +8,35 @@ import {
 
 import { Form, type FormField, type FormFields } from "./form";
 
+it("only reports user changes from the current set of controls", () => {
+  const form = new Form<{ enabled: boolean }>(document.body);
+  const changed = vi.fn();
+  const fields = { enabled: { name: "Enabled", type: "toggle" } } as const;
+  form.onDidChange(changed);
+
+  try {
+    form.registerList(fields, { enabled: false });
+    const toggle = form.element.querySelector("button");
+    form.setValues({ enabled: true });
+    form.reset();
+    expect(changed).not.toHaveBeenCalled();
+
+    toggle.click();
+    expect(changed).toHaveBeenCalledExactlyOnceWith({
+      key: "enabled",
+      value: true
+    });
+
+    form.registerList(fields, { enabled: true });
+    toggle.click();
+    expect(changed).toHaveBeenCalledTimes(1);
+    form.element.querySelector("button").click();
+    expect(changed).toHaveBeenLastCalledWith({ key: "enabled", value: false });
+  } finally {
+    form.dispose();
+  }
+});
+
 describe("form-component-tests", () => {
   const values = {
     defaultTest: "Test Value 1",

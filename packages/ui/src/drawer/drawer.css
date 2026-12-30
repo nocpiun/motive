@@ -13,7 +13,7 @@
     padding: 3px 6px;
     border-top: 1px solid;
     border-bottom: 1px solid;
-    border-color: var(--mt-drawer-border, var(--tw-color-gray-200));
+    border-color: var(--mt-drawer-border, var(--mt-border));
     font-weight: 600;
     font-size: 12.5px;
     cursor: pointer;
@@ -28,8 +28,8 @@
     }
 
     &::-webkit-details-marker { display: none; }
-    &:hover { background-color: var(--tw-color-gray-200); }
-    &:active { background-color: var(--tw-color-gray-300); }
+    &:hover { background-color: var(--mt-surface-hover); }
+    &:active { background-color: var(--mt-surface-active); }
     &:focus-visible { outline: var(--mt-focus-ring); }
   }
 

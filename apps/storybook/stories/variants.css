@@ -8,11 +8,11 @@
 
   th, td {
     padding: 18px 10px;
-    border-bottom: 1px solid var(--tw-color-gray-200);
+    border-bottom: 1px solid var(--mt-border);
   }
 
   th {
-    background-color: var(--tw-color-gray-50);
+    background-color: var(--mt-surface-raised);
     color: var(--mt-foreground-secondary);
     font-weight: 500;
     padding-block: 12px;
@@ -65,7 +65,7 @@
       flex-wrap: wrap;
       gap: 16px 8px;
       padding: 14px 0 20px;
-      border-bottom: 1px solid var(--tw-color-gray-200);
+      border-bottom: 1px solid var(--mt-border);
     }
 
     td {
@@ -102,7 +102,7 @@
       content: attr(data-label);
       display: block;
       margin-bottom: 8px;
-      color: var(--tw-color-gray-500);
+      color: var(--mt-foreground-muted);
       font-size: 12px;
     }
   }

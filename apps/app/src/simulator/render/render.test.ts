@@ -6,7 +6,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { Emitter } from "@motive/core";
 import { Vector } from "@motive/physics";
 import { Settings } from "@/common/settings";
+import { applyTheme, isDarkMode } from "@/common/theme";
 
+import { darkColors, lightColors } from "./colors";
 import { Render } from "./render";
 
 function setup(loadImmediately = true) {
@@ -48,6 +50,42 @@ afterEach(() => {
 });
 
 describe("Pixi simulation adapter", () => {
+  it("recolors live and inactive scenes without restarting the simulation", () => {
+    const original = isDarkMode();
+    applyTheme(false);
+    const { render, world } = setup();
+    try {
+      render.pause();
+      const ball = render.addObject("ball", 120, 100);
+      ball.setName("A");
+      render.step();
+      const position = ball.body.position;
+      const label = ball.obj.children[0] as PIXI.Text;
+      expect(label.style.fill).toBe(lightColors.label);
+
+      render.showScene(2);
+      const block = render.addObject("block", 200, 300);
+      applyTheme(true);
+      expect(label.style.fill).toBe(darkColors.label);
+      expect(block.obj.context.fillStyle.color).toBe(darkColors.wood);
+      const second = render.addObject("ball", 250, 200);
+      expect(second.obj.context.fillStyle.color).toBe(darkColors.ink);
+
+      render.showScene(1);
+      expect(ball.obj.context.fillStyle.color).toBe(darkColors.ink);
+      expect(ball.obj.children[0]).toBe(label);
+      expect(ball.name).toBe("A");
+      expect(ball.body.position).toBe(position);
+      expect(render.isPaused).toBe(true);
+      expect(world.time).toBeCloseTo(1 / 120);
+      applyTheme(false);
+      expect(ball.obj.context.fillStyle.color).toBe(lightColors.ink);
+      expect(block.obj.context.fillStyle.color).toBe(lightColors.wood);
+    } finally {
+      applyTheme(original);
+    }
+  });
+
   it("keeps objects, time and pause state in their own scenes", () => {
     const { render, ticker, world } = setup();
     const ball = render.addObject("ball", 100, 100);

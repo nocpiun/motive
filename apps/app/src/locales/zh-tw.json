@@ -119,6 +119,7 @@
   "settings.layout": "面板佈局",
   "settings.layout.top": "靠上",
   "settings.layout.bottom": "靠下",
+  "settings.dark-mode": "深色模式",
   "settings.fps": "顯示 FPS",
   "settings.border-wall": "邊境墻",
   "settings.gravity": "重力加速度",

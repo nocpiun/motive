@@ -1,8 +1,8 @@
 :root {
   /* Panel Colors */
-  --mt-panel-bg: var(--tw-color-gray-100);
-  --mt-panel-border: var(--tw-color-gray-200);
-  --mt-panel-toolbar-border: var(--tw-color-gray-300);
+  --mt-panel-bg: var(--mt-surface);
+  --mt-panel-border: var(--mt-border);
+  --mt-panel-toolbar-border: var(--mt-control-border);
 
   /* Panel Properties */
   --mt-panel-info-font-size: 9pt;

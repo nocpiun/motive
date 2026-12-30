@@ -7,15 +7,16 @@
   gap: var(--mt-floating-list-gap);
   height: fit-content;
   padding: var(--mt-floating-list-padding);
-  background-color: var(--tw-color-gray-100);
-  border: 1px solid var(--tw-color-gray-200);
+  color: var(--mt-foreground);
+  background-color: var(--mt-surface);
+  border: 1px solid var(--mt-border);
   border-radius: var(--mt-floating-list-border-radius);
   box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
 }
 
 .context-menu-item:hover,
 .select .select-list-item:has([data-active]) {
-  background-color: var(--tw-color-gray-200);
+  background-color: var(--mt-surface-hover);
 }
 
 .context-menu-item,
@@ -43,6 +44,6 @@
   }
 
   &:active {
-    background-color: var(--tw-color-gray-300);
+    background-color: var(--mt-surface-active);
   }
 }

@@ -1,6 +1,7 @@
 import type { ObjectType } from "./object";
 
 import { Disposable } from "@motive/core";
+import { bindTheme } from "@/common/theme";
 import { Canvas } from "@/ui/canvas/canvas";
 import { objectTools } from "@/ui/object-tools";
 import { Panel } from "@/ui/panel/panel";
@@ -27,6 +28,7 @@ export class Motive extends Disposable {
 
   private _init(): void {
     this._initMetadata();
+    this._register(bindTheme());
 
     const workbench = new Workbench(this._root);
     this._canvas = new Canvas(workbench.canvasHost);

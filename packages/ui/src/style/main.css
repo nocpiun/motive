@@ -2,6 +2,11 @@
 @import "./vars.css";
 @import "./floating-list.css";
 
+:root {
+  color: var(--mt-foreground);
+  background-color: var(--mt-background);
+}
+
 body, button, input, select, textarea {
   font-family: var(--mt-fonts);
 }

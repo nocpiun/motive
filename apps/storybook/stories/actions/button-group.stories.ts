@@ -133,7 +133,7 @@ export const PanelToolbar: StoryObj<Args> = {
   args: { onTool: fn() },
   render: ({ onPause, onReset, onTool, ...options }) => usePreview((host) => {
     // Match the simulator's toolbar surface without importing the application.
-    host.style.backgroundColor = "var(--tw-color-gray-100)";
+    host.style.backgroundColor = "var(--mt-surface)";
     host.style.padding = "7px";
     const group = new ButtonGroup(host, options);
     group.addButton({ icon: Settings, tooltip: "设置" }, () => onTool("settings"));

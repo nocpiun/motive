@@ -61,7 +61,7 @@
   &:hover, &:focus-within { color: var(--mt-foreground); }
 
   &:has([aria-selected="true"]) {
-    background-color: var(--tw-color-white);
+    background-color: var(--mt-background);
     color: var(--mt-foreground);
     box-shadow: inset 0 2px var(--mt-control-primary);
   }

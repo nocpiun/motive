@@ -2,6 +2,7 @@ import { Check, Settings as SettingsIcon } from "lucide";
 
 import { type ComponentLike, Form, type IModal, Modal } from "@motive/ui";
 import { type LocalSettings, Settings } from "@/common/settings";
+import { applyTheme } from "@/common/theme";
 import { toastProvider } from "@/ui/toast";
 import { $ } from "@/common/i18n";
 import defaultLocalSettings from "@/assets/default-local-settings";
@@ -51,7 +52,7 @@ export class SettingsModal extends Modal implements ISettingsModal {
       groups: [
         {
           title: $("settings.group.interface"),
-          fields: ["language", "layout", "fps"]
+          fields: ["language", "layout", "darkMode", "fps"]
         },
         {
           title: $("settings.group.environment"),
@@ -66,7 +67,14 @@ export class SettingsModal extends Modal implements ISettingsModal {
       this._form.registerList(settingsFields, this._settings.getValues());
     }));
 
-    this._register(this.onClose(() => this._form.unregisterList()));
+    this._register(this._form.onDidChange(({ key, value }) => {
+      if(key === "darkMode") applyTheme(value === true);
+    }));
+
+    this._register(this.onClose(() => {
+      this._form.unregisterList();
+      applyTheme(this._settings.getValue("darkMode"));
+    }));
 
     this._register(this._settings.onDidChange(({ key }) => {
       if(key === "language") {
@@ -92,5 +100,6 @@ export class SettingsModal extends Modal implements ISettingsModal {
 
   private _recoverDefault(): void {
     this._form.setValues(defaultLocalSettings);
+    applyTheme(defaultLocalSettings.darkMode);
   }
 }

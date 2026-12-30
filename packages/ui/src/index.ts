@@ -31,6 +31,7 @@ export {
 } from "./form/control";
 export {
   Form,
+  type FormChange,
   type FormField,
   type FormFields,
   type FormGroupOptions,
