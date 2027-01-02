@@ -1,10 +1,8 @@
 import * as PIXI from "pixi.js";
-import { ArrowRightFromLine, MoveUpRight, RotateCw } from "lucide";
 
 import { Emitter, type Event } from "@motive/core";
 import { katexItalic, katexRegular } from "@motive/fonts";
-import { Component, type ComponentLike, contextMenuProvider, type IComponent } from "@motive/ui";
-import { $ } from "@/common/i18n";
+import { Component, type ComponentLike, type IComponent, listen } from "@motive/ui";
 import { onDidChangeTheme } from "@/common/theme";
 
 import "./canvas.css";
@@ -20,15 +18,13 @@ interface ICanvas extends IComponent {
 
   onLoad: Event<PIXI.Application>
   onResize: Event<void>
-  onClick: Event<PIXI.FederatedPointerEvent>
-  onRefresh: Event<void>
+  onContextMenu: Event<MouseEvent>
 }
 
 export class Canvas extends Component<HTMLDivElement, CanvasOptions> implements ICanvas {
   private readonly _onLoad = this._register(new Emitter<PIXI.Application>());
   private readonly _onResize = this._register(new Emitter());
-  private readonly _onClick = this._register(new Emitter<PIXI.FederatedPointerEvent>());
-  private readonly _onRefresh = this._register(new Emitter());
+  private readonly _onContextMenu = this._register(new Emitter<MouseEvent>());
 
   private readonly _app = new PIXI.Application();
   public readonly ratio: number = window.devicePixelRatio || 1;
@@ -54,28 +50,10 @@ export class Canvas extends Component<HTMLDivElement, CanvasOptions> implements 
 
     // Context Menu
 
-    this._register(contextMenuProvider.registerContextMenu(this, [
-      {
-        text: $("canvas.ctx.refresh"),
-        icon: RotateCw,
-        action: () => this._onRefresh.fire()
-      },
-      { separator: true },
-      {
-        text: $("canvas.ctx.vector"),
-        icon: MoveUpRight,
-        subItems: [
-          {
-            text: $("canvas.ctx.vector.velocity"),
-            icon: MoveUpRight,
-          },
-          {
-            text: $("canvas.ctx.vector.force"),
-            icon: ArrowRightFromLine,
-          }
-        ]
-      }
-    ]));
+    this._register(listen(this._element, "contextmenu", (event) => {
+      event.preventDefault();
+      this._onContextMenu.fire(event);
+    }));
   }
 
   private async _init(): Promise<void> {
@@ -85,13 +63,11 @@ export class Canvas extends Component<HTMLDivElement, CanvasOptions> implements 
     // Application Lifecycle
 
     const onResize = () => this._onResize.fire();
-    const onClick = (event: PIXI.FederatedPointerEvent) => this._onClick.fire(event);
 
     // Late registration destroys Pixi immediately if the canvas closed during init.
     this._register({
       dispose: () => {
         app.renderer.off("resize", onResize);
-        app.stage.off("click", onClick);
         app.destroy(true, { children: true });
       }
     });
@@ -125,7 +101,6 @@ export class Canvas extends Component<HTMLDivElement, CanvasOptions> implements 
     // Pointer Events
 
     app.stage.interactive = true;
-    app.stage.on("click", onClick);
     this._onLoad.fire(app);
   }
 
@@ -162,11 +137,7 @@ export class Canvas extends Component<HTMLDivElement, CanvasOptions> implements 
     return this._onResize.event;
   }
 
-  public get onClick() {
-    return this._onClick.event;
-  }
-
-  public get onRefresh() {
-    return this._onRefresh.event;
+  public get onContextMenu() {
+    return this._onContextMenu.event;
   }
 }

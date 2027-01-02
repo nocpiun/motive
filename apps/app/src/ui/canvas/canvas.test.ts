@@ -29,9 +29,9 @@ describe("canvas ownership", () => {
     vi.restoreAllMocks();
   });
 
-  it("releases canvas subscriptions including click and refresh", () => {
+  it("releases canvas subscriptions including the context menu", () => {
     const instance = new Canvas(document.body);
-    const events = [instance.onLoad, instance.onResize, instance.onClick, instance.onRefresh];
+    const events = [instance.onLoad, instance.onResize, instance.onContextMenu];
     instance.dispose();
     instance.dispose();
     for(const subscribe of events) {

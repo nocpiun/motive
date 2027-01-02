@@ -1,3 +1,5 @@
+import type { SceneManager } from "@/simulator/scene/scene-manager";
+
 import {
   afterEach,
   beforeEach,
@@ -7,23 +9,27 @@ import {
 } from "vitest";
 
 import { $ } from "@/common/i18n";
+import { createSceneManager } from "@/simulator/create-scene-manager";
 
 import { SceneTabs } from "./scene-tabs";
 
 let panel: HTMLDivElement;
 let tabs: SceneTabs;
+let scenes: SceneManager;
 let list: HTMLElement;
 
 beforeEach(() => {
   panel = document.createElement("div");
   document.body.append(panel);
-  tabs = new SceneTabs(document.body, panel);
+  scenes = createSceneManager();
+  tabs = new SceneTabs(document.body, panel, scenes);
   list = tabs.element.querySelector("[role=tablist]");
   tabs.open();
 });
 
 afterEach(() => {
   tabs.dispose();
+  scenes.dispose();
   panel.remove();
 });
 
@@ -74,7 +80,7 @@ it("opens numbered tabs without duplicating scenes or replacing the canvas", () 
   expect(tabs.current).toBe(3);
 });
 
-it("selects the nearest remaining scene and reopens the last closed tab", () => {
+it("selects the nearest remaining scene and can reopen a closed document", () => {
   tabs.open();
   tabs.open();
   const [first, second, third] = labels();
@@ -89,7 +95,7 @@ it("selects the nearest remaining scene and reopens the last closed tab", () => 
   press("Delete");
   expect(tabs.current).toBeNull();
   expect(panel.hasAttribute("aria-labelledby")).toBe(false);
-  tabs.reopen();
+  tabs.open(1);
   expect(tabs.current).toBe(1);
   expect(labels()).toHaveLength(1);
   expect(document.activeElement).toBe(labels()[0]);

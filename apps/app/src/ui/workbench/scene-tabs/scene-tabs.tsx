@@ -1,4 +1,6 @@
-import { Plus } from "lucide";
+import type { SceneManager } from "@/simulator/scene/scene-manager";
+
+import { LayoutTemplate, Plus } from "lucide";
 
 import { Emitter, type Event } from "@motive/core";
 import {
@@ -10,6 +12,7 @@ import {
 } from "@motive/ui";
 import { $ } from "@/common/i18n";
 
+import { openMenu } from "../menu";
 import { SceneTab } from "./scene-tab";
 import { SceneTabDrag } from "./scene-tab-drag";
 
@@ -18,7 +21,7 @@ import "./scene-tabs.css";
 interface ISceneTabs extends IComponent<HTMLDivElement> {
   readonly current: number | null
   open(scene?: number): void
-  reopen(): void
+  create(button: HTMLElement): void
 
   onDidChange: Event<number | null>
 }
@@ -32,12 +35,11 @@ export class SceneTabs extends Component<HTMLDivElement> implements ISceneTabs {
   private readonly _list: HTMLDivElement;
   private readonly _drag: SceneTabDrag;
   private _current?: SceneTab;
-  private _lastClosed?: number;
-  private _nextScene = 1;
 
   public constructor(
     target: ComponentLike,
-    private readonly _panel: HTMLElement
+    private readonly _panel: HTMLElement,
+    private readonly _scenes: SceneManager
   ) {
     super(<div className="scene-tabs"/> as HTMLDivElement, target, {});
 
@@ -70,7 +72,19 @@ export class SceneTabs extends Component<HTMLDivElement> implements ISceneTabs {
       variant: "ghost"
     }));
     create.element.title = $("workbench.new-scene");
-    this._register(create.onClick(() => this.open()));
+    this._register(create.onClick(() => this.create(create.element)));
+
+    this._register(_scenes.onDidChange((change) => {
+      if(change !== "catalog") return;
+      for(const tab of [...this._tabs]) {
+        const scene = _scenes.get(tab.scene);
+        if(scene) {
+          tab.updateLabel(_scenes.isDirty(scene));
+        } else {
+          this._close(tab);
+        }
+      }
+    }));
 
     // Tab Actions
 
@@ -100,22 +114,38 @@ export class SceneTabs extends Component<HTMLDivElement> implements ISceneTabs {
     return this._onDidChange.event;
   }
 
-  public open(scene = this._nextScene) {
+  public create(button: HTMLElement) {
+    const { templates } = this._scenes;
+    if(templates.length === 1) {
+      this.open();
+      return;
+    }
+
+    openMenu(button, templates.map((source) => ({
+      text: source.name,
+      icon: LayoutTemplate,
+      action: () => this.open(this._scenes.create({ source }).id)
+    })));
+  }
+
+  public open(scene = this._scenes.create().id) {
     const existing = this._tabs.find((tab) => tab.scene === scene);
     if(existing) {
       this._select(existing);
       return;
     }
 
-    this._nextScene = Math.max(this._nextScene, scene + 1);
-    const tab = new SceneTab(this._list, { scene, panelId: this._panel.id });
+    const item = this._scenes.get(scene);
+    if(!item) return;
+
+    const tab = new SceneTab(this._list, {
+      scene: item,
+      panelId: this._panel.id
+    });
+    tab.updateLabel(this._scenes.isDirty(item));
     tab.onClose(() => this._close(tab));
     this._tabs.push(tab);
     this._select(tab);
-  }
-
-  public reopen() {
-    if(this._lastClosed !== undefined) this.open(this._lastClosed);
   }
 
   private _initScrolling() {
@@ -152,6 +182,7 @@ export class SceneTabs extends Component<HTMLDivElement> implements ISceneTabs {
     } else {
       this._panel.removeAttribute("aria-labelledby");
     }
+    this._scenes.activate(this.current);
     this._onDidChange.fire(this.current);
   }
 
@@ -164,7 +195,6 @@ export class SceneTabs extends Component<HTMLDivElement> implements ISceneTabs {
     this._drag.cancel();
     const index = this._tabs.indexOf(tab);
     this._tabs.splice(index, 1);
-    this._lastClosed = tab.scene;
     if(tab === this._current) {
       this._select(this._tabs[index] ?? this._tabs[index - 1]);
     }

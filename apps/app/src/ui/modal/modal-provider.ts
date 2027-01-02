@@ -1,11 +1,10 @@
 import { Emitter, type Event, type IDisposable } from "@motive/core";
 import { type Modal, Provider, registerProvider } from "@motive/ui";
 
+import { ItemModal } from "./item-modal";
 import { TestModal } from "./test-modal";
 import { SettingsModal } from "./settings-modal";
-import { ManagerModal } from "./manager-modal";
 import { AboutModal } from "./about-modal";
-import { ObjectModal } from "./object-modal";
 import { ImportModal } from "./import-modal";
 
 import "./modal.css";
@@ -43,10 +42,9 @@ class ModalProvider extends Provider<Modal> implements IModalProvider {
     super("modal-provider");
 
     if(import.meta.env.MODE === "test") this._registerModal(TestModal);
+    this._registerModal(ItemModal);
     this._registerModal(SettingsModal);
-    this._registerModal(ManagerModal);
     this._registerModal(AboutModal);
-    this._registerModal(ObjectModal);
     this._registerModal(ImportModal);
   }
 

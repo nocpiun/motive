@@ -1,9 +1,13 @@
+import type { SceneManager } from "@/simulator/scene/scene-manager";
+
 import {
+  FilePlus2,
   type IconNode,
-  Layers,
+  LayoutTemplate,
   PanelLeft,
   PanelRight,
   RotateCcw,
+  Save,
   Settings as SettingsIcon
 } from "lucide";
 
@@ -24,14 +28,18 @@ import { isDarkMode, onDidChangeTheme } from "@/common/theme";
 import { modalProvider } from "@/ui/modal/modal-provider";
 import { StatusBar } from "@/ui/status-bar/status-bar";
 
+import { DocumentActions } from "./document-actions";
+import { EditorCommands, type IEditorCommands } from "./editor-commands";
 import {
   defaultLayout,
   loadLayout,
+  type PanelId,
   saveLayout,
   type Sidebar,
   sidebars,
   sizes
 } from "./layout";
+import { openMenu } from "./menu";
 import { PanelDrag } from "./panel-drag";
 import { movePanel, type PanelSource, type PanelTarget } from "./panel-move";
 import { SceneTabs } from "./scene-tabs/scene-tabs";
@@ -49,6 +57,9 @@ interface IWorkbench extends IComponent<HTMLDivElement> {
   readonly controlHost: HTMLDivElement
   readonly sceneTabs: SceneTabs
   readonly statusBar: StatusBar
+  readonly commands: IEditorCommands
+  updateMotion(): void
+  revealPanel(id: PanelId): void
 }
 
 export class Workbench extends Component<HTMLDivElement, Record<string, never>> implements IWorkbench {
@@ -56,8 +67,10 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
   public readonly controlHost = <div className="wb-controls"/> as HTMLDivElement;
   public readonly sceneTabs: SceneTabs;
   public readonly statusBar: StatusBar;
+  public readonly commands: IEditorCommands;
 
   private readonly _backdrop = <div className="wb-backdrop"/> as HTMLDivElement;
+  private readonly _documents: DocumentActions;
   private readonly _columns: SplitView;
   private readonly _center: SplitView;
   private readonly _panels: SidebarPanels;
@@ -66,11 +79,17 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
   private _temporary?: Sidebar | null;
   private _width = window.innerWidth;
 
-  public constructor(target: ComponentLike) {
+  public constructor(
+    target: ComponentLike,
+    private readonly _scenes: SceneManager
+  ) {
     super(<div className="workbench"/> as HTMLDivElement, target, {});
 
     // Menu Bar
 
+    this._documents = this._register(new DocumentActions(_scenes));
+    this.commands = this._register(new EditorCommands(this._documents));
+    this._register(this.commands.onRevealPanel((id) => this.revealPanel(id)));
     this._sidebarButtons = this._createMenu();
 
     // Workspace
@@ -98,9 +117,12 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
     }));
     this._columns.element.append(this._backdrop);
 
-    this._panels = this._register(new SidebarPanels(primary, secondary, (side) => {
-      this._toggle(side);
-    }));
+    this._panels = this._register(new SidebarPanels(
+      primary,
+      secondary,
+      this._documents,
+      (side) => this._toggle(side)
+    ));
     this._register(new PanelDrag(this._element, (source, target) => {
       this._movePanel(source, target);
     }));
@@ -108,19 +130,24 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
     // Scene Editor
 
     const scene = <div className="wb-scene"/> as HTMLDivElement;
-    this.sceneTabs = this._register(new SceneTabs(scene, this.canvasHost));
+    this.sceneTabs = this._register(new SceneTabs(scene, this.canvasHost, _scenes));
     this._initScenes(scene);
     this._center = this._createCenter(middle, scene);
 
     // Status Bar
 
     this.statusBar = this._register(new StatusBar(this));
+    this._register(this.statusBar.onFit(() => this.commands.fit()));
 
     // Layout Preferences
 
     this._restore();
     this._center.setReversed(Settings.get().getValue("layout") === "top");
     this._initListeners();
+  }
+
+  public updateMotion() {
+    this._panels.updateMotion();
   }
 
   private _createMenu() {
@@ -150,12 +177,25 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
     );
 
     for(const name of ["file", "edit", "view", "experiment", "help"]) {
-      this._register(new Button(menu, {
+      const button = this._register(new Button(menu, {
         text: $("workbench."+ name),
         variant: "ghost",
-        size: "small",
-        disabled: true
+        size: "small"
       }));
+      this._register(button.onClick(() => {
+        if(name === "file") {
+          this._fileMenu(button.element);
+        } else {
+          this.commands.menu(name, button.element);
+        }
+      }));
+      if(name === "experiment") {
+        this._register(this._scenes.onDidChange((change) => {
+          if(change !== "active") return;
+          const { active } = this._scenes;
+          button.disabled = !active || active.template;
+        }));
+      }
     }
 
     // Workbench Actions
@@ -171,41 +211,80 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
     return { left, right };
   }
 
+  private _fileMenu(button: HTMLElement) {
+    const { active } = this._scenes;
+    openMenu(button, [
+      {
+        text: $("workbench.new-scene"),
+        icon: FilePlus2,
+        action: () => queueMicrotask(() => this.sceneTabs.create(button))
+      },
+      {
+        text: $("workbench.save-scene") + "  Ctrl+S",
+        icon: Save,
+        hidden: !active || active.template,
+        action: () => this._documents.save()
+      },
+      { separator: true },
+      ...this._documents.templateMenu()
+    ]);
+  }
+
   private _initScenes(scene: HTMLElement) {
 
     // Empty State
 
-    const empty = <div className="wb-no-scene"/> as HTMLDivElement;
+    const empty = (
+      <div className="wb-no-scene">
+        <span className="wb-empty-logo" role="img" aria-label={$("app.name")}/>
+      </div>
+    ) as HTMLDivElement;
     scene.append(this.canvasHost, empty);
-    const reopen = this._register(new Button(empty, {
-      text: $("workbench.reopen-scene"),
-      icon: Layers,
+
+    const create = this._register(new Button(empty, {
+      text: $("workbench.new-scene"),
+      icon: FilePlus2,
       variant: "ghost"
     }));
-    this._register(reopen.onClick(() => this.sceneTabs.reopen()));
+    const template = this._register(new Button(empty, {
+      text: $("workbench.new-template"),
+      icon: LayoutTemplate,
+      variant: "ghost"
+    }));
+    this._register(create.onClick(() => this.sceneTabs.create(create.element)));
+    this._register(template.onClick(() => this._documents.newTemplate()));
 
     // Scene Selection
 
-    this._register(this._panels.scene.onDidOpen((id) => {
+    this._register(this._documents.onDidOpen((id) => {
       if(this._width < 768) this._closeDrawer();
+      if(id === this.sceneTabs.current) this._showPanel("properties", false);
       this.sceneTabs.open(id);
     }));
     this._register(this.sceneTabs.onDidChange((id) => {
-      this._panels.scene.select(id);
       this.controlHost.toggleAttribute("inert", id === null);
       this.canvasHost.setAttribute("aria-hidden", String(id === null));
       empty.hidden = id !== null;
-      if(!empty.hidden) reopen.element.focus();
+      if(!empty.hidden) create.element.focus();
     }));
     this.sceneTabs.open();
+    this._register(this.sceneTabs.onDidChange((id) => {
+      if(id !== null) this._showPanel("properties", false);
+    }));
 
-    // Modal Auto-Pause
+    // Object Selection
+
+    this._register(this._scenes.onDidChange((change) => {
+      if(change !== "selection" || !this._scenes.active?.selected) return;
+      this._showSelection();
+    }));
+
+    // Modal Navigation
 
     // Keep keyboard navigation in the same scene until the modal releases it.
     const syncNavigation = () => {
       const blocked = !!modalProvider.getCurrentModal();
-      scene.toggleAttribute("inert", blocked);
-      this._panels.scene.element.toggleAttribute("inert", blocked);
+      this._element.toggleAttribute("inert", blocked);
     };
     this._register(modalProvider.onModalOpen(syncNavigation));
     this._register(modalProvider.onModalClose(syncNavigation));
@@ -225,8 +304,54 @@ export class Workbench extends Component<HTMLDivElement, Record<string, never>> 
     }));
   }
 
+  public revealPanel(id: PanelId) {
+    this._showPanel(id, true);
+  }
+
+  private _showPanel(id: PanelId, expand: boolean) {
+    const layout = this._layout;
+    const left = layout.tabs.find((group) => group.includes(id));
+    const right = layout.rightTabs.find((group) => group.includes(id));
+    if(left) {
+      layout.view = left[0];
+      if(expand) this._setSidebar("left", true);
+    } else if(right) {
+      layout.rightView = right[0];
+      if(expand) this._setSidebar("right", true);
+    }
+
+    this._panels.update(layout);
+    this._panels.reveal(id);
+    saveLayout(layout);
+  }
+
+  private _showSelection() {
+    const layout = this._layout;
+    const visible = sidebars(this._width, layout, this._temporary);
+    // When both panels share one sidebar, prefer the editable properties.
+    const findGroup = (tabs: PanelId[][]) => (
+      tabs.find((group) => group.includes("properties"))
+      ?? tabs.find((group) => group.includes("scene"))
+    );
+
+    const left = visible.left ? findGroup(layout.tabs) : undefined;
+    const right = visible.right ? findGroup(layout.rightTabs) : undefined;
+    const view = left ? left[0] : layout.view;
+    const rightView = right ? right[0] : layout.rightView;
+    if(view !== layout.view || rightView !== layout.rightView) {
+      layout.view = view;
+      layout.rightView = rightView;
+      this._panels.update(layout);
+      saveLayout(layout);
+    }
+
+    if(left?.includes("scene") || right?.includes("scene")) {
+      this._panels.reveal("scene");
+    }
+  }
+
   private _movePanel(source: PanelSource, target: PanelTarget) {
-    const side = target.side === "right" ? "right" : "left";
+    const { side } = target;
     const visible = sidebars(this._width, this._layout, this._temporary);
     if(!visible[side]) this._setSidebar(side, true);
 

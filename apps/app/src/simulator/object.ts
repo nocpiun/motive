@@ -1,84 +1,76 @@
-import type { Body } from "@motive/physics";
+import type { Shape } from "@motive/physics";
 import type { CanvasColors } from "./render/colors";
+import type { SceneObject } from "./scene/scene-object";
 
 import * as PIXI from "pixi.js";
 
-import { generateRandomID } from "@motive/core";
 import { katexItalic } from "@motive/fonts";
 
 import { Viewport } from "./render/viewport";
 
-export type ObjectType = "ball" | "block";
-export type Tool = ObjectType | "board" | "slope" | "rope" | "pole" | "spring" | "arc" | "fixed";
-
-export interface ObjectSettings {
-  name: string
-  mass: number
-}
-
-/** A Pixi view and editable label for one physical body. Geometry is in metres. */
+/** The geometry is cached in display units. The model always uses metres. */
 export class CanvasObject {
-  public readonly id = generateRandomID();
-  public readonly obj = new PIXI.Graphics();
-  public readonly type: ObjectType;
-  private readonly _label = new PIXI.Text({
+  public readonly container = new PIXI.Container();
+  public readonly graphic = new PIXI.Graphics();
+  public readonly label = new PIXI.Text({
     text: "",
     anchor: .5,
     style: { fontFamily: katexItalic.family, fontSize: 20 }
   });
+  private _shape: Shape;
+  private _colors: CanvasColors;
 
-  public constructor(public readonly body: Body, colors: CanvasColors) {
-    this.type = body.shape.type === "circle" ? "ball" : "block";
-    this.obj.eventMode = "static";
-    this.obj.interactiveChildren = false;
-    this.obj.addChild(this._label);
+  public constructor(public readonly model: SceneObject, colors: CanvasColors) {
+    this.container.eventMode = "none";
+    this.container.addChild(this.graphic, this.label);
     this.setColors(colors);
   }
 
+  public get body() {
+    return this.model.body;
+  }
+
   public setColors(colors: CanvasColors) {
+    this._colors = colors;
+    this.label.style.fill = colors.label;
+    this._updateShape();
+  }
+
+  private _updateShape() {
     const { shape, halfWidth, halfHeight } = this.body;
     const scale = Viewport.pixelsPerMeter;
-    this._label.style.fill = colors.label;
-    this.obj.clear();
+    this._shape = shape;
+    this.graphic.clear();
+
     if(shape.type === "circle") {
-      this.obj.circle(0, 0, shape.radius * scale).fill(colors.ink);
+      this.graphic.circle(0, 0, shape.radius * scale).fill(this._colors.ink);
     } else {
-      this.obj.rect(
+      this.graphic.rect(
         -halfWidth * scale,
         -halfHeight * scale,
         shape.width * scale,
         shape.height * scale
-      ).fill(colors.wood);
+      ).fill(this._colors.wood);
     }
   }
 
-  public draw(x: number, y: number, pixelsPerMeter: number) {
-    this.obj.position.set(x, y);
-    this.obj.scale.set(pixelsPerMeter / Viewport.pixelsPerMeter);
-  }
+  public draw(view: Viewport) {
+    if(this._shape !== this.body.shape) this._updateShape();
+    const { x, y } = view.toScreen(this.body.position);
+    this.container.position.set(x, y);
+    this.container.scale.set(view.scale / Viewport.pixelsPerMeter);
 
-  public get name() {
-    return this._label.text;
-  }
-
-  public setName(name: string) {
-    this._label.text = name;
-  }
-
-  public getSettings(): ObjectSettings {
-    return { name: this.name, mass: this.body.mass };
-  }
-
-  public applySettings({ name, mass }: ObjectSettings) {
-    if(typeof name !== "string" || typeof mass !== "number") {
-      throw new TypeError("Invalid object settings.");
+    if(this.label.text !== this.model.symbol) {
+      this.label.text = this.model.symbol;
     }
-
-    this.body.mass = mass;
-    this.setName(name);
+    const available = Math.min(
+      this.body.halfWidth * 1.65 / Math.max(1, this.model.symbol.length * .55),
+      this.body.halfHeight * 1.65
+    );
+    this.label.scale.set(Math.min(1, available * Viewport.pixelsPerMeter / 20));
   }
 
   public dispose() {
-    this.obj.destroy({ children: true });
+    this.container.destroy({ children: true });
   }
 }

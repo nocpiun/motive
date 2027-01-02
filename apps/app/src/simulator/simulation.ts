@@ -6,10 +6,15 @@ export class Simulation {
   public paused = false;
   private _pending = 0;
 
-  public constructor(public readonly world: World) { }
+  public constructor(
+    public readonly world: World,
+    private readonly _frozen = false
+  ) {
+    this.paused = _frozen;
+  }
 
   public advance(seconds: number) {
-    if(this.paused || !Number.isFinite(seconds) || seconds <= 0) return;
+    if(this._frozen || this.paused || !Number.isFinite(seconds) || seconds <= 0) return;
 
     this._pending += seconds / Simulation.stepSeconds;
     // Tolerate rounding at exact step boundaries, for example 144 Hz vs 120 Hz.
@@ -21,7 +26,12 @@ export class Simulation {
   }
 
   public step() {
-    this.world.step(Simulation.stepSeconds);
+    if(!this._frozen) this.world.step(Simulation.stepSeconds);
+  }
+
+  public clear(time = 0) {
+    this.world.clear(time);
+    this._pending = 0;
   }
 
   public reset() {

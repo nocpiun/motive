@@ -1,3 +1,5 @@
+import type { IDocumentActions } from "./document-actions";
+
 import {
   Activity,
   Boxes,
@@ -5,6 +7,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
   type IconNode,
+  LayoutTemplate,
   Shapes,
   SlidersHorizontal
 } from "lucide";
@@ -22,53 +25,65 @@ import {
   sizes
 } from "./layout";
 import { samePanels } from "./panel-move";
-import { libraryPanel } from "./panels/library-panel";
-import { observationPanel } from "./panels/observation-panel";
+import { LibraryPanel } from "./panels/library-panel";
+import { ObservationPanel } from "./panels/observation-panel";
 import { PropertiesPanel } from "./panels/properties-panel";
 import { ScenePanel } from "./panels/scene-panel";
-import { snapshotPanel } from "./panels/snapshot-panel";
+import { SnapshotPanel } from "./panels/snapshot-panel";
+import { TemplatePanel } from "./panels/template-panel";
 
 const panels: Record<PanelId, { icon: IconNode, min: number }> = {
   scene: { icon: Boxes, min: 128 },
   library: { icon: Shapes, min: 96 },
   snapshots: { icon: Camera, min: 96 },
   properties: { icon: SlidersHorizontal, min: 160 },
-  observation: { icon: Activity, min: 104 }
+  observation: { icon: Activity, min: 104 },
+  templates: { icon: LayoutTemplate, min: 96 }
 };
 
 interface ISidebarPanels extends IDisposable {
-  readonly scene: ScenePanel
-
+  updateMotion(): void
   update(layout: Layout): void
   reveal(id: PanelId): void
 }
 
 export class SidebarPanels extends Disposable implements ISidebarPanels {
-  public readonly scene: ScenePanel;
+  private readonly _scene: ScenePanel;
+  private readonly _properties: PropertiesPanel;
+  private readonly _observation: ObservationPanel;
 
-  private readonly _activity = <div className="wb-activity"/> as HTMLDivElement;
+  private readonly _activity = {
+    left: <div className="wb-activity"/> as HTMLDivElement,
+    right: <div className="wb-activity"/> as HTMLDivElement
+  };
   private readonly _elements: Record<PanelId, HTMLElement>;
-  private readonly _closeRight: Button;
   private readonly _splits = new Map<PanelId, SplitView>();
-  private _views: Tabs<PanelId>;
+  private _left: Tabs<PanelId>;
+  private _right: Tabs<PanelId>;
   private _layout: Layout;
 
   public constructor(
     private readonly _primary: HTMLElement,
     private readonly _secondary: HTMLElement,
+    actions: IDocumentActions,
     toggle: (side: Sidebar) => void
   ) {
     super();
 
     // Panel Instances
 
-    this.scene = this._register(new ScenePanel(_primary));
+    const { scenes } = actions;
+    this._scene = this._register(new ScenePanel(_primary, actions));
+    this._properties = this._register(new PropertiesPanel(_secondary, scenes));
+    this._observation = this._register(new ObservationPanel(_secondary, scenes));
+    const templates = this._register(new TemplatePanel(_secondary, actions));
     this._elements = {
-      scene: this.scene.element,
-      library: libraryPanel(),
-      snapshots: snapshotPanel(),
-      properties: this._register(new PropertiesPanel(_secondary)).element,
-      observation: observationPanel()
+      scene: this._scene.element,
+      library: this._register(new LibraryPanel(_primary, scenes)).element,
+      snapshots: this._register(new SnapshotPanel(_primary, scenes)).element,
+      properties: this._properties.element,
+      templates: templates.element,
+      observation: this._observation.element
     };
     for(const id of panelIds) {
       this._elements[id].dataset.panel = id;
@@ -76,10 +91,10 @@ export class SidebarPanels extends Disposable implements ISidebarPanels {
 
     // Sidebar Controls
 
-    const closeLeft = this._closeButton(this._activity, ChevronsLeft);
-    this._closeRight = this._closeButton(_secondary, ChevronsRight);
+    const closeLeft = this._closeButton(this._activity.left, ChevronsLeft);
+    const closeRight = this._closeButton(this._activity.right, ChevronsRight);
     this._register(closeLeft.onClick(() => toggle("left")));
-    this._register(this._closeRight.onClick(() => toggle("right")));
+    this._register(closeRight.onClick(() => toggle("right")));
     this._register({ dispose: () => this._clearGroups() });
   }
 
@@ -100,63 +115,65 @@ export class SidebarPanels extends Disposable implements ISidebarPanels {
     this._layout = layout;
     if(regroup) {
       this._clearGroups();
-      this._createTabs();
-      this._createRightStack();
+      this._left = this._createTabs("left", this._primary, layout.tabs);
+      this._right = this._createTabs("right", this._secondary, layout.rightTabs);
     }
 
-    if(layout.view) this._views.value = layout.view;
+    if(layout.view) this._left.value = layout.view;
+    if(layout.rightView) this._right.value = layout.rightView;
     for(const [id, split] of this._splits) {
       split.setSize("end", layout.sizes[id]);
     }
   }
 
+  public updateMotion() {
+    this._observation.update();
+    this._properties.updateMotion();
+  }
+
   public reveal(id: PanelId) {
-    const header = this._elements[id].querySelector("h2");
-    header.scrollIntoView?.({ block: "nearest" });
+    const row = id === "scene" ? this._scene.currentRow : null;
+    const target = row ?? this._elements[id].querySelector("h2");
+    target.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }
 
   private _clearGroups() {
-    this._views?.dispose();
+    this._left?.dispose();
+    this._right?.dispose();
     for(const split of this._splits.values()) {
       split.dispose();
     }
     this._splits.clear();
-    this._primary.replaceChildren(this._activity);
-    this._secondary.replaceChildren();
+    this._primary.replaceChildren(this._activity.left);
+    this._secondary.replaceChildren(this._activity.right);
   }
 
-  private _createTabs() {
-    this._views = new Tabs<PanelId>(this._activity, {
-      ariaLabel: $("workbench.left")
+  private _createTabs(side: Sidebar, host: HTMLElement, groups: PanelId[][]) {
+    const activity = this._activity[side];
+    const tabs = new Tabs<PanelId>(activity, {
+      ariaLabel: $("workbench."+ side)
     });
-    this._activity.prepend(this._views.element);
-    for(const group of this._layout.tabs) {
+    activity.prepend(tabs.element);
+
+    for(const group of groups) {
       const id = group[0];
-      const tab = this._views.addTab({
+      const tab = tabs.addTab({
         value: id,
         label: $("workbench."+ id),
         icon: panels[id].icon,
         iconOnly: true,
-        panel: this._createStack(this._primary, group)
+        panel: this._createStack(host, group)
       });
       tab.element.dataset.panel = id;
     }
+    if(!groups.length) this._empty(host);
 
-    this._views.onDidChange((id) => {
-      this._layout.view = id;
+    tabs.onDidChange((id) => {
+      const key = side === "left" ? "view" : "rightView";
+      this._layout[key] = id;
       saveLayout(this._layout);
     });
-    if(!this._layout.tabs.length) this._empty(this._primary);
-  }
-
-  private _createRightStack() {
-    const ids = this._layout.rightPanels;
-    if(ids.length) {
-      this._createStack(this._secondary, ids);
-      this._elements[ids[0]].querySelector("h2").append(this._closeRight.element);
-    } else {
-      this._empty(this._secondary).append(this._closeRight.element);
-    }
+    return tabs;
   }
 
   private _empty(host: HTMLElement) {

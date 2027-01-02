@@ -1,4 +1,4 @@
-import type { Tool } from "@/simulator/object";
+import type { Tool } from "@/simulator/scene/scene-object";
 
 import {
   Box,

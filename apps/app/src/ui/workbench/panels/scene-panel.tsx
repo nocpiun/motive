@@ -1,80 +1,111 @@
-import { createElement as createLucide, Folder, Layers, Minus } from "lucide";
+import type { Scene } from "@/simulator/scene/scene";
+import type { IDocumentActions } from "../document-actions";
 
-import { Emitter, type Event } from "@motive/core";
+import { Layers, LayoutTemplate, Minus } from "lucide";
+
 import {
   Component,
   type ComponentLike,
   type IComponent,
-  listen,
   Tree,
   type TreeItem
 } from "@motive/ui";
 import { $ } from "@/common/i18n";
-import { settingsFields } from "@/ui/modal/settings-fields";
 
-import { sceneName } from "../scene-tabs/scene-tab";
+import { environmentFields } from "./environment-fields";
+import { ListRow } from "./list-row";
+import { ObjectList } from "./object-list";
 
 interface SceneEntry {
-  button: HTMLButtonElement
+  row: ListRow
   tree: Tree
+  objects: ObjectList
 }
 
 interface IScenePanel extends IComponent {
-  select(id: number | null): void
-  onDidOpen: Event<number>
+  readonly header: HTMLHeadingElement
+  readonly currentRow?: HTMLButtonElement
 }
 
-export class ScenePanel extends Component<HTMLElement, Record<string, never>> implements IScenePanel {
-  private readonly _onDidOpen = this._register(new Emitter<number>());
-  private readonly _scenes = new Map<number, SceneEntry>();
+export class ScenePanel extends Component<HTMLElement> implements IScenePanel {
+  public readonly header = <h2>{$("workbench.scene")}</h2> as HTMLHeadingElement;
+  private readonly _entries = new Map<number, SceneEntry>();
   private readonly _list: HTMLUListElement;
-  private _current?: SceneEntry;
 
-  public constructor(target: ComponentLike) {
+  public constructor(target: ComponentLike, private readonly _actions: IDocumentActions) {
     super(<section className="wb-panel"/> as HTMLElement, target, {});
 
-    const title = $("workbench.scene");
+    // UI
+
     this._list = (
-      <ul className="tree wb-scenes" aria-label={title}/>
+      <ul className="tree wb-list wb-scenes" aria-label={$("workbench.scene")}/>
     ) as HTMLUListElement;
-    this._element.append(
-      <h2>{title}</h2>,
-      <div className="wb-content">{this._list}</div>
-    );
+    this._element.append(this.header, <div className="wb-content">{this._list}</div>);
+    this._sync();
+
+    // Event Listeners
+
+    this._register(_actions.scenes.onDidChange((change) => {
+      if(change === "active" || change === "catalog") {
+        this._sync();
+      } else if(
+        change === "objects"
+        || change === "restore"
+        || change === "selection"
+      ) {
+        const { active } = _actions.scenes;
+        if(active) this._entries.get(active.id)?.objects.sync();
+      }
+    }));
   }
 
-  public get onDidOpen() {
-    return this._onDidOpen.event;
+  public get currentRow() {
+    const { active } = this._actions.scenes;
+    if(!active) return;
+    const entry = this._entries.get(active.id);
+    return entry?.objects.selectedRow ?? entry?.row.button;
   }
 
-  public select(id: number | null) {
-    if(this._current) {
-      this._current.button.removeAttribute("aria-current");
-      this._current.tree.element.hidden = true;
-      this._current = undefined;
+  private _sync() {
+    const { scenes } = this._actions;
+    const { active } = scenes;
+    for(const [id, entry] of this._entries) {
+      const scene = scenes.get(id);
+      if(scene && (!scene.template || scene === active)) continue;
+      this._remove(entry);
+      this._entries.delete(id);
     }
-    if(id === null) return;
 
-    const entry = this._scenes.get(id) ?? this._createEntry(id);
-    this._current = entry;
-    entry.button.setAttribute("aria-current", "true");
-    entry.tree.element.hidden = false;
-    entry.button.scrollIntoView?.({ block: "nearest" });
+    const documents = scenes.scenes;
+    if(active?.template) documents.push(active);
+    for(const scene of documents) {
+      const entry = this._entries.get(scene.id) ?? this._createEntry(scene);
+      const current = scene === active;
+      const dirty = scenes.isDirty(scene);
+      const saved = !scene.template && !dirty && scenes.isSaved(scene);
+      const note = saved ? $("workbench.saved") : "";
+      const { name } = scene;
+      entry.tree.element.setAttribute("aria-label", name);
+      entry.row.update(name, current, note);
+      entry.row.button.toggleAttribute("data-dirty", dirty);
+      if(dirty) entry.row.button.title = name + " · " + $("workbench.unsaved");
+      entry.tree.element.hidden = !current;
+      if(current) entry.objects.sync();
+    }
   }
 
-  private _createEntry(id: number): SceneEntry {
+  private _createEntry(scene: Scene): SceneEntry {
 
-    // Scene
+    // Document Actions
 
-    const name = sceneName(id);
-    const icon = createLucide(Layers);
-    icon.setAttribute("aria-hidden", "true");
-    const button = (
-      <button type="button" className="tree-row">{icon}{name}</button>
-    ) as HTMLButtonElement;
-    const item = <li>{button}</li> as HTMLLIElement;
-    this._list.append(item);
-    this._register(listen(button, "click", () => this._onDidOpen.fire(id)));
+    const row = new ListRow(this._list, {
+      icon: scene.template ? LayoutTemplate : Layers,
+      open: () => {
+        scene.select(null);
+        this._actions.open(scene);
+      },
+      menu: () => this._actions.menu(scene)
+    });
 
     // Scene Contents
 
@@ -84,25 +115,38 @@ export class ScenePanel extends Component<HTMLElement, Record<string, never>> im
       children: [
         {
           label: $("workbench.gravity-field"),
-          icon: settingsFields.gravity.icon
+          icon: environmentFields.gravity.icon
         },
         { label: $("workbench.ground"), icon: Minus },
         {
-          label: settingsFields.wallMode.name,
-          icon: settingsFields.wallMode.icon
+          label: environmentFields.wallMode.name,
+          icon: environmentFields.wallMode.icon
         }
       ]
     };
+    const tree = new Tree(row, {
+      ariaLabel: scene.name,
+      items: [environment]
+    });
+    const objects = new ObjectList(tree, scene, this._actions.scenes);
+    tree.element.prepend(objects.element);
 
-    const tree = this._register(new Tree(item, {
-      ariaLabel: name,
-      items: [
-        { label: $("workbench.objects"), icon: Folder },
-        environment
-      ]
-    }));
-    const entry = { button, tree };
-    this._scenes.set(id, entry);
+    const entry = { row, tree, objects };
+    this._entries.set(scene.id, entry);
     return entry;
+  }
+
+  private _remove(entry: SceneEntry) {
+    entry.objects.dispose();
+    entry.tree.dispose();
+    entry.row.dispose();
+  }
+
+  public override dispose() {
+    for(const entry of this._entries.values()) {
+      this._remove(entry);
+    }
+    this._entries.clear();
+    super.dispose();
   }
 }

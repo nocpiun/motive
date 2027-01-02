@@ -18,14 +18,14 @@ export interface BodyOptions {
   shape: Shape
   position: Vector
   velocity?: Vector
+  /** Observation from the last completed step, when resuming a recorded world. */
+  lastAcceleration?: Vector
   mass?: number
 }
 
 /** Position is the centre of mass in metres. The positive y axis points up. */
 export class Body {
-  public readonly shape: Shape;
-  public readonly halfWidth: number;
-  public readonly halfHeight: number;
+  private _shape: Shape;
   public readonly forces = new ForceCollection();
   public position: Vector;
   public velocity: Vector;
@@ -33,19 +33,40 @@ export class Body {
   private _mass: number;
   private _initialPosition: Vector;
   private _initialVelocity: Vector;
+  private _beforeStep = Vector.Zero;
+  private _acceleration: Vector;
 
-  public constructor({ shape, position, velocity = Vector.Zero, mass = 1 }: BodyOptions) {
-    this.shape = shape;
+  public constructor(options: BodyOptions) {
+    const { shape, position, velocity = Vector.Zero, mass = 1 } = options;
+    this.resize(shape);
     this.position = position;
     this.velocity = velocity;
+    this._acceleration = options.lastAcceleration ?? Vector.Zero;
     this.saveInitialState();
     this.mass = mass;
+  }
 
-    this.halfWidth = shape.type === "circle" ? shape.radius : shape.width / 2;
-    this.halfHeight = shape.type === "circle" ? shape.radius : shape.height / 2;
-    for(const extent of [this.halfWidth, this.halfHeight]) {
-      if(!Number.isFinite(extent) || extent <= 0) throw new RangeError("Invalid body dimensions.");
+  public get shape() {
+    return this._shape;
+  }
+
+  public get halfWidth() {
+    return this.shape.type === "circle" ? this.shape.radius : this.shape.width / 2;
+  }
+
+  public get halfHeight() {
+    return this.shape.type === "circle" ? this.shape.radius : this.shape.height / 2;
+  }
+
+  public resize(shape: Shape) {
+    const dimensions = shape.type === "circle" ? [shape.radius] : [shape.width, shape.height];
+    for(const value of dimensions) {
+      if(!Number.isFinite(value) || value / 2 <= 0) {
+        throw new RangeError("Invalid body dimensions.");
+      }
     }
+
+    this._shape = { ...shape };
   }
 
   public get mass() {
@@ -57,6 +78,11 @@ export class Body {
       throw new RangeError("Mass must be a finite positive number.");
     }
     this._mass = value;
+  }
+
+  /** Average acceleration over the last step, including contact impulses. */
+  public get acceleration() {
+    return this._acceleration;
   }
 
   public get inverseMass() {
@@ -72,6 +98,7 @@ export class Body {
     this.position = this._initialPosition;
     this.velocity = this._initialVelocity;
     this.held = false;
+    this._acceleration = Vector.Zero;
   }
 
   public applyImpulse(impulse: Vector) {
@@ -81,10 +108,16 @@ export class Body {
   }
 
   public integrateVelocity(dt: number, gravity: number) {
+    this._beforeStep = this.velocity;
     this.forces.set("gravity", new Force(0, -this.mass * gravity));
     if(this.held) return;
     const acceleration = this.forces.getSum().getAccelerate(this.mass);
     this.velocity = Vector.add(this.velocity, Vector.multiplyScalar(acceleration, dt));
+  }
+
+  public finishStep(dt: number) {
+    const change = Vector.sub(this.velocity, this._beforeStep);
+    this._acceleration = Vector.multiplyScalar(change, 1 / dt);
   }
 
   public move(dt: number) {

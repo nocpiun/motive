@@ -38,7 +38,6 @@
   nav .button {
     margin-inline: 0;
 
-    /* Menu commands are still placeholders. */
     &:disabled {
       opacity: 1;
       cursor: default;
@@ -53,7 +52,20 @@
   }
 }
 
-.wb-primary, .wb-scene, .wb-panel {
+.context-menu.wb-popup {
+  box-sizing: border-box;
+  max-width: min(360px, 100vw);
+  overflow: hidden auto;
+  scrollbar-width: thin;
+
+  .context-menu-item > button {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.wb-primary, .wb-secondary, .wb-scene, .wb-panel {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-columns: minmax(0, 1fr);
@@ -134,8 +146,15 @@
   }
 }
 
-.wb-properties .wb-content {
-  padding: 0 !important;
+.wb-panel.wb-properties > .wb-content {
+  padding: 0;
+
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
 
   .drawer:first-child summary {
     border-top: none;
@@ -153,17 +172,74 @@
 
 .wb-no-scene {
   grid-area: 2 / 1;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+
+  .wb-empty-logo {
+    width: 108px;
+    height: 108px;
+    margin-bottom: 10px;
+    background-color: var(--mt-foreground-disabled);
+    mask: url("../../assets/icons/icon-light.png") center / contain no-repeat;
+  }
 }
 
-.wb-scenes button.tree-row {
+.wb-snapshots .wb-content:has(.wb-list:empty) {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.scene-tab > [data-dirty]::after,
+.wb-list-row > [data-dirty]::after {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.wb-list-row {
+  display: flex;
+  align-items: center;
+  border-radius: var(--mt-control-radius);
+
+  &:hover, &:has([aria-current="true"]) {
+    background-color: var(--mt-surface-hover);
+  }
+
+  > .button {
+    flex: none;
+    margin: 0;
+  }
+}
+
+.wb-list button.tree-row {
+  min-width: 0;
   width: 100%;
   border: 0;
   background: transparent;
   color: inherit;
   font: inherit;
+  text-align: left;
+  white-space: nowrap;
   cursor: pointer;
+
+  small {
+    margin-left: auto;
+    font-size: var(--mt-panel-info-font-size);
+    color: var(--mt-foreground-secondary);
+    font-family: var(--mt-fonts-mono);
+  }
+
+  span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 
   &:hover, &[aria-current="true"] { background-color: var(--mt-surface-hover); }
   &:focus-visible { outline: var(--mt-focus-ring); }
@@ -208,7 +284,7 @@
     }
   }
 
-  .wb-empty {
+  .wb-empty:not([hidden]) {
     color: var(--mt-foreground-secondary);
     padding: 8px 10px;
     display: flex;
@@ -248,11 +324,15 @@
   grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
   align-content: start;
 
-  [aria-disabled="true"] { color: var(--mt-foreground-disabled); }
+  .wb-row {
+    justify-content: flex-start;
+    margin: 0;
+  }
 }
 
 .wb-observation dl.wb-content {
-  padding-inline: 15px;
+  grid-auto-rows: minmax(var(--mt-control-height-small), auto);
+  padding: 4px 15px;
 }
 
 /* Keep the legacy toolbar and object switchers together, even in a narrow center column. */

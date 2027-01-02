@@ -120,8 +120,8 @@ export class PanelDrag extends Disposable implements IPanelDrag {
     if(button) {
       const rect = button.getBoundingClientRect();
       this._mark(rect.left, rect.top, rect.width, rect.height);
-      const side = button.dataset.sidebar === "left" ? "tabs" : "right";
-      return { side };
+      const side = button.dataset.sidebar === "left" ? "left" : "right";
+      return { side, tab: true };
     }
 
     // Tabs and Panel Stacks
@@ -170,19 +170,20 @@ export class PanelDrag extends Disposable implements IPanelDrag {
   }
 
   private _tabTarget(activity: HTMLElement, x: number): PanelTarget {
+    const side = activity.closest(".wb-primary") ? "left" : "right";
     const bar = activity.querySelector(".tabs").getBoundingClientRect();
     const tabs = activity.querySelectorAll(".tab");
     for(const [index, tab] of tabs.entries()) {
       const rect = tab.getBoundingClientRect();
       if(x < rect.left + rect.width / 2) {
         this._mark(rect.left, bar.top, rect.width, bar.height);
-        return { side: "tabs", index };
+        return { side, tab: true, index };
       }
     }
     const width = tabs[0]?.getBoundingClientRect().width ?? bar.height;
     const end = activity.querySelector(".button").getBoundingClientRect().left;
     this._mark(Math.min(bar.right, end - width), bar.top, width, bar.height);
-    return { side: "tabs", index: tabs.length };
+    return { side, tab: true, index: tabs.length };
   }
 
   private _mark(x: number, y: number, width: number, height: number) {

@@ -6,19 +6,32 @@ export interface PanelSource {
 }
 
 export interface PanelTarget {
-  side: Sidebar | "tabs"
+  side: Sidebar
+  tab?: boolean
   /** Insertion point before removing the source. Omit to append. */
   index?: number
 }
 
-export function samePanels(a: PanelGroups, b: PanelGroups) {
-  const same = (group: PanelId[], other: PanelId[]) => (
-    group.length === other.length && group.every((id, i) => id === other[i])
-  );
+function sameTabs(a: PanelId[][], b: PanelId[][]) {
+  return a.length === b.length && a.every((group, i) => (
+    group.length === b[i].length && group.every((id, j) => id === b[i][j])
+  ));
+}
 
-  return a.tabs.length === b.tabs.length
-    && a.tabs.every((group, i) => same(group, b.tabs[i]))
-    && same(a.rightPanels, b.rightPanels);
+export function samePanels(a: PanelGroups, b: PanelGroups) {
+  return sameTabs(a.tabs, b.tabs) && sameTabs(a.rightTabs, b.rightTabs);
+}
+
+function copyGroups(tabs: PanelId[][], view: PanelId | null) {
+  const groups = tabs.map((group) => [...group]);
+  const index = groups.findIndex(([id]) => id === view);
+  return { groups, index, active: groups[index] };
+}
+
+function remaining(side: ReturnType<typeof copyGroups>) {
+  const groups = side.groups.filter((group) => group.length);
+  const active = side.active?.length ? side.active : groups[side.index] ?? groups.at(-1);
+  return { groups, view: active?.[0] ?? null };
 }
 
 export function movePanel(
@@ -26,33 +39,35 @@ export function movePanel(
   source: PanelSource,
   target: PanelTarget
 ): PanelGroups {
-  const tabs = layout.tabs.map((group) => [...group]);
-  const rightPanels = [...layout.rightPanels];
-  const origin = tabs.find((group) => group.includes(source.id)) ?? rightPanels;
-  const activeIndex = tabs.findIndex(([id]) => id === layout.view);
-  let active = tabs[activeIndex];
+  const left = copyGroups(layout.tabs, layout.view);
+  const right = copyGroups(layout.rightTabs, layout.rightView);
+  const origin = [...left.groups, ...right.groups].find((group) => (
+    group.includes(source.id)
+  ));
+  if(!origin || (source.tab && origin[0] !== source.id)) return layout;
 
-  // A tab carries the whole stack. A title always moves just that panel.
+  // A tab carries its whole stack. A title moves just that panel.
   const from = origin.indexOf(source.id);
-  if(from < 0 || (source.tab && (origin === rightPanels || from !== 0))) return layout;
-
   const moving = origin.splice(from, source.tab ? origin.length : 1);
-  if(target.side === "tabs") {
-    tabs.splice(target.index ?? tabs.length, 0, moving);
-    active = moving;
-  } else if(target.side === "left" && !active) {
-    tabs.push(moving);
-    active = moving;
+  const side = target.side === "left" ? left : right;
+
+  if(target.tab || !side.active) {
+    side.groups.splice(target.index ?? side.groups.length, 0, moving);
+    side.active = moving;
   } else {
-    const destination = target.side === "left" ? active : rightPanels;
-    let index = target.index ?? destination.length;
-    if(target.index !== undefined && origin === destination && from < index) {
+    let index = target.index ?? side.active.length;
+    if(target.index !== undefined && origin === side.active && from < index) {
       index = Math.max(from, index - moving.length);
     }
-    destination.splice(index, 0, ...moving);
+    side.active.splice(index, 0, ...moving);
   }
 
-  const remaining = tabs.filter((group) => group.length);
-  if(!active?.length) active = remaining[activeIndex] ?? remaining.at(-1);
-  return { tabs: remaining, rightPanels, view: active?.[0] ?? null };
+  const primary = remaining(left);
+  const secondary = remaining(right);
+  return {
+    tabs: primary.groups,
+    view: primary.view,
+    rightTabs: secondary.groups,
+    rightView: secondary.view
+  };
 }

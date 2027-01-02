@@ -26,11 +26,11 @@ describe("settings values", () => {
     settings.setValue("gravity", 6, SettingsType.SESSION);
     expect(settings.getValues(SettingsType.SESSION)).toStrictEqual({ gravity: 6 });
     expect(JSON.parse(sessionStorage.getItem(settingsStorageKey))).toStrictEqual({ gravity: 6 });
-    expect(settings.getValue("gravity")).toBe(defaultLocalSettings.gravity);
+    expect(settings.hasKey("gravity")).toBe(false);
     expect(settings.hasKey("toString")).toBe(false);
   });
 
-  it("reads earlier numeric strings, fills missing values and ignores unrelated keys", async () => {
+  it("keeps interface preferences but ignores legacy experiment parameters", async () => {
     localStorage.setItem(settingsStorageKey, JSON.stringify({
       gravity: "9.8",
       friction: 0,
@@ -42,12 +42,9 @@ describe("settings values", () => {
     const { Settings } = await import("./settings");
     const settings = Settings.get();
     expect(settings.isFirstRun).toBe(false);
-    expectTypeOf(settings.getValue("gravity")).toEqualTypeOf<number>();
     expectTypeOf(settings.getValue("fps")).toEqualTypeOf<boolean>();
     expect(settings.getValues()).toStrictEqual({
       ...defaultLocalSettings,
-      gravity: 9.8,
-      friction: 0,
       fps: false,
       language: "en-us"
     });
@@ -57,8 +54,8 @@ describe("settings values", () => {
     const { Settings } = await import("./settings");
     const settings = Settings.get();
     const values = settings.getValues();
-    values.gravity = 9.8;
-    values.wallMode = false;
+    values.darkMode = true;
+    values.fps = false;
     expect(settings.getValues()).toStrictEqual(defaultLocalSettings);
     const changes = vi.fn(() => {
       expect(settings.getValues()).toStrictEqual(values);
@@ -67,12 +64,12 @@ describe("settings values", () => {
     const listener = settings.onDidChange(changes);
     settings.setValues(values);
     settings.setValues(values);
-    settings.setValue("wallMode", false);
+    settings.setValue("fps", false);
     expect(changes).toHaveBeenCalledTimes(2);
-    expect(changes).toHaveBeenCalledWith({ key: "gravity", value: 9.8 });
-    expect(changes).toHaveBeenCalledWith({ key: "wallMode", value: false });
-    values.gravity = 3;
-    expect(settings.getValue("gravity")).toBe(9.8);
+    expect(changes).toHaveBeenCalledWith({ key: "darkMode", value: true });
+    expect(changes).toHaveBeenCalledWith({ key: "fps", value: false });
+    values.darkMode = false;
+    expect(settings.getValue("darkMode")).toBe(true);
     listener.dispose();
   });
 
@@ -83,10 +80,10 @@ describe("settings values", () => {
   });
 
   it("replaces unsupported options without dropping valid settings or writing on load", async () => {
-    const stored = JSON.stringify({ language: "removed", layout: "unknown", gravity: 9.8 });
+    const stored = JSON.stringify({ language: "removed", layout: "unknown", fps: false });
     localStorage.setItem(settingsStorageKey, stored);
     const { Settings } = await import("./settings");
-    expect(Settings.get().getValues()).toStrictEqual({ ...defaultLocalSettings, gravity: 9.8 });
+    expect(Settings.get().getValues()).toStrictEqual({ ...defaultLocalSettings, fps: false });
     expect(localStorage.getItem(settingsStorageKey)).toBe(stored);
   });
 });

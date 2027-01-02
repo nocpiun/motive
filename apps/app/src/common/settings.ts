@@ -7,7 +7,7 @@ import { getLangList } from "@/locales";
 import { settingsStorageKey } from "./global";
 
 export type LocalSettings = typeof defaultLocalSettings;
-type SettingValue = LocalSettings[keyof LocalSettings];
+type SettingValue = string | number | boolean;
 type SettingsMap = Record<string, SettingValue>;
 
 export enum SettingsType {

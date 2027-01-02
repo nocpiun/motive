@@ -1,4 +1,3 @@
-import type { Render } from "@/simulator/render/render";
 import {
   beforeAll,
   describe,
@@ -10,6 +9,7 @@ import {
 import { Settings } from "@/common/settings";
 import { settingsStorageKey } from "@/common/global";
 import { bindTheme, isDarkMode } from "@/common/theme";
+import { createSceneManager } from "@/simulator/create-scene-manager";
 import { Panel } from "@/ui/panel/panel";
 import { StatusBar } from "@/ui/status-bar/status-bar";
 import { toastProvider } from "@/ui/toast";
@@ -183,7 +183,8 @@ describe("modal state and drafts", () => {
   });
 
   it("blocks scene navigation until the last modal releases auto-pause", () => {
-    const view = new Workbench(document.body);
+    const scenes = createSceneManager();
+    const view = new Workbench(document.body, scenes);
     const tree = view.element.querySelector(".wb-scenes");
     const tabs = view.sceneTabs.element;
     try {
@@ -199,12 +200,13 @@ describe("modal state and drafts", () => {
     } finally {
       modalProvider.closeAll();
       view.dispose();
+      scenes.dispose();
     }
   });
 
   it("opens About from the version button until the status bar is disposed", () => {
     const statusBar = new StatusBar(document.body);
-    const version = statusBar.element.querySelector("button");
+    const version = statusBar.element.querySelector<HTMLButtonElement>('[aria-haspopup="dialog"]');
     try {
       version.click();
       expect(modalProvider.getCurrentModal().id).toBe("about");
@@ -247,21 +249,19 @@ describe("modal state and drafts", () => {
   });
 
   it.each([false, true])("preserves pause state across modal replacements (paused=%s)", (paused) => {
-    const panel = new Panel(document.body);
-    const renderer = {
-      isPaused: paused,
-      pause: vi.fn(() => renderer.isPaused = true),
-      unpause: vi.fn(() => renderer.isPaused = false)
-    };
-    panel.linkRenderer(renderer as unknown as Render);
+    const scenes = createSceneManager();
+    const scene = scenes.create();
+    scene.paused = paused;
+    scenes.activate(scene.id);
+    const panel = new Panel(document.body, scenes);
+
     modalProvider.open("test");
     modalProvider.open("about");
-    expect(renderer.isPaused).toBe(true);
-    expect(renderer.unpause).not.toHaveBeenCalled();
+    expect(scene.paused).toBe(true);
     modalProvider.getCurrentModal().close();
-    expect(renderer.unpause).toHaveBeenCalledTimes(paused ? 0 : 1);
-    expect(renderer.isPaused).toBe(paused);
+    expect(scene.paused).toBe(paused);
     panel.dispose();
+    scenes.dispose();
   });
 
   it("closes the topmost menu before its dialog on Escape", () => {
@@ -283,33 +283,10 @@ describe("modal state and drafts", () => {
       const dialog = modalProvider.getCurrentModal().element;
       document.getElementById("modal.settings.recover").click();
       const groups = dialog.querySelectorAll("fieldset");
-      expect(groups).toHaveLength(2);
-      expect(groups[0].querySelector('[data-field="language"] .form-item-description')).not.toBeNull();
-      expect(groups[1].querySelector('[data-field="wallMode"] [role="switch"]')).not.toBeNull();
-      const gravity = groups[1].querySelector('[data-field="gravity"]');
-      expect(gravity.querySelector(".form-item-symbol").textContent).toBe("g");
-      expect(gravity.querySelector(".form-item-unit").textContent).toBe("m/s²");
-    } finally {
-      modalProvider.closeAll();
-    }
-  });
-
-  it("shows range errors without persisting changes and restores defaults in place", () => {
-    const stored = localStorage.getItem(settingsStorageKey);
-    modalProvider.open("settings");
-    try {
-      const dialog = modalProvider.getCurrentModal().element;
-      const field = dialog.querySelector('[data-field="damping"]');
-      const input = field.querySelector("input");
-      input.value = "1.2";
-      document.getElementById("modal.settings.save").click();
-      expect(dialog.open).toBe(true);
-      expect(input.getAttribute("aria-invalid")).toBe("true");
-      expect(field.querySelector('[role="alert"]').textContent).toContain("1");
-      document.getElementById("modal.settings.recover").click();
-      expect(dialog.contains(input)).toBe(true);
-      expect(input.hasAttribute("aria-invalid")).toBe(false);
-      expect(localStorage.getItem(settingsStorageKey)).toBe(stored);
+      expect(groups).toHaveLength(1);
+      expect(dialog.querySelector('[data-field="language"]')).not.toBeNull();
+      expect(dialog.querySelector('[data-field="wallMode"]')).toBeNull();
+      expect(dialog.querySelector('[data-field="gravity"]')).toBeNull();
     } finally {
       modalProvider.closeAll();
     }
@@ -317,104 +294,22 @@ describe("modal state and drafts", () => {
 
   it("only persists restored defaults when saved", () => {
     const settings = Settings.get();
-    const original = settings.getValue("gravity");
-    settings.setValue("gravity", 9.8);
+    const original = settings.getValue("fps");
+    settings.setValue("fps", false);
     const stored = localStorage.getItem(settingsStorageKey);
     try {
       modalProvider.open("settings");
       document.getElementById("modal.settings.recover").click();
-      const restored = document.querySelector<HTMLInputElement>('[data-field="gravity"] input').valueAsNumber;
       document.getElementById("modal.settings.cancel").click();
-      expect(settings.getValue("gravity")).toBe(9.8);
+      expect(settings.getValue("fps")).toBe(false);
       expect(localStorage.getItem(settingsStorageKey)).toBe(stored);
       modalProvider.open("settings");
       document.getElementById("modal.settings.recover").click();
       document.getElementById("modal.settings.save").click();
-      expect(settings.getValue("gravity")).toBe(restored);
+      expect(settings.getValue("fps")).toBe(true);
     } finally {
       modalProvider.closeAll();
-      settings.setValue("gravity", original);
+      settings.setValue("fps", original);
     }
-  });
-
-  it("validates mass in the object dialog and submits only the edited values", () => {
-    const obj = {
-      type: "ball",
-      getSettings: () => ({ name: "A", mass: 1 }),
-      applySettings: vi.fn()
-    };
-    modalProvider.open("object-settings", { obj, remove: vi.fn() });
-    const dialog = modalProvider.getCurrentModal().element;
-    const mass = dialog.querySelector('[data-field="mass"]');
-    expect(mass.querySelector(".form-item-unit").textContent).toBe("kg");
-    const input = mass.querySelector("input");
-    const save = document.getElementById("modal.object-settings.save");
-    for(const value of ["0", "", "-1", "1e-320"]) {
-      input.value = value;
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-      save.click();
-      expect(dialog.open).toBe(true);
-      expect(input.getAttribute("aria-invalid")).toBe("true");
-      expect(obj.applySettings).not.toHaveBeenCalled();
-    }
-    input.value = ".25";
-    save.click();
-    expect(obj.applySettings).toHaveBeenCalledExactlyOnceWith({ name: "A", mass: .25 });
-    expect(dialog.open).toBe(false);
-  });
-
-  it("keeps an invalid edit visible until corrected, without mutating other objects", () => {
-    const objects = ["A", "B"].map((id) => ({
-      id,
-      name: id,
-      type: "ball",
-      getSettings: () => ({ name: id, mass: 1 }),
-      applySettings: vi.fn()
-    }));
-    modalProvider.open("manager", { objects });
-    const dialog = modalProvider.getCurrentModal().element;
-    const rows = dialog.querySelectorAll<HTMLElement>(".object-list-item");
-    const mass = dialog.querySelector<HTMLInputElement>('[data-field="mass"] input');
-    mass.value = "0";
-    rows[1].click();
-    expect(rows[0].classList.contains("active")).toBe(true);
-    expect(dialog.querySelector('[data-field="mass"] input')).toBe(mass);
-    expect(mass.getAttribute("aria-invalid")).toBe("true");
-    document.getElementById("modal.manager.save").click();
-    expect(dialog.open).toBe(true);
-    expect(objects[0].applySettings).not.toHaveBeenCalled();
-    expect(objects[1].applySettings).not.toHaveBeenCalled();
-    modalProvider.closeAll();
-  });
-
-  it("keeps object drafts across selection, applies only the selected one and saves all drafts", () => {
-    const objects = ["A", "B"].map((name) => ({
-      id: name,
-      name,
-      type: "block",
-      getSettings() { return { name: this.name, mass: 1 }; },
-      applySettings(values) { this.name = values.name; }
-    }));
-    const names = () => objects.map((item) => item.name);
-    modalProvider.open("manager", { objects });
-    const modal = modalProvider.getCurrentModal();
-    const field = () => modal.element.querySelector("input");
-    const rows = modal.element.querySelectorAll<HTMLElement>(".object-list-item");
-    field().value = "C";
-    rows[1].click();
-    field().value = "D";
-    rows[0].click();
-    expect(field().value).toBe("C");
-    expect(names()).toEqual(["A", "B"]);
-    document.getElementById("modal.manager.apply").click();
-    expect(rows[0].querySelector(".object-name").textContent).toBe("C");
-    expect(names()).toEqual(["C", "B"]);
-    field().value = "E";
-    document.getElementById("modal.manager.save").click();
-    expect(names()).toEqual(["E", "D"]);
-    modalProvider.open("manager", { objects });
-    field().value = "F";
-    document.getElementById("modal.manager.cancel").click();
-    expect(names()).toEqual(["E", "D"]);
   });
 });

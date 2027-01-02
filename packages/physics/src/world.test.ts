@@ -32,6 +32,23 @@ describe("world inputs", () => {
     expect(world.contacts).toHaveLength(0);
     expect(Array.from(world.bodies)).toEqual([a]);
   });
+
+  it("clears bodies and transient contacts at a saved simulation time", () => {
+    const world = new World({ gravity: 0 });
+    world.addBody({ shape: box, position: Vector.Zero });
+    world.addBody({ shape: circle, position: new Vector(0, .5) });
+    world.step(dt);
+
+    expect(() => world.clear(-1)).toThrow(RangeError);
+    expect(world.bodies.size).toBe(2);
+    expect(world.contacts).toHaveLength(1);
+
+    world.clear(1.25);
+    expect(world.bodies.size).toBe(0);
+    expect(world.contacts).toHaveLength(0);
+    expect(world.time).toBe(1.25);
+    expect(world.gravity).toBe(0);
+  });
 });
 
 describe("external forces and contact impulses", () => {

@@ -1,9 +1,9 @@
-import type { Render } from "@/simulator/render/render";
-import type { Tool } from "@/simulator/object";
+import type { Scene } from "@/simulator/scene/scene";
+import type { SceneManager } from "@/simulator/scene/scene-manager";
+import type { ObjectType } from "@/simulator/scene/scene-object";
 
 import {
-  type IconNode,
-  Box,
+  Boxes,
   BrickWall,
   FilePlus2,
   Info,
@@ -28,46 +28,30 @@ import {
   listen,
   Switcher
 } from "@motive/ui";
-import { modalProvider } from "@/ui/modal/modal-provider";
-import { Settings } from "@/common/settings";
 import { $ } from "@/common/i18n";
+import { modalProvider } from "@/ui/modal/modal-provider";
+import { objectTools } from "@/ui/object-tools";
 
 import "./panel.css";
 
 interface IPanel extends IComponent {
-  /**
-   * Link a renderer to the panel,
-   * so that the panel can add, remove and change objects in the system,
-   * which will then be rendered into the canvas by the renderer linked.
-   */
-  linkRenderer(renderer: Render): void
-  syncPause(): void
-  addObjectSwitcher(
-    id: Tool,
-    displayName: string,
-    icon: IconNode,
-    disabled?: boolean,
-    defaultValue?: boolean
-  ): Switcher
-
-  onSelectedObjectChange: Event<Tool>
+  onRevealScene: Event<void>
+  onImport: Event<void>
 }
 
-export class Panel extends Component<HTMLDivElement, Record<string, never>> implements IPanel {
-  private _renderer: Render | null = null;
+export class Panel extends Component<HTMLDivElement> implements IPanel {
+  private readonly _onRevealScene = this._register(new Emitter<void>());
+  private readonly _onImport = this._register(new Emitter<void>());
 
-  private readonly _onSelectedObjectChange = this._register(new Emitter<Tool>());
+  private _select: Switcher;
+  private _wall: Switcher;
+  private _reset: Button;
+  private _step: Button;
+  private _pause: Switcher;
+  private readonly _tools = new Map<ObjectType, Switcher>();
+  private _autoPaused?: Scene;
 
-  private _mouseModeSwitcher: Switcher;
-  private _wallModeSwitcher: Switcher;
-  private _stepButton: Button;
-  private _pauseSwitcher: Switcher;
-  private readonly _switchers: Switcher[] = [];
-  private readonly _switcherContainer: HTMLElement;
-  private _selected: Switcher;
-  private _modalAutoPause = false;
-
-  public constructor(target: ComponentLike) {
+  public constructor(target: ComponentLike, private readonly _scenes: SceneManager) {
     super(<div className="panel"/> as HTMLDivElement, target, {});
 
     // UI
@@ -82,9 +66,8 @@ export class Panel extends Component<HTMLDivElement, Record<string, never>> impl
     const right = createElement("div", toolbar);
     right.className = "panel-toolbar-right-split";
     this._createActions(right);
-
-    this._switcherContainer = createElement("div", this);
-    this._switcherContainer.className = "panel-switcher-container";
+    this._createTools();
+    this._sync();
 
     // Context Menu
 
@@ -95,9 +78,17 @@ export class Panel extends Component<HTMLDivElement, Record<string, never>> impl
     this._initListeners();
   }
 
+  public get onRevealScene() {
+    return this._onRevealScene.event;
+  }
+
+  public get onImport() {
+    return this._onImport.event;
+  }
+
   private _createControls(target: HTMLElement) {
     const group = this._register(new ButtonGroup(target));
-    const settings = Settings.get();
+    const scenes = this._scenes;
 
     group.addButton({
       icon: SettingsIcon,
@@ -105,39 +96,39 @@ export class Panel extends Component<HTMLDivElement, Record<string, never>> impl
     }, () => modalProvider.open("settings"));
 
     group.addButton({
-      icon: Box,
-      tooltip: $("panel.tooltip.manager")
-    }, () => this._openManager());
+      icon: Boxes,
+      tooltip: $("workbench.show-tree")
+    }, () => this._onRevealScene.fire());
 
-    this._mouseModeSwitcher = group.addSwitcher({
+    this._select = group.addSwitcher({
       icon: MousePointer2,
-      tooltip: $("panel.tooltip.mouse-mode")
+      tooltip: $("workbench.select")
     }, (active) => {
-      this._renderer.setMouseMode(active);
-      if(this._selected) this._selected.value = !active;
+      const scene = scenes.active;
+      if(scene) scene.tool = active ? "select" : scene.placementTool;
     });
 
-    this._wallModeSwitcher = group.addSwitcher({
+    this._wall = group.addSwitcher({
       icon: BrickWall,
-      tooltip: $("panel.tooltip.wall"),
-      defaultValue: settings.getValue("wallMode")
-    }, (active) => settings.setValue("wallMode", active));
+      tooltip: $("panel.tooltip.wall")
+    }, (active) => scenes.active?.setEnvironment({ wallMode: active }));
 
-    group.addButton({
+    this._reset = group.addButton({
       icon: RotateCw,
       tooltip: $("panel.tooltip.refresh")
-    }, () => this._renderer.refresh());
+    }, () => scenes.active?.reset());
 
-    this._pauseSwitcher = group.addSwitcher({
+    this._pause = group.addSwitcher({
       icon: Pause,
       tooltip: $("panel.tooltip.pause")
-    }, (active) => this._setPaused(active));
+    }, (paused) => {
+      if(scenes.active) scenes.active.paused = paused;
+    });
 
-    this._stepButton = group.addButton({
+    this._step = group.addButton({
       icon: StepForward,
-      tooltip: $("panel.tooltip.step"),
-      disabled: true
-    }, () => this._renderer.step());
+      tooltip: $("panel.tooltip.step")
+    }, () => scenes.active?.step());
   }
 
   private _createActions(target: HTMLElement) {
@@ -151,7 +142,7 @@ export class Panel extends Component<HTMLDivElement, Record<string, never>> impl
     group.addButton({
       icon: FilePlus2,
       tooltip: $("panel.tooltip.import")
-    }, () => modalProvider.open("import", { renderer: this._renderer }));
+    }, () => this._onImport.fire());
 
     group.addButton({
       icon: Info,
@@ -160,8 +151,31 @@ export class Panel extends Component<HTMLDivElement, Record<string, never>> impl
     }, () => modalProvider.open("about"));
   }
 
-  private _openManager() {
-    modalProvider.open("manager", { objects: this._renderer.getObjects() });
+  private _createTools() {
+    const container = createElement("div", this);
+    container.className = "panel-switcher-container";
+
+    for(const { id, icon, disabled } of objectTools) {
+      const button = this._register(new Switcher(container, {
+        id: "btn.obj."+ id,
+        text: $("obj."+ id),
+        icon,
+        disabled,
+        contextMenuItems: [
+          {
+            text: $("panel.button.ctx.select"),
+            action: () => button.select()
+          }
+        ]
+      }));
+      if(id !== "ball" && id !== "block") continue;
+
+      this._tools.set(id, button);
+      this._register(button.onDidChange(() => {
+        this._scenes.tool = id;
+        button.value = true;
+      }));
+    }
   }
 
   private _initContextMenu() {
@@ -169,11 +183,11 @@ export class Panel extends Component<HTMLDivElement, Record<string, never>> impl
       {
         text: $("panel.ctx.refresh"),
         icon: RotateCw,
-        action: () => this._renderer.refresh()
+        action: () => this._scenes.active?.reset()
       },
       {
         text: $("panel.ctx.clear"),
-        action: () => this._renderer.clearObjects()
+        action: () => this._scenes.active?.clear()
       },
       { separator: true },
       {
@@ -182,9 +196,9 @@ export class Panel extends Component<HTMLDivElement, Record<string, never>> impl
         action: () => modalProvider.open("settings")
       },
       {
-        text: $("panel.ctx.manager"),
-        icon: Box,
-        action: () => this._openManager()
+        text: $("workbench.show-tree"),
+        icon: Boxes,
+        action: () => this._onRevealScene.fire()
       },
       {
         text: $("panel.ctx.about"),
@@ -196,120 +210,73 @@ export class Panel extends Component<HTMLDivElement, Record<string, never>> impl
 
   private _initListeners() {
 
-    // Wall Mode
+    // Scene Controls
 
-    this._register(Settings.get().onDidChange(({ key, value }) => {
-      if(key === "wallMode" && typeof value === "boolean") {
-        this._wallModeSwitcher.value = value;
-      }
+    this._register(this._scenes.onDidChange((change) => {
+      if(
+        change === "objects"
+        || change === "selection"
+        || change === "snapshots"
+      ) return;
+      this._sync();
     }));
 
     // Keyboard Shortcuts
 
-    this._register(listen(document.body, "keydown", (e) => {
+    this._register(listen(document.body, "keydown", (event) => {
       if(
-        e.isComposing
-        || e.ctrlKey
-        || e.metaKey
-        || e.altKey
+        event.isComposing
+        || event.ctrlKey
+        || event.metaKey
+        || event.altKey
         || this._element.closest("[inert]")
         || modalProvider.getCurrentModal()
       ) return;
       if(
-        e.target instanceof HTMLElement
-        && (e.target.isContentEditable || e.target.closest("input, textarea, select"))
+        event.target instanceof HTMLElement
+        && (event.target.isContentEditable || event.target.closest("input, textarea, select"))
       ) return;
-      if(/^[1-9]$/.test(e.key)) this._switchers[Number(e.key) - 1]?.select();
+
+      const tool = objectTools[Number(event.key) - 1]?.id;
+      if(tool === "ball" || tool === "block") this._tools.get(tool).select();
     }));
 
     // Modal Auto-Pause
 
     this._register(modalProvider.onModalOpen(() => {
-      if(!this._renderer || this._renderer.isPaused) return;
-
-      this._setPaused(true);
-      this._modalAutoPause = true;
+      const scene = this._scenes.active;
+      if(!scene || scene.paused) return;
+      this._autoPaused = scene;
+      scene.paused = true;
     }));
     this._register(modalProvider.onModalClose(() => {
-      if(!this._modalAutoPause || modalProvider.getCurrentModal()) return;
-
-      this._setPaused(false);
-      this._modalAutoPause = false;
+      if(!this._autoPaused || modalProvider.getCurrentModal()) return;
+      this._autoPaused.paused = false;
+      this._autoPaused = undefined;
     }));
   }
 
-  private _setPaused(paused: boolean) {
-    if(paused) {
-      this._renderer.pause();
-    } else {
-      this._renderer.unpause();
-    }
-    this.syncPause();
-  }
+  private _sync() {
+    const { active, tool } = this._scenes;
+    const locked = !active || active.readOnly;
+    const frozen = !active || active.template;
+    const paused = !!active?.paused;
 
-  public syncPause() {
-    const paused = this._renderer.isPaused;
-    this._pauseSwitcher.value = paused;
-    this._pauseSwitcher.setIcon(paused ? Play : Pause);
+    this._wall.value = !!active?.environment.wallMode;
+    this._wall.disabled = locked;
+    this._reset.disabled = frozen;
+    this._step.disabled = frozen || !paused;
+    this._pause.disabled = frozen;
+    this._pause.value = paused;
+    this._pause.setIcon(paused ? Play : Pause);
     const tooltip = paused ? "panel.tooltip.unpause" : "panel.tooltip.pause";
-    this._pauseSwitcher.setTooltip($(tooltip));
-    this._stepButton.disabled = !paused;
-  }
+    this._pause.setTooltip($(tooltip));
 
-  public linkRenderer(renderer: Render) {
-    if(this._renderer === renderer) return;
-
-    this._renderer = renderer;
-    this.syncPause();
-  }
-
-  public addObjectSwitcher(
-    id: Tool,
-    displayName: string,
-    icon: IconNode,
-    disabled = false,
-    defaultValue = false
-  ) {
-    const switcher = this._register(new Switcher(this._switcherContainer, {
-      id: "btn.obj."+ id,
-      text: displayName,
-      icon,
-      disabled,
-      defaultValue,
-      contextMenuItems: [
-        {
-          text: $("panel.button.ctx.select"),
-          action: () => switcher.select()
-        }
-      ]
-    }));
-    this._switchers.push(switcher);
-    if(defaultValue) this._selected = switcher;
-
-    this._register(switcher.onDidChange(() => {
-      this._selectObject(id, switcher);
-    }));
-    return switcher;
-  }
-
-  private _selectObject(id: Tool, switcher: Switcher) {
-    if(this._mouseModeSwitcher.value) {
-      this._mouseModeSwitcher.value = false;
-      this._renderer.setMouseMode(false);
+    this._select.disabled = locked;
+    this._select.value = tool === "select";
+    for(const [id, button] of this._tools) {
+      button.value = id === tool && !locked;
+      button.disabled = locked;
     }
-
-    if(this._selected === switcher && !switcher.value) {
-      switcher.value = true;
-      return;
-    }
-
-    if(this._selected) this._selected.value = false;
-    this._selected = switcher;
-    switcher.value = true;
-    this._onSelectedObjectChange.fire(id);
-  }
-
-  public get onSelectedObjectChange() {
-    return this._onSelectedObjectChange.event;
   }
 }

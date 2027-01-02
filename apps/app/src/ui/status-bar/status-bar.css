@@ -28,22 +28,45 @@
     flex: 1;
     container-type: inline-size;
 
-    span:last-child { font-family: var(--mt-fonts-mono); }
+    span:not(:first-child) { font-family: var(--mt-fonts-mono); }
+
+    .status-bar-coordinates {
+      margin-left: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: pre;
+
+      &:empty { display: none; }
+    }
+
+    @container (width < 360px) {
+      &:has(.status-bar-coordinates:not(:empty)) > span:not(:last-child) {
+        display: none;
+      }
+
+      .status-bar-coordinates { margin-left: 0; }
+    }
 
     @container (width < 125px) {
       span:first-child { display: none; }
     }
 
     @container (width < 80px) {
-      span:last-child { display: none; }
+      span:nth-child(2) { display: none; }
     }
   }
 
   @media (width < 520px) {
     .status-bar-shortcuts { display: none; }
+
+    &:has(.status-bar-coordinates:not(:empty)) .status-bar-metrics > :not(:first-child) {
+      display: none;
+    }
   }
 
-  @media (width < 375px) {
-    gap: 10px;
+  @media (width < 420px) {
+    gap: 6px;
+    .status-bar-metrics { gap: 4px; }
+    .status-bar-resolution > span:not(:last-child) { display: none; }
   }
 }

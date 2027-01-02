@@ -38,11 +38,19 @@
     background: transparent;
     color: inherit;
     font-size: var(--mt-control-font-size);
+    max-width: 260px;
+    overflow: hidden;
     white-space: nowrap;
     cursor: pointer;
     touch-action: none;
 
-    svg { width: 16px; height: 16px; }
+    span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    svg { flex: none; width: 16px; height: 16px; }
 
     &:focus-visible {
       outline: var(--mt-focus-ring);

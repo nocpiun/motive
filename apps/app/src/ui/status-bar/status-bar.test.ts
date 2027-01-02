@@ -12,7 +12,7 @@ it("updates the canvas dimensions and FPS without replacing the version button",
   const settings = Settings.get();
   const fps = settings.getValue("fps");
   const bar = new StatusBar(document.body);
-  const version = bar.element.querySelector("button");
+  const version = bar.element.querySelector('[aria-haspopup="dialog"]');
 
   try {
     settings.setValue("fps", true);
@@ -26,7 +26,7 @@ it("updates the canvas dimensions and FPS without replacing the version button",
     bar.showFPS(30);
     expect(bar.element.textContent).toContain("640 × 480");
     expect(bar.element.textContent).not.toContain("FPS:");
-    expect(bar.element.querySelector("button")).toBe(version);
+    expect(bar.element.querySelector('[aria-haspopup="dialog"]')).toBe(version);
   } finally {
     bar.dispose();
     settings.setValue("fps", fps);
@@ -39,7 +39,7 @@ it.each(["1234567890abcdef1234567890abcdef12345678", ""])(
     vi.stubEnv("VITE_COMMIT_HASH", commit);
     const bar = new StatusBar(document.body);
     try {
-      const version = bar.element.querySelector("button");
+      const version = bar.element.querySelector('[aria-haspopup="dialog"]');
       const suffix = commit ? " 1234567" : "";
       expect(version.textContent).toBe(getVersionString() + suffix);
       expect(version.getAttribute("title")).toBe(commit || null);
@@ -76,4 +76,28 @@ it("uses the ghost button states and releases the status bar button", () => {
   element.click();
   expect(clicked).toHaveBeenCalledTimes(1);
   expect(element.isConnected).toBe(false);
+});
+
+it("displays metre coordinates only over a canvas and hides zoom without a scene", () => {
+  const bar = new StatusBar(document.body);
+  try {
+    const coordinates = bar.element.querySelector(".status-bar-coordinates");
+    const zoom = bar.element.querySelector<HTMLButtonElement>(".status-bar-metrics button");
+    bar.showCoordinates({ x: -1.2358, y: -.00001 });
+    expect(coordinates.textContent).toBe("x -1.236 m  y 0.000 m");
+    bar.showCoordinates(null);
+    expect(coordinates.textContent).toBe("");
+    bar.showZoom(null);
+    expect(zoom.hidden).toBe(true);
+
+    const onFit = vi.fn();
+    bar.onFit(onFit);
+    bar.showZoom(1.5);
+    expect(zoom.hidden).toBe(false);
+    expect(zoom.textContent).toBe("150%");
+    zoom.click();
+    expect(onFit).toHaveBeenCalledOnce();
+  } finally {
+    bar.dispose();
+  }
 });

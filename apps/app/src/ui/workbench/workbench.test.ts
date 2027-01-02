@@ -1,7 +1,16 @@
-import { afterEach, expect, it, vi } from "vitest";
+import type { SceneManager } from "@/simulator/scene/scene-manager";
+
+import {
+  afterEach,
+  beforeEach,
+  expect,
+  it,
+  vi
+} from "vitest";
 
 import { $ } from "@/common/i18n";
 import { Settings } from "@/common/settings";
+import { createSceneManager } from "@/simulator/create-scene-manager";
 import { objectTools } from "@/ui/object-tools";
 
 import { loadLayout, sidebars } from "./layout";
@@ -10,6 +19,11 @@ import { Workbench } from "./workbench";
 const key = "motive:workbench-layout:v1";
 const hitTest = document.elementFromPoint;
 let view: Workbench;
+let scenes: SceneManager;
+
+beforeEach(() => {
+  scenes = createSceneManager();
+});
 
 function resize(width: number) {
   vi.stubGlobal("innerWidth", width);
@@ -40,6 +54,7 @@ function pointer(type: string, clientY = 50) {
 
 afterEach(() => {
   view?.dispose();
+  scenes.dispose();
   document.elementFromPoint = hitTest;
   vi.unstubAllGlobals();
   localStorage.removeItem(key);
@@ -47,7 +62,7 @@ afterEach(() => {
 
 it("reopens scenes from the tree and keeps the canvas and controls mounted", () => {
   resize(1440);
-  view = new Workbench(document.body);
+  view = new Workbench(document.body, scenes);
   const { element, canvasHost, controlHost, sceneTabs } = view;
   const empty = element.querySelector<HTMLElement>(".wb-no-scene");
   const close = () => {
@@ -70,7 +85,13 @@ it("reopens scenes from the tree and keeps the canvas and controls mounted", () 
   expect(canvasHost.getAttribute("aria-hidden")).toBe("true");
   expect(controlHost.hasAttribute("inert")).toBe(true);
 
-  empty.querySelector("button").click();
+  expect(empty.querySelector(".wb-empty-logo")).toBeTruthy();
+  const actions = Array.from(empty.querySelectorAll("button"));
+  expect(actions.map((button) => button.textContent)).toEqual([
+    $("workbench.new-scene"),
+    $("workbench.new-template")
+  ]);
+  second.click();
   expect(sceneTabs.current).toBe(2);
   expect(empty.hidden).toBe(true);
   expect(controlHost.hasAttribute("inert")).toBe(false);
@@ -88,7 +109,7 @@ it("reopens scenes from the tree and keeps the canvas and controls mounted", () 
 
 it("keeps the canvas and legacy controls mounted through view changes, resizing and folding", () => {
   resize(1440);
-  view = new Workbench(document.body);
+  view = new Workbench(document.body, scenes);
   const { element, canvasHost, controlHost, statusBar } = view;
   const footer = statusBar.element;
   expect(footer.parentElement).toBe(element);
@@ -134,7 +155,7 @@ it("keeps the canvas and legacy controls mounted through view changes, resizing 
 
 it("moves a live form into a tab and restores its placement on reload and reset", () => {
   resize(1440);
-  view = new Workbench(document.body);
+  view = new Workbench(document.body, scenes);
   const { element, controlHost, canvasHost } = view;
   const form = element.querySelector(".wb-properties");
   const input = form.querySelector("input");
@@ -145,7 +166,7 @@ it("moves a live form into a tab and restores its placement on reload and reset"
   const tab = element.querySelector<HTMLButtonElement>(".tab[data-panel=properties]");
   expect(tab.getAttribute("aria-selected")).toBe("true");
   expect(document.getElementById(tab.getAttribute("aria-controls")).contains(form)).toBe(true);
-  expect(element.querySelector(".wb-secondary .wb-observation h2 button")).toBeTruthy();
+  expect(element.querySelector(".wb-secondary .wb-activity button")).toBeTruthy();
   expect(form.querySelector("h2 button")).toBeNull();
 
   element.querySelector<HTMLButtonElement>(".tab[data-panel=scene]").click();
@@ -156,7 +177,7 @@ it("moves a live form into a tab and restores its placement on reload and reset"
   expect(element.querySelector(".wb-middle .wb-controls")).toBe(controlHost);
 
   view.dispose();
-  view = new Workbench(document.body);
+  view = new Workbench(document.body, scenes);
   const restored = view.element.querySelector(".wb-primary .wb-properties");
   expect(restored.closest<HTMLElement>("[role=tabpanel]").hidden).toBe(false);
   view.element.querySelector<HTMLButtonElement>(".wb-actions button:nth-child(3)").click();
@@ -166,7 +187,7 @@ it("moves a live form into a tab and restores its placement on reload and reset"
 
 it("previews each half of the visible panel and drops at the highlighted position", () => {
   resize(1440);
-  view = new Workbench(document.body);
+  view = new Workbench(document.body, scenes);
   const { element } = view;
   const stack = element.querySelector(".wb-secondary .wb-stack");
   const panel = stack.querySelector(".wb-properties");
@@ -187,12 +208,12 @@ it("previews each half of the visible panel and drops at the highlighted positio
 
   pointer("pointerup", 160);
   expect(marker.hidden).toBe(true);
-  expect(loadLayout().rightPanels).toEqual(["properties", "snapshots", "observation"]);
+  expect(loadLayout().rightTabs[0]).toEqual(["properties", "snapshots", "observation"]);
 });
 
 it("keeps the controls fixed and cancels pending moves without saving them", () => {
   resize(1440);
-  view = new Workbench(document.body);
+  view = new Workbench(document.body, scenes);
   const { element } = view;
   const marker = element.querySelector<HTMLElement>(".wb-drop-marker");
 
@@ -218,7 +239,7 @@ it("keeps the controls fixed and cancels pending moves without saving them", () 
 
 it("keeps the scene tree expanded or collapsed when switching sidebar tabs", () => {
   resize(1440);
-  view = new Workbench(document.body);
+  view = new Workbench(document.body, scenes);
   const tree = view.element.querySelector(".wb-primary .tree");
   const environment = tree.querySelector("details");
   const [scene, library] = view.element.querySelectorAll<HTMLButtonElement>(".wb-activity [role=tab]");
@@ -236,7 +257,7 @@ it("keeps the scene tree expanded or collapsed when switching sidebar tabs", () 
 it("preserves the current panel position setting without replacing the canvas", () => {
   const settings = Settings.get();
   const layout = settings.getValue("layout");
-  view = new Workbench(document.body);
+  view = new Workbench(document.body, scenes);
   const host = view.canvasHost;
   try {
     settings.setValue("layout", "top");
@@ -251,7 +272,7 @@ it("preserves the current panel position setting without replacing the canvas", 
 
 it("keeps property groups independent when folding an edited form", () => {
   resize(1440);
-  view = new Workbench(document.body);
+  view = new Workbench(document.body, scenes);
   const panel = view.element.querySelector(".wb-properties");
   const [environment, ground] = panel.querySelectorAll("details");
   const summary = environment.querySelector("summary");
@@ -273,34 +294,36 @@ it("keeps property groups independent when folding an edited form", () => {
   expect(input.valueAsNumber).toBe(3.5);
 });
 
-it("keeps property edits local and syncs only the settings that change", () => {
+it("edits environment values in the active scene and validates damping", () => {
   resize(1440);
-  const settings = Settings.get();
-  const { gravity, wallMode, friction } = settings.getValues();
-  view = new Workbench(document.body);
+  view = new Workbench(document.body, scenes);
+  const { active } = scenes;
   const panel = view.element.querySelector(".wb-properties");
   const input = panel.querySelector<HTMLInputElement>("[data-field=gravity] input");
   const wall = panel.querySelector<HTMLButtonElement>("[role=switch]");
-  const ground = panel.querySelector<HTMLInputElement>("[data-field=friction] input");
-  expect(input.valueAsNumber).toBe(gravity);
-  expect(wall.getAttribute("aria-checked")).toBe(String(wallMode));
-  expect(panel.querySelectorAll(".number-input")).toHaveLength(4);
+  const damping = panel.querySelector<HTMLInputElement>("[data-field=damping] input");
+  expect(input.valueAsNumber).toBe(9.8);
+  expect(wall.getAttribute("aria-checked")).toBe("true");
 
   panel.querySelector<HTMLButtonElement>("[data-field=gravity] button:last-child").click();
   wall.click();
-  expect(input.valueAsNumber).toBeCloseTo(gravity + .1);
-  expect(wall.getAttribute("aria-checked")).toBe(String(!wallMode));
-  expect(settings.getValues()).toMatchObject({ gravity, wallMode, friction });
+  expect(active.environment.gravity).toBeCloseTo(9.9);
+  expect(active.environment.wallMode).toBe(false);
+  expect(Settings.get().hasKey("gravity")).toBe(false);
 
-  try {
-    settings.setValue("friction", friction + .1);
-    expect(ground.valueAsNumber).toBeCloseTo(friction + .1);
-    expect(input.valueAsNumber).toBeCloseTo(gravity + .1);
-    settings.setValue("gravity", gravity + 1);
-    expect(input.valueAsNumber).toBe(gravity + 1);
-  } finally {
-    settings.setValues({ gravity, friction });
-  }
+  damping.value = "2";
+  damping.dispatchEvent(new Event("change", { bubbles: true }));
+  expect(damping.getAttribute("aria-invalid")).toBe("true");
+  expect(active.environment.damping).toBe(.9);
+
+  view.sceneTabs.open();
+  expect(input.valueAsNumber).toBe(9.8);
+  expect(wall.getAttribute("aria-checked")).toBe("true");
+  expect(damping.getAttribute("aria-invalid")).toBeNull();
+
+  view.sceneTabs.open(active.id);
+  expect(input.valueAsNumber).toBeCloseTo(9.9);
+  expect(wall.getAttribute("aria-checked")).toBe("false");
 });
 
 it("ignores malformed layout preferences and isolates temporary sidebar choices", () => {

@@ -7,4 +7,5 @@
 
 .motive-canvas {
   display: block;
+  touch-action: none;
 }

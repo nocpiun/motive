@@ -1,106 +1,147 @@
+import type { Point } from "@motive/physics";
 import type { Canvas } from "@/ui/canvas/canvas";
+import type { EditorChange, SceneManager } from "../scene/scene-manager";
 
 import * as PIXI from "pixi.js";
 
 import { Disposable, Emitter } from "@motive/core";
-import { katexRegular } from "@motive/fonts";
-import { Vector } from "@motive/physics";
-import { Settings } from "@/common/settings";
 import { isDarkMode, onDidChangeTheme } from "@/common/theme";
-import { Interaction } from "@/simulator/interaction";
-import { CanvasObject, type ObjectType } from "@/simulator/object";
 
+import { Interaction } from "../interaction";
 import { type CanvasColors, darkColors, lightColors } from "./colors";
+import { Guides } from "./guides";
 import { RenderScene } from "./scene";
-import { Viewport } from "./viewport";
 
-/** Connect the Pixi frame clock and UI to the simulation. Drawing never advances physics. */
+/** One Pixi clock drives the active scene only. Display changes never step the world. */
 export class Render extends Disposable {
   public readonly container = new PIXI.Container();
-  private readonly _scenes = new Map<number, RenderScene>();
-  private _scene: RenderScene;
-  private readonly _onRender = this._register(new Emitter<{ fps: number }>());
-  private readonly _ground = new PIXI.Graphics();
-  private _colors: CanvasColors;
-  private _debug?: PIXI.Text;
-  private _viewport: Viewport;
-  private _interaction: Interaction;
-  private _mouseMode = false;
 
-  public constructor(public readonly canvas: Canvas, initialScene = 1) {
+  private readonly _onRender = this._register(new Emitter<{ fps: number }>());
+  private readonly _onDidZoom = this._register(new Emitter<number | null>());
+  private readonly _views = new Map<number, RenderScene>();
+  private readonly _guides = new Guides();
+  private _colors: CanvasColors;
+  private _interaction: Interaction;
+  private _current?: RenderScene;
+
+  public constructor(
+    public readonly canvas: Canvas,
+    private readonly _scenes: SceneManager
+  ) {
     super();
-    this.showScene(initialScene);
+    this.container.addChild(this._guides.background, this._guides.rulers);
     this._register(canvas.onLoad((app) => this._init(app)));
   }
 
-  public get simulation() {
-    return this._scene.simulation;
+  public get onRender() {
+    return this._onRender.event;
   }
 
-  public showScene(id: number | null) {
-    this._interaction?.cancel();
-    this.container.visible = id !== null;
-    if(id === null) return;
+  public get onDidZoom() {
+    return this._onDidZoom.event;
+  }
 
-    let scene = this._scenes.get(id);
-    if(!scene) {
-      scene = new RenderScene();
-      this._scenes.set(id, scene);
-    }
-    this._scene?.layer.removeFromParent();
-    this._scene = scene;
-
-    // The user can switch tabs before Pixi has finished loading.
-    if(!this._viewport) return;
-    this.container.addChild(scene.layer);
-    this._applySettings();
-    this.draw();
+  public get current() {
+    return this._current;
   }
 
   private _init(app: PIXI.Application) {
-    const { canvas } = this;
     this._colors = isDarkMode() ? darkColors : lightColors;
-    this._viewport = new Viewport(canvas.width, canvas.height);
     app.stage.hitArea = app.screen;
     app.stage.addChild(this.container);
-    this.container.addChild(this._ground);
+    this._showActive();
 
-    if(import.meta.env.DEV && import.meta.env.MODE !== "test") {
-      this._debug = new PIXI.Text({
-        style: {
-          fontFamily: katexRegular.family,
-          fontSize: 18,
-          fill: this._colors.ink
-        }
-      });
-      this._debug.position.set(10, 10);
-      this.container.addChild(this._debug);
-    }
-
-    this.container.addChild(this._scene.layer);
     this._interaction = this._register(new Interaction(
       app.stage,
-      this._viewport,
-      (target) => this._scene.objects.get(target),
-      (obj) => this.deleteObject(obj),
-      () => this.isPaused
+      this._scenes,
+      () => this._current?.viewport,
+      () => this._redraw()
     ));
-    this._interaction.enabled = this._mouseMode;
+    this._interaction.bind(this.canvas.element);
 
-    this._applySettings();
-    this._register(Settings.get().onDidChange(({ key }) => {
-      if(key !== "darkMode") this._applySettings();
+    this._register(this._scenes.onDidChange((change) => this._sync(change)));
+    this._register(this._scenes.onDidFocus((obj) => {
+      this._current?.viewport.focus(obj.body.position);
+      this._redraw();
     }));
     this._register(onDidChangeTheme((dark) => {
-      this._setColors(dark ? darkColors : lightColors);
+      this._colors = dark ? darkColors : lightColors;
+      for(const scene of this._views.values()) {
+        scene.setColors(this._colors);
+      }
+      this._redraw();
     }));
-    this._register(canvas.onResize(() => {
-      this._viewport.resize(canvas.width, canvas.height);
-      this._drawGround();
-      this.draw();
+    this._register(this.canvas.onResize(() => {
+      this._current?.viewport.resize(this.canvas.width, this.canvas.height);
+      this._redraw();
     }));
-
     this._initTicker(app.ticker);
+  }
+
+  private _showActive() {
+    this._interaction?.cancel();
+    this._current?.layer.removeFromParent();
+    this._current = undefined;
+
+    const { active } = this._scenes;
+    this.container.visible = !!active;
+    if(!active) {
+      this._onDidZoom.fire(null);
+      return;
+    }
+
+    const { width, height } = this.canvas;
+    let view = this._views.get(active.id);
+    if(!view) {
+      view = new RenderScene(active, width, height, this._colors);
+      this._views.set(active.id, view);
+    }
+
+    this._current = view;
+    this.container.addChildAt(view.layer, 1);
+    view.viewport.resize(width, height);
+    view.sync();
+    this._redraw();
+  }
+
+  private _sync(change: EditorChange) {
+    if(change === "active") {
+      this._showActive();
+      return;
+    }
+    if(change === "catalog") {
+      for(const [id, view] of this._views) {
+        if(this._scenes.get(id)) continue;
+        view.dispose();
+        this._views.delete(id);
+      }
+      return;
+    }
+
+    const view = this._current;
+    if(!view) return;
+    switch(change) {
+      case "tool":
+        this._interaction.cancel();
+        break;
+      case "restore":
+      case "environment":
+        this._interaction.cancel();
+        view.sync();
+        this._redraw();
+        break;
+      case "view":
+        this._redraw();
+        break;
+      case "objects":
+        view.sync();
+        view.draw();
+        break;
+      case "selection":
+      case "step":
+        view.draw();
+        break;
+    }
   }
 
   private _initTicker(ticker: PIXI.Ticker) {
@@ -109,15 +150,14 @@ export class Render extends Disposable {
       suspended = true;
       this._interaction.cancel();
     };
-
     const tick = () => {
-      // Pixi's deltaTime is scaled to 60 FPS. The simulation uses real seconds.
-      if(!suspended && !document.hidden && this.container.visible) {
-        this.simulation.advance(ticker.elapsedMS / 1000);
+      const scene = this._current;
+      if(scene && !suspended && !document.hidden) {
+        // Pixi's deltaTime is scaled to 60 FPS. Simulation uses real seconds.
+        scene.scene.simulation.advance(ticker.elapsedMS / 1000);
+        scene.draw();
       }
-
       suspended = false;
-      this.draw();
       this._onRender.fire({ fps: ticker.FPS });
     };
 
@@ -131,150 +171,31 @@ export class Render extends Disposable {
     });
   }
 
-  private _applySettings() {
-    const settings = Settings.get();
-    const world = this.simulation.world;
-    world.gravity = settings.getValue("gravity");
-    world.friction = settings.getValue("friction");
-    world.groundRestitution = settings.getValue("damping");
-    world.bounceThreshold = settings.getValue("stableVelocity");
-    world.bounds = settings.getValue("wallMode") ? this._viewport.bounds : null;
-    this._drawGround();
+  public zoom(factor: number, anchor?: Point) {
+    this._current?.viewport.zoomAt(factor, anchor);
+    this._redraw();
   }
 
-  private _setColors(colors: CanvasColors) {
-    this._colors = colors;
-    if(this._debug) this._debug.style.fill = colors.ink;
-    this._drawGround();
-
-    for(const scene of this._scenes.values()) {
-      for(const obj of scene.objects.values()) {
-        obj.setColors(colors);
-      }
-    }
+  public fit() {
+    this._current?.viewport.fit();
+    this._redraw();
   }
 
-  private _drawGround() {
-    const { bottom, left, scale, bounds } = this._viewport;
-    const { ink, wall } = this._colors;
-    const width = this.canvas.width;
-    const ground = this._ground.clear();
-    ground.moveTo(0, bottom).lineTo(width, bottom).stroke({ width: 4, color: ink });
-    for(let x = 0; x <= width; x += 10) {
-      ground.moveTo(x, bottom).lineTo(x - 9, bottom + 9);
-    }
-    ground.stroke({ width: 2, color: ink });
-
-    // After a resize the experiment can occupy only part of the screen.
-    const top = bottom - bounds.height * scale;
-    if(this.simulation.world.bounds && (left > 1 || top > 1)) {
-      ground.moveTo(left, bottom)
-        .lineTo(left, top)
-        .lineTo(width - left, top)
-        .lineTo(width - left, bottom)
-        .stroke({ width: 1, color: wall });
-    }
-  }
-
-  public get isPaused() {
-    return this.simulation.paused;
-  }
-
-  public get isMouseMode() {
-    return this._mouseMode;
-  }
-
-  public addObject(
-    type: ObjectType,
-    x: number,
-    y: number,
-    mass = 1,
-    velocity = Vector.Zero
-  ) {
-    const position = this._viewport.toWorld({ x, y });
-    const body = this.simulation.world.addBody({
-      position,
-      mass,
-      velocity,
-      shape: (
-        type === "ball"
-        ? { type: "circle", radius: .25 }
-        : { type: "box", width: .5, height: .5 }
-      )
-    });
-    const obj = new CanvasObject(body, this._colors);
-    this._scene.add(obj);
-    obj.draw(x, y, this._viewport.scale);
-    return obj;
-  }
-
-  public deleteObject(obj: CanvasObject) {
-    this._interaction.cancel(obj);
-    this._scene.remove(obj);
-  }
-
-  public clearObjects() {
-    this._interaction?.cancel();
-    this._scene.clear();
-  }
-
-  public refresh() {
-    this._interaction?.cancel();
-    this.simulation.reset();
-    this.draw();
-  }
-
-  public pause() {
-    this.simulation.paused = true;
-  }
-
-  public unpause() {
-    this.simulation.paused = false;
-  }
-
-  public step() {
-    if(!this.isPaused) return;
-    this.simulation.step();
-    this.draw();
-  }
-
-  public setMouseMode(enabled: boolean) {
-    this._mouseMode = enabled;
-    if(this._interaction) {
-      this._interaction.enabled = enabled;
-      if(!enabled) this._interaction.cancel();
-    }
-  }
-
-  public getObjects() {
-    return Array.from(this._scene.objects.values());
-  }
-
-  public draw() {
-    if(!this.container.visible) return;
-    for(const obj of this._scene.objects.values()) {
-      const { x, y } = this._viewport.toScreen(obj.body.position);
-      obj.draw(x, y, this._viewport.scale);
-    }
-    if(this._debug) {
-      const info = ["Objects: "+ this._scene.objects.size];
-      if(this.isMouseMode) info.push("MouseMode");
-      if(this.simulation.world.bounds) info.push("WallMode");
-      this._debug.text = info.join("\n");
-    }
-  }
-
-  public get onRender() {
-    return this._onRender.event;
+  private _redraw() {
+    if(!this._current) return;
+    const { viewport, scene } = this._current;
+    this._guides.draw(viewport, scene, this._colors);
+    this._current.draw();
+    this._onDidZoom.fire(viewport.zoom);
   }
 
   public override dispose() {
     if(this._isDisposed) return;
     super.dispose();
-    for(const scene of this._scenes.values()) {
-      scene.dispose();
+    for(const view of this._views.values()) {
+      view.dispose();
     }
-    this._scenes.clear();
+    this._views.clear();
     this.container.destroy({ children: true });
   }
 }

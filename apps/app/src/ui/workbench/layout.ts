@@ -7,11 +7,19 @@ export const sizes = {
   library: 220,
   snapshots: 160,
   properties: 320,
-  observation: 180,
+  observation: 184,
+  templates: 220,
   controls: 100
 };
 
-export const panelIds = ["scene", "library", "snapshots", "properties", "observation"] as const;
+export const panelIds = [
+  "scene",
+  "library",
+  "snapshots",
+  "properties",
+  "observation",
+  "templates"
+] as const;
 export type PanelId = typeof panelIds[number];
 export type Sidebar = "left" | "right";
 
@@ -19,7 +27,8 @@ export interface PanelGroups {
   /** The first panel supplies its tab's icon and label. */
   tabs: PanelId[][]
   view: PanelId | null
-  rightPanels: PanelId[]
+  rightTabs: PanelId[][]
+  rightView: PanelId | null
 }
 
 export interface Layout extends PanelGroups {
@@ -33,28 +42,43 @@ export function defaultLayout(): Layout {
     sizes: { ...sizes },
     tabs: [["scene", "snapshots"], ["library"]],
     view: "scene",
-    rightPanels: ["properties", "observation"]
+    rightTabs: [["properties", "observation"], ["templates"]],
+    rightView: "properties"
   };
 }
 
-function validGroups(tabs: unknown, right: unknown) {
-  if(!Array.isArray(tabs) || !Array.isArray(right)) return false;
-  if(tabs.some((group) => !Array.isArray(group) || !group.length)) return false;
+function validGroups(left: unknown, right: unknown) {
+  if(!Array.isArray(left) || !Array.isArray(right)) return false;
+  const groups = [...left, ...right];
+  if(groups.some((group) => !Array.isArray(group) || !group.length)) return false;
 
-  const all = tabs.flat().concat(right);
+  const all = groups.flat();
   return all.length === panelIds.length && panelIds.every((id) => all.includes(id));
+}
+
+function activeTab(tabs: PanelId[][], current: unknown) {
+  const active = tabs.find(([id]) => id === current);
+  return (active ?? tabs[0])?.[0] ?? null;
 }
 
 export function loadLayout(): Layout {
   const layout = defaultLayout();
   try {
     const stored = JSON.parse(localStorage.getItem(storageKey));
-    if(validGroups(stored?.tabs, stored?.rightPanels)) {
-      layout.tabs = stored.tabs;
-      layout.rightPanels = stored.rightPanels;
+
+    // Earlier layouts stored a single stack on the right.
+    let right = stored?.rightTabs;
+    if(!right && Array.isArray(stored?.rightPanels)) {
+      right = stored.rightPanels.length ? [stored.rightPanels] : [];
+      right.push(["templates"]);
     }
-    const active = layout.tabs.find(([id]) => id === stored?.view);
-    layout.view = (active ?? layout.tabs[0])?.[0] ?? null;
+    if(validGroups(stored?.tabs, right)) {
+      layout.tabs = stored.tabs;
+      layout.rightTabs = right;
+    }
+    layout.view = activeTab(layout.tabs, stored?.view);
+    layout.rightView = activeTab(layout.rightTabs, stored?.rightView);
+
     if(typeof stored?.left === "boolean") layout.left = stored.left;
     if(typeof stored?.right === "boolean") layout.right = stored.right;
     for(const key of Object.keys(sizes)) {

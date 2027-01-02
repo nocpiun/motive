@@ -64,6 +64,16 @@ export class World implements WorldOptions {
     }
   }
 
+  /** Remove the old bodies and contacts before loading a scene at a given time. */
+  public clear(time = 0) {
+    if(!Number.isFinite(time) || time < 0) {
+      throw new RangeError("Expected a non-negative time in seconds.");
+    }
+    this._bodies.clear();
+    this._contacts.length = 0;
+    this._time = time;
+  }
+
   public reset() {
     for(const body of this._bodies) {
       body.reset();
@@ -92,6 +102,9 @@ export class World implements WorldOptions {
     const substeps = Math.min(32, Math.max(1, Math.ceil(travel / smallest)));
     for(let i = 0; i < substeps; i++) {
       this._moveAndCollide(bodies, dt / substeps);
+    }
+    for(const body of bodies) {
+      body.finishStep(dt);
     }
     this._time += dt;
   }

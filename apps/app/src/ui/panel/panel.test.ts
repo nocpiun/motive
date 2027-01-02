@@ -1,76 +1,76 @@
-import type { Render } from "@/simulator/render/render";
+import type { SceneManager } from "@/simulator/scene/scene-manager";
 
-import { Box, Circle } from "lucide";
-import { describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  expect,
+  it,
+  vi
+} from "vitest";
+
+import { createSceneManager } from "@/simulator/create-scene-manager";
 
 import { Panel } from "./panel";
 
-describe("panel-component-tests", () => {
-  const panel = new Panel(document.body);
+let scenes: SceneManager;
+let panel: Panel;
 
-  it("panel-properties", () => {
-    expect(panel.element.classList.contains("panel")).toBeTruthy();
-    expect(panel.element.querySelectorAll(".panel-toolbar button")).toHaveLength(10);
-  });
-
-  it("panel-dispose", () => {
-    panel.dispose();
-
-    expect(panel.element).toBeNull();
-  });
+beforeEach(() => {
+  scenes = createSceneManager();
+  scenes.activate(scenes.create().id);
+  panel = new Panel(document.body, scenes);
 });
 
-it("keeps placement and dragging exclusive and detaches shortcuts on disposal", () => {
-  const setMouseMode = vi.fn();
-  const renderer = { isPaused: false, setMouseMode } as unknown as Render;
-  const panel = new Panel(document.body);
-  const ball = panel.addObjectSwitcher(
-    "ball",
-    "Ball",
-    Circle,
-    false,
-    true
-  );
-  const block = panel.addObjectSwitcher("block", "Block", Box);
-  const selected = vi.fn();
-  panel.onSelectedObjectChange(selected);
-  panel.linkRenderer(renderer);
-  panel.linkRenderer(renderer);
+afterEach(() => {
+  panel.dispose();
+  scenes.dispose();
+});
 
+it("keeps placement and selection exclusive and detaches shortcuts", () => {
+  const controls = panel.element.querySelectorAll(".panel-toolbar button");
+  expect(controls).toHaveLength(10);
   const mouse = panel.element.querySelector<HTMLButtonElement>(".panel-toolbar .switcher");
+  const block = document.getElementById("btn.obj.block");
   mouse.click();
-  expect(setMouseMode).toHaveBeenLastCalledWith(true);
-  expect(ball.value).toBe(false);
+  expect(scenes.tool).toBe("select");
   document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "2", isComposing: true }));
-  expect(block.value).toBe(false);
+  expect(scenes.tool).toBe("select");
   document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "2" }));
-  expect(setMouseMode).toHaveBeenLastCalledWith(false);
+  expect(scenes.tool).toBe("block");
   expect(mouse.getAttribute("aria-pressed")).toBe("false");
-  expect(block.value).toBe(true);
-  block.element.click();
-  expect(block.value).toBe(true);
-  expect(selected.mock.calls).toEqual([["block"]]);
+  block.click();
+  expect(block.getAttribute("aria-pressed")).toBe("true");
 
   panel.dispose();
   document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "1" }));
-  expect(selected).toHaveBeenCalledTimes(1);
-  expect(ball.element).toBeNull();
-  expect(block.element).toBeNull();
+  expect(scenes.tool).toBe("block");
+  expect(panel.element).toBeNull();
 });
 
-it("releases global shortcuts on disposal", () => {
-  const add = vi.spyOn(document.body, "addEventListener");
-  const remove = vi.spyOn(document.body, "removeEventListener");
-  try {
-    const panel = new Panel(document.body);
-    panel.dispose();
-    const shortcuts = add.mock.calls.filter(([name]) => name === "keydown");
-    expect(shortcuts.length).toBeGreaterThan(0);
-    for(const [name, fn] of shortcuts) {
-      expect(remove).toHaveBeenCalledWith(name, fn);
-    }
-  } finally {
-    add.mockRestore();
-    remove.mockRestore();
-  }
+it("synchronizes wall and pause controls and blocks template playback", () => {
+  const buttons = panel.element.querySelectorAll<HTMLButtonElement>(".panel-toolbar button");
+  const [, tree, , wall, reset, pause, step] = buttons;
+  const reveal = vi.fn();
+  panel.onRevealScene(reveal);
+  tree.click();
+  expect(reveal).toHaveBeenCalledOnce();
+
+  const scene = scenes.active;
+  wall.click();
+  expect(scene.world.bounds).toBeNull();
+  pause.click();
+  step.click();
+  expect(scene.world.time).toBeCloseTo(1 / 120);
+  const template = scenes.create({ template: true });
+  scenes.activate(template.id);
+  expect(wall.getAttribute("aria-pressed")).toBe("true");
+  expect(wall.disabled).toBe(false);
+  expect(pause.disabled && step.disabled && reset.disabled).toBe(true);
+
+  scenes.activate(scenes.builtIn.id);
+  expect(wall.disabled).toBe(true);
+  scenes.activate(scene.id);
+  expect(wall.getAttribute("aria-pressed")).toBe("false");
+  expect(pause.disabled || step.disabled || reset.disabled).toBe(false);
+  expect(pause.getAttribute("aria-pressed")).toBe("true");
 });

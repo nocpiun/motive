@@ -1,70 +1,111 @@
-import type { ObjectType } from "./object";
-
 import { Disposable } from "@motive/core";
+import { listen } from "@motive/ui";
+import IconDark from "@/assets/icons/icon-dark.png";
+import IconLight from "@/assets/icons/icon-light.png";
+import { $, getLang } from "@/common/i18n";
 import { bindTheme } from "@/common/theme";
 import { Canvas } from "@/ui/canvas/canvas";
-import { objectTools } from "@/ui/object-tools";
+import { modalProvider } from "@/ui/modal/modal-provider";
 import { Panel } from "@/ui/panel/panel";
 import { Workbench } from "@/ui/workbench/workbench";
-import { $, getLang } from "@/common/i18n";
-import IconLight from "@/assets/icons/icon-light.png";
-import IconDark from "@/assets/icons/icon-dark.png";
 
+import { createSceneManager } from "./create-scene-manager";
 import { Render } from "./render/render";
 
 export class Motive extends Disposable {
-  private _canvas: Canvas;
-  private _render: Render;
-  private _panel: Panel;
-
-  private _selectedObjectId: ObjectType = "ball";
-
-  public constructor(private _root: HTMLElement) {
+  public constructor(root: HTMLElement) {
     super();
-
-    this._init();
-    this._initListeners();
-  }
-
-  private _init(): void {
     this._initMetadata();
     this._register(bindTheme());
 
-    const workbench = new Workbench(this._root);
-    this._canvas = new Canvas(workbench.canvasHost);
-    this._render = new Render(this._canvas, workbench.sceneTabs.current);
-    this._panel = new Panel(workbench.controlHost);
+    const scenes = createSceneManager(window.localStorage);
+    const workbench = new Workbench(root, scenes);
+    const canvas = new Canvas(workbench.canvasHost);
+    const render = new Render(canvas, scenes);
+    const panel = new Panel(workbench.controlHost, scenes);
 
-    const { statusBar } = workbench;
-    const showDimensions = () => {
-      statusBar.showDimensions(this._canvas.width, this._canvas.height);
-    };
-    this._register(this._canvas.onLoad(showDimensions));
-    this._register(this._canvas.onResize(showDimensions));
-    this._register(this._render.onRender(({ fps }) => statusBar.showFPS(fps)));
-
-    // Register object switchers
-    for(const { id, icon, disabled } of objectTools) {
-      this._panel.addObjectSwitcher(
-        id,
-        $("obj."+ id),
-        icon,
-        disabled,
-        id === this._selectedObjectId
-      );
-    }
-
-    // Initialize the control panel
-    this._panel.linkRenderer(this._render);
-    this._register(workbench.sceneTabs.onDidChange((id) => {
-      this._render.showScene(id);
-      this._panel.syncPause();
+    this._register(panel.onRevealScene(() => workbench.revealPanel("scene")));
+    this._register(panel.onImport(() => modalProvider.open("import", { renderer: render })));
+    this._register(canvas.onContextMenu((event) => {
+      const viewport = render.current?.viewport;
+      if(!viewport) return;
+      const rect = canvas.element.getBoundingClientRect();
+      const point = viewport.toWorld({
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top
+      });
+      const snap = scenes.active.view.snap && !event.altKey;
+      const target = snap ? viewport.snap(point) : point;
+      workbench.commands.contextMenu(event, point, target);
     }));
 
-    this._register(this._panel);
-    this._register(this._render);
-    this._register(this._canvas);
+    this._register(workbench.commands.onViewAction((action) => {
+      if(action === "fit") {
+        render.fit();
+      } else {
+        render.zoom(action === "in" ? 1.25 : .8);
+      }
+    }));
+    this._initMetrics(workbench, render);
+    this._initPointer(workbench, render);
+
+    // Release graphics before Pixi destroys the canvas and its stage.
+    this._register(panel);
+    this._register(render);
+    this._register(canvas);
     this._register(workbench);
+    this._register(scenes);
+  }
+
+  private _initMetrics(workbench: Workbench, render: Render) {
+    const { canvas } = render;
+    const { statusBar } = workbench;
+    const dimensions = () => statusBar.showDimensions(canvas.width, canvas.height);
+    this._register(canvas.onLoad(dimensions));
+    this._register(canvas.onResize(dimensions));
+
+    let lastUpdate = 0;
+    this._register(render.onRender(({ fps }) => {
+      const now = performance.now();
+      if(now - lastUpdate < 100) return;
+
+      lastUpdate = now;
+      statusBar.showFPS(fps);
+      const scene = render.current?.scene;
+      if(scene && (!scene.paused || scene.selected?.body.held)) workbench.updateMotion();
+    }));
+  }
+
+  private _initPointer(workbench: Workbench, render: Render) {
+    const { element } = render.canvas;
+    const { statusBar } = workbench;
+    let pointer: PointerEvent | undefined;
+
+    const update = () => {
+      const view = render.current?.viewport;
+      if(!view || !pointer) {
+        statusBar.showCoordinates(null);
+        return;
+      }
+      const rect = element.getBoundingClientRect();
+      statusBar.showCoordinates(view.toWorld({
+        x: pointer.clientX - rect.left,
+        y: pointer.clientY - rect.top
+      }));
+    };
+
+    this._register(listen(element, "pointermove", (event) => {
+      pointer = event;
+      update();
+    }));
+    this._register(listen(element, "pointerleave", () => {
+      pointer = undefined;
+      update();
+    }));
+    this._register(render.onDidZoom((zoom) => {
+      statusBar.showZoom(zoom);
+      update();
+    }));
   }
 
   private _initMetadata() {
@@ -84,22 +125,5 @@ export class Motive extends Disposable {
       document.head.appendChild(icon);
       this._register({ dispose: () => icon.remove() });
     }
-  }
-
-  private _initListeners(): void {
-    this._register(this._panel.onSelectedObjectChange((id) => {
-      if(id === "ball" || id === "block") this._selectedObjectId = id;
-    }));
-
-    this._register(this._canvas.onClick((e) => {
-      if(this._render.isMouseMode) return;
-
-      const obj = this._render.addObject(this._selectedObjectId, e.global.x, e.global.y);
-      obj.setName("m");
-    }));
-
-    this._register(this._canvas.onRefresh(() => {
-      this._render.refresh();
-    }));
   }
 }

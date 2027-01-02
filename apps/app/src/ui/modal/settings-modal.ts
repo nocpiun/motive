@@ -24,7 +24,7 @@ export class SettingsModal extends Modal implements ISettingsModal {
       id: "settings",
       title: $("modal.settings.title"),
       icon: SettingsIcon,
-      height: 524
+      height: 326
     });
 
     // Footer Actions
@@ -53,10 +53,6 @@ export class SettingsModal extends Modal implements ISettingsModal {
         {
           title: $("settings.group.interface"),
           fields: ["language", "layout", "darkMode", "fps"]
-        },
-        {
-          title: $("settings.group.environment"),
-          fields: ["wallMode", "gravity", "friction", "damping", "stableVelocity"]
         }
       ]
     }));

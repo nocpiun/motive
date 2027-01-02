@@ -1,74 +1,7 @@
 dialog.modal-dialog {
-  &#manager .modal-dialog-body {
-    display: flex;
-    gap: 5px;
-
-    @media (max-width: 560px) {
-      flex-direction: column;
-    }
-
-    .object-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      width: 150px;
-      overflow: auto;
-      margin: calc(-1 * var(--mt-modal-dialog-content-inset)) 0 10px;
-      padding: calc(var(--mt-modal-dialog-content-inset) + 20px) 15px 10px 10px;
-      scroll-padding-top: var(--mt-modal-dialog-header-height);
-      border-right: 1px solid var(--mt-border);
-
-      &::-webkit-scrollbar-track:vertical {
-        margin-top: var(--mt-modal-dialog-header-height);
-      }
-
-      @media (max-width: 560px) {
-        flex: none;
-        flex-direction: row;
-        width: auto;
-        margin: 0;
-        padding: 0 0 12px;
-        border-right: none;
-        border-bottom: 1px solid var(--mt-border);
-        white-space: nowrap;
-
-        &:empty {
-          display: none;
-        }
-      }
-
-      &-item {
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        padding: 4px 7px;
-        border: 1px solid var(--mt-border);
-        border-radius: var(--mt-control-radius);
-        cursor: pointer;
-        .object-name {
-          font-size: 12pt;
-          font-weight: bold;
-        }
-        .object-id {
-          color: var(--mt-foreground-secondary);
-          font-family: var(--mt-fonts-mono);
-          font-size: 10pt;
-        }
-        &.active {
-          border-color: var(--mt-control-border);
-          background-color: var(--mt-surface-hover);
-        }
-      }
-    }
-    .form {
-      flex: 1;
-      margin: 10px 0;
-      padding-block: 10px;
-
-      @media (width > 560px) {
-        padding-inline-start: 15px;
-      }
-    }
+  &#item {
+    [hidden] { display: none; }
+    .modal-dialog-body { overflow-wrap: anywhere; }
   }
 
   &#about .modal-dialog-body {
